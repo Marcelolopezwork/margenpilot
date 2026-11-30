@@ -580,6 +580,34 @@ export default function Home() {
     hechos.data?.clientes ?? new Map(),
   );
 
+  /*
+    La frase que contesta «¿me alcanza?», por moneda.
+
+    Es lo único que un dueño de negocio quiere saber a las ocho de la mañana, y
+    hasta el 30/11/2026 había que deducirlo leyendo una tabla de trece filas
+    por cuatro columnas. La aritmética ya existía —`proyeccion` y
+    `saldoProyectado`— y se calculaba dos veces en esta misma pantalla, una
+    para el gráfico y otra para la tabla. Aquí se calcula una vez y las tres
+    cosas leen de ella.
+  */
+  const veredictos = monedasProyectadas.map((moneda) => {
+    const semanas = proyeccion(esperadas, salidas, moneda, hoy);
+    const saldoHoy = porMonedaCaja.get(moneda)?.total ?? zero(moneda);
+    const saldos = saldoProyectado(saldoHoy, semanas);
+    const i = saldos.findIndex((x) => x.minor < 0n);
+    const semanaRoja = i >= 0 ? semanas[i] : undefined;
+    const saldoRojo = i >= 0 ? saldos[i] : undefined;
+    return {
+      moneda,
+      semanas,
+      saldos,
+      saldoHoy,
+      cierre: saldos[saldos.length - 1],
+      enRojo: semanaRoja && saldoRojo ? { desde: semanaRoja.desde, saldo: saldoRojo } : null,
+    };
+  });
+  const primerRojo = veredictos.find((v) => v.enRojo);
+
   const cargando =
     caja.isPending ||
     cartera.isPending ||
@@ -597,7 +625,9 @@ export default function Home() {
   return (
     <div className="flex flex-col gap-6">
       <header>
-        <p className="text-xs uppercase tracking-widest text-subtle">Inicio</p>
+        {/* La fecha y no la palabra «Inicio»: el menú ya dice dónde estás, y
+            esta es la pantalla de hoy. */}
+        <p className="text-sm text-subtle">{formatoFecha(hoy)}</p>
         <h1 className="mt-1 text-xl font-semibold tracking-tight">{organizacion.name}</h1>
       </header>
 
@@ -608,40 +638,59 @@ export default function Home() {
 
       {/* ------------------------------------------------------- caja hoy */}
       {!cargando && (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-xs uppercase tracking-widest text-subtle">Caja disponible hoy</h2>
+        <section className="flex flex-col gap-4">
+          <h2 className="text-base font-semibold">Lo que tienes hoy</h2>
           {monedasDeCaja.length === 0 ? (
             <Tarjeta className="p-5">
-              <p className="max-w-prose text-sm text-muted">
-                No hay cuentas activas, así que no hay caja que mostrar.
+              <p className="max-w-prose text-muted">
+                No hay cuentas activas, así que no hay nada que mostrar.
               </p>
-              <div className="mt-3">
+              <div className="mt-4">
                 <Link to="/configuracion/cuentas">
                   <Boton variante="primario">Crear una cuenta</Boton>
                 </Link>
               </div>
             </Tarjeta>
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2">
               {monedasDeCaja.map((moneda) => {
                 const grupo = porMonedaCaja.get(moneda);
                 if (!grupo) return null;
+                const cuentas = grupo.cuentas ?? [];
                 return (
-                  <Tarjeta key={moneda} className="p-5">
-                    <p className="text-xs uppercase tracking-widest text-subtle">{moneda}</p>
-                    <p className="num mt-1 text-2xl font-semibold tracking-tight">
-                      {format(grupo.total)}
-                    </p>
-                    <ul className="mt-3 flex flex-col gap-1 border-t border-border pt-3">
-                      {(grupo.cuentas ?? []).map((c) => (
-                        <li key={c.id} className="flex items-baseline justify-between gap-3 text-sm">
-                          <span className="min-w-0 truncate text-muted">{c.name}</span>
-                          <span className={`num shrink-0 ${enRojo(c.saldo) ? 'text-negative' : ''}`}>
-                            {format(c.saldo)}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
+                  <Tarjeta key={moneda} className="p-5 sm:p-6">
+                    <p className="text-sm text-subtle">{moneda}</p>
+                    {/*
+                      La cifra de la que trata la tarjeta, al tamaño en que se
+                      mira en vez de leerse. Una sola por tarjeta: si el
+                      desglose de cuentas fuera igual de grande, no habría
+                      cifra principal, que es lo que pasaba antes.
+                    */}
+                    <p className="cifra cifra-grande mt-1 font-semibold">{format(grupo.total)}</p>
+                    {cuentas.length > 0 && (
+                      <details className="mt-5 border-t border-linea">
+                        <summary className="min-h-11 cursor-pointer py-3 text-sm text-muted">
+                          {cuentas.length === 1
+                            ? 'Está en 1 cuenta'
+                            : `Repartido en ${cuentas.length} cuentas`}
+                        </summary>
+                        <ul className="flex flex-col gap-1 pb-2">
+                          {cuentas.map((c) => (
+                            <li
+                              key={c.id}
+                              className="flex items-baseline justify-between gap-3 text-sm"
+                            >
+                              <span className="min-w-0 truncate text-muted">{c.name}</span>
+                              <span
+                                className={`num shrink-0 ${enRojo(c.saldo) ? 'text-negative' : ''}`}
+                              >
+                                {format(c.saldo)}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
                   </Tarjeta>
                 );
               })}
@@ -649,25 +698,61 @@ export default function Home() {
           )}
 
           {/*
+            «¿Me alcanza?» — la única frase que un dueño de negocio quiere leer
+            a las ocho de la mañana, y la que antes había que deducir de una
+            tabla de trece filas por cuatro columnas que estaba más abajo. La
+            tabla sigue estando, plegada, para quien quiera comprobarla.
+          */}
+          {veredictos.length > 0 &&
+            (primerRojo?.enRojo ? (
+              <Aviso tipo="atencion">
+                Con lo que hay previsto, la semana del{' '}
+                <strong className="font-medium">{formatoFecha(primerRojo.enRojo.desde)}</strong>{' '}
+                cierras en rojo:{' '}
+                <span className="num font-medium">{format(primerRojo.enRojo.saldo)}</span>. Cobrar
+                antes, o pagar después, cambia esa fecha.
+              </Aviso>
+            ) : (
+              <p className="max-w-prose text-muted">
+                Con lo que hay previsto, no te quedas corto en las próximas trece semanas: cierras
+                con{' '}
+                <span className="num">
+                  {veredictos
+                    .map((v) => (v.cierre ? format(v.cierre) : null))
+                    .filter((x): x is string => x !== null)
+                    .join(' y con ')}
+                </span>
+                .
+              </p>
+            ))}
+
+          {/*
             El consolidado es una línea de texto, nunca una tarjeta. Y solo
             existe si hay una tasa cargada: el producto no se inventa un tipo
             de cambio, porque una conversión sin fuente no es un dato.
           */}
+          {/*
+            Una línea, no un párrafo. Decía lo mismo en cuatro renglones de
+            12 px justo debajo de las dos cifras grandes, que es el sitio donde
+            menos se lee y donde más estorba.
+          */}
           {monedasDeCaja.length > 1 && !tasa.isPending && (
-            <p className="max-w-prose text-xs text-subtle">
+            <p className="max-w-prose text-sm text-subtle">
               {tasa.data ? (
                 <>
-                  Las dos cifras no se suman: son dos contabilidades. Si necesitas una sola para
-                  mirarla de lejos, el tipo de cambio cargado es{' '}
+                  Las dos cifras no se suman: son dos contabilidades. El tipo de cambio cargado es{' '}
                   <span className="num">{Number(tasa.data.rate).toFixed(4)}</span>{' '}
                   {tasa.data.from_code}→{tasa.data.to_code}, de {formatoFecha(tasa.data.as_of)} (
                   {tasa.data.source}).
                 </>
               ) : (
                 <>
-                  Las dos cifras no se suman: son dos contabilidades. Para un consolidado
-                  referencial hace falta cargar un tipo de cambio con su fecha y su fuente, en
-                  Configuración → Tipo de cambio. El sistema no se lo inventa.
+                  Las dos cifras no se suman: son dos contabilidades. Para verlas en una sola hace
+                  falta{' '}
+                  <Link to="/configuracion/tipos-de-cambio" className="underline">
+                    cargar un tipo de cambio
+                  </Link>{' '}
+                  con su fecha y su fuente; el sistema no se lo inventa.
                 </>
               )}
             </p>
@@ -675,11 +760,108 @@ export default function Home() {
         </section>
       )}
 
+      {/* --------------------------------- lo que te deben y lo que debes */}
+      {!cargando && (
+        <section className="flex flex-col gap-4">
+          <h2 className="text-base font-semibold">Lo que te deben y lo que debes</h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Tarjeta className="p-5 sm:p-6">
+              <p className="text-sm text-subtle">Te deben</p>
+              {porCobrar.length === 0 ? (
+                <p className="mt-2 max-w-prose text-muted">
+                  Nada emitido pendiente de cobro. Una cuota pactada en un cronograma no cuenta
+                  aquí: se te debe cuando hay documento.
+                </p>
+              ) : (
+                <div className="mt-1 flex flex-col gap-4">
+                  {porCobrar.map((f) => (
+                    <div key={f.moneda}>
+                      <p className="cifra text-3xl font-semibold">{format(f.total)}</p>
+                      <p className="mt-0.5 text-sm text-muted">
+                        {f.cuantos} {f.cuantos === 1 ? 'documento' : 'documentos'}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {vencidos.length > 0 && (
+                <p className="mt-4 text-sm text-warning">
+                  {vencidos.length === 1
+                    ? '1 está vencido'
+                    : `${vencidos.length} están vencidos`}
+                  , el más atrasado por {Math.max(...vencidos.map((d) => diasDeAtraso(d.doc, hoy)))}{' '}
+                  días.
+                </p>
+              )}
+            </Tarjeta>
+
+            <Tarjeta className="p-5 sm:p-6">
+              <p className="text-sm text-subtle">Debes</p>
+              {deudas.length === 0 ? (
+                <p className="mt-2 max-w-prose text-muted">
+                  Ninguna factura de proveedor sin pagar.
+                </p>
+              ) : (
+                <div className="mt-1 flex flex-col gap-4">
+                  {totalesPorPagar.map((f) => (
+                    <div key={f.moneda}>
+                      <p className="cifra text-3xl font-semibold">{format(f.total)}</p>
+                      <p className="mt-0.5 text-sm text-muted">
+                        {f.cuantos} {f.cuantos === 1 ? 'factura' : 'facturas'}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {vencidasDeCompra.length > 0 && (
+                <p className="mt-4 text-sm text-warning">
+                  {vencidasDeCompra.length === 1
+                    ? '1 está vencida'
+                    : `${vencidasDeCompra.length} están vencidas`}
+                  , la más atrasada por {Math.max(...vencidasDeCompra.map((d) => d.atraso))} días.
+                </p>
+              )}
+            </Tarjeta>
+          </div>
+          {/*
+            Una nota al pie en vez de las dos que había, una por tarjeta. La
+            regla es la misma y decirla dos veces no la hace más cierta.
+          */}
+          <p className="max-w-prose text-sm text-subtle">
+            Lo uno no se resta de lo otro: no vencen el mismo día ni los paga la misma persona.
+          </p>
+        </section>
+      )}
+
+      {/* ----------------------------------------- qué hacer hoy */}
+      {!cargando && acciones.length > 0 && (
+        <section className="flex flex-col gap-4">
+          <h2 className="text-base font-semibold">Qué conviene hacer hoy</h2>
+          <ul className="flex flex-col gap-2">
+            {acciones.map((a) => (
+              <li key={a.clave}>
+                <Tarjeta className="flex flex-wrap items-center justify-between gap-3 p-4">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <Etiqueta tono={a.tono}>{a.tono === 'atencion' ? 'Atrasado' : 'Pronto'}</Etiqueta>
+                    <span className="min-w-0 text-sm">{a.texto}</span>
+                  </div>
+                  <Link to={a.ruta}>
+                    <Boton variante={a.tono === 'atencion' ? 'primario' : 'secundario'}>
+                      {a.boton}
+                    </Boton>
+                  </Link>
+                </Tarjeta>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {/* ------------------------------------------------ centro de mando */}
       {conDinero && (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-xs uppercase tracking-widest text-subtle">Cómo va el negocio</h2>
-          <Tarjeta className="p-5">
+        <section className="flex flex-col gap-4">
+          <h2 className="text-base font-semibold">Cómo va el negocio</h2>
+          <Tarjeta className="p-5 sm:p-6">
             {/*
               Los tres botones son un grupo de radio de verdad y no tres
               botones sueltos: así las flechas del teclado los recorren y un
@@ -710,12 +892,16 @@ export default function Home() {
                   </label>
                 ))}
               </div>
-              <p className="text-xs text-subtle">
-                {VISTAS.find((v) => v.id === vista)?.pregunta}
-              </p>
+              {/*
+                La pregunta que contesta la gráfica, escrita y al tamaño del
+                texto normal. Antes iba en 12 px bajo tres pestañas, que es
+                donde no se lee: un gráfico sin su pregunta delante obliga a
+                adivinar qué mira uno.
+              */}
+              <p className="text-muted">{VISTAS.find((v) => v.id === vista)?.pregunta}</p>
             </fieldset>
 
-            <div className="mt-5 border-t border-border pt-5">
+            <div className="mt-5 border-t border-linea pt-6">
               {hechos.isPending && vista !== 'semanas' && <Cargando que="la serie" />}
               {hechos.error && vista !== 'semanas' && (
                 <Aviso tipo="error">{mensajeDeError(hechos.error)}</Aviso>
@@ -723,47 +909,41 @@ export default function Home() {
 
               {vista === 'mes' &&
                 (series.length === 0 ? (
-                  <p className="text-sm text-muted">
-                    Todavía no hay hechos económicos de los últimos doce meses, así que no hay
-                    serie que dibujar. Emite el documento de una cuota o anota un gasto y esto se
-                    llena solo.
+                  <p className="max-w-prose text-muted">
+                    Todavía no hay nada anotado en los últimos doce meses, así que no hay nada que
+                    dibujar. Emite el documento de una cuota o anota un gasto y esto se llena solo.
                   </p>
                 ) : (
                   series.map((serie) => (
-                    <div key={serie.moneda} className="mt-4 first:mt-0">
-                      <p className="mb-2 text-sm font-medium">{serie.moneda}</p>
+                    <div key={serie.moneda} className="mt-6 first:mt-0">
+                      <p className="mb-3 font-medium">{serie.moneda}</p>
                       <Barras serie={serie} />
                     </div>
                   ))
                 ))}
 
               {vista === 'semanas' &&
-                (monedasProyectadas.length === 0 ? (
-                  <p className="text-sm text-muted">
+                (veredictos.length === 0 ? (
+                  <p className="text-muted">
                     No hay nada previsto que entre ni que salga en las próximas trece semanas.
                   </p>
                 ) : (
-                  monedasProyectadas.map((moneda) => {
-                    const semanas = proyeccion(esperadas, salidas, moneda, hoy);
-                    const saldoHoy =
-                      porMonedaCaja.get(moneda)?.total ?? { minor: 0n, currency: moneda };
-                    return (
-                      <div key={moneda} className="mt-4 first:mt-0">
-                        <p className="mb-2 text-sm font-medium">{moneda}</p>
-                        <Semanas semanas={semanas} saldos={saldoProyectado(saldoHoy, semanas)} />
-                      </div>
-                    );
-                  })
+                  veredictos.map(({ moneda, semanas, saldos }) => (
+                    <div key={moneda} className="mt-6 first:mt-0">
+                      <p className="mb-3 font-medium">{moneda}</p>
+                      <Semanas semanas={semanas} saldos={saldos} />
+                    </div>
+                  ))
                 ))}
 
               {vista === 'cliente' &&
                 (porCliente.length === 0 ? (
-                  <p className="text-sm text-muted">
+                  <p className="max-w-prose text-muted">
                     Todavía no hay ingresos con cliente en los últimos doce meses.
                   </p>
                 ) : (
                   [...new Set(porCliente.map((f) => f.moneda))].map((moneda) => (
-                    <div key={moneda} className="mt-5 first:mt-0">
+                    <div key={moneda} className="mt-6 first:mt-0">
                       <BarrasH
                         rotulo="Ingreso por cliente, últimos doce meses"
                         moneda={moneda}
@@ -782,9 +962,9 @@ export default function Home() {
                 ))}
             </div>
 
-            <p className="mt-4 text-xs text-subtle">
-              Lo de arriba es el resumen. El detalle —el margen de cada trabajo, en qué se fue el
-              gasto, a quién se le pagó— está en{' '}
+            <p className="mt-6 max-w-prose text-sm text-subtle">
+              Esto es el resumen. El detalle —cuánto deja cada trabajo, en qué se fue el gasto, a
+              quién se le pagó— está en{' '}
               <Link to="/analisis" className="underline">
                 Análisis
               </Link>
@@ -794,89 +974,15 @@ export default function Home() {
         </section>
       )}
 
-      {/* ----------------------------------------------------- por pagar */}
-      {!cargando && deudas.length > 0 && (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-xs uppercase tracking-widest text-subtle">Por pagar</h2>
-          <Tarjeta className="p-5">
-            <div className="flex flex-wrap gap-8">
-              {totalesPorPagar.map((f) => (
-                <div key={f.moneda}>
-                  <p className="num text-2xl font-semibold tracking-tight">{format(f.total)}</p>
-                  <p className="mt-1 text-sm text-muted">
-                    {f.cuantos} {f.cuantos === 1 ? 'factura' : 'facturas'}
-                    {totalesPorPagar.length > 1 ? ` · ${f.moneda}` : ''}
-                  </p>
-                </div>
-              ))}
-            </div>
-            {vencidasDeCompra.length > 0 && (
-              <p className="mt-4 text-sm text-warning">
-                {vencidasDeCompra.length === 1
-                  ? '1 factura vencida'
-                  : `${vencidasDeCompra.length} facturas vencidas`}
-                , la más atrasada por {Math.max(...vencidasDeCompra.map((d) => d.atraso))} días.
-              </p>
-            )}
-            <p className="mt-4 max-w-prose text-xs text-subtle">
-              No se resta de «Por cobrar». Lo que te deben y lo que debes no se compensan: no
-              vencen el mismo día ni los paga la misma persona.
-            </p>
-          </Tarjeta>
-        </section>
-      )}
-
-      {/* ---------------------------------------------------- por cobrar */}
-      {!cargando && (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-xs uppercase tracking-widest text-subtle">Por cobrar</h2>
-          <Tarjeta className="p-5">
-            {porCobrar.length === 0 ? (
-              <p className="max-w-prose text-sm text-muted">
-                Nada emitido pendiente de cobro. Una cuota pactada en un cronograma no cuenta aquí:
-                se te debe cuando hay documento.
-              </p>
-            ) : (
-              <div className="flex flex-wrap gap-8">
-                {porCobrar.map((f) => (
-                  <div key={f.moneda}>
-                    <p className="num text-2xl font-semibold tracking-tight">{format(f.total)}</p>
-                    <p className="mt-1 text-sm text-muted">
-                      {f.cuantos} {f.cuantos === 1 ? 'documento' : 'documentos'}
-                      {porCobrar.length > 1 ? ` · ${f.moneda}` : ''}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-            {vencidos.length > 0 && (
-              <p className="mt-4 text-sm text-warning">
-                {vencidos.length === 1
-                  ? '1 documento vencido'
-                  : `${vencidos.length} documentos vencidos`}
-                , el más atrasado por {Math.max(...vencidos.map((d) => diasDeAtraso(d.doc, hoy)))}{' '}
-                días.
-              </p>
-            )}
-            <p className="mt-4 max-w-prose text-xs text-subtle">
-              «Por pagar» llega con los proveedores: hoy la cartera solo tiene ventas, porque un
-              documento de compra necesita a quién se le debe.
-            </p>
-          </Tarjeta>
-        </section>
-      )}
-
       {/* ----------------------------------------------- trece semanas */}
-      {!cargando && monedasProyectadas.length > 0 && (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-xs uppercase tracking-widest text-subtle">
-            Flujo de caja · trece semanas
-          </h2>
-          {monedasProyectadas.map((moneda) => {
-            const semanas = proyeccion(esperadas, salidas, moneda, hoy);
-            const saldoHoy = porMonedaCaja.get(moneda)?.total ?? { minor: 0n, currency: moneda };
-            const saldos = saldoProyectado(saldoHoy, semanas);
-            const cierre = saldos[saldos.length - 1];
+      {!cargando && veredictos.length > 0 && (
+        <section className="flex flex-col gap-4">
+          <h2 className="text-base font-semibold">Semana por semana</h2>
+          <p className="max-w-prose text-sm text-subtle">
+            El detalle de la frase de arriba: de dónde sale cada semana, para que se pueda
+            comprobar. Una proyección que no se puede comprobar no sirve para decidir.
+          </p>
+          {veredictos.map(({ moneda, semanas, saldos, saldoHoy, cierre }) => {
             const primeraEnRojo = saldos.findIndex((x) => x.minor < 0n);
             const conMovimiento = semanas.filter(
               (x) => x.entra.minor > 0n || x.sale.minor > 0n,
@@ -934,29 +1040,36 @@ export default function Home() {
                 </div>
 
                 {/*
-                  Si el saldo proyectado cruza el cero, eso es lo único que
-                  hay que leer de esta tarjeta. Va arriba y con palabras, no
-                  como una celda roja entre doce.
+                  Si el saldo cruza el cero, eso es lo único que hay que leer
+                  de esta tarjeta: va arriba y con palabras, no como una celda
+                  roja entre doce. El aviso de la cabecera de la pantalla dice
+                  la primera semana en rojo de todas las monedas; esta línea
+                  dice la de **esta**, que puede ser otra.
                 */}
                 {primeraEnRojo >= 0 && semanas[primeraEnRojo] && (
                   <p className="mt-3 text-sm text-warning">
-                    Con lo que hay previsto, la semana del{' '}
-                    {formatoFecha(semanas[primeraEnRojo]!.desde)} cierras en rojo:{' '}
+                    En {moneda}, la primera semana por debajo de cero es la del{' '}
+                    {formatoFecha(semanas[primeraEnRojo]!.desde)}:{' '}
                     <span className="num">{format(saldos[primeraEnRojo]!)}</span>.
                   </p>
                 )}
 
-                <div className="mt-4 overflow-x-auto">
+                <details className="mt-4">
+                  <summary className="min-h-11 cursor-pointer py-2 text-sm text-muted">
+                    Ver las trece semanas
+                  </summary>
+
+                <div className="mt-2 overflow-x-auto">
                   <table className="w-full min-w-[26rem] text-sm">
                     <thead>
-                      <tr className="border-b border-border text-left text-xs text-subtle">
+                      <tr className="border-b border-linea text-left text-xs text-subtle">
                         <th scope="col" className="pb-2 font-normal">Semana del</th>
                         <th scope="col" className="pb-2 text-right font-normal">Entra</th>
                         <th scope="col" className="pb-2 text-right font-normal">Sale</th>
                         <th scope="col" className="pb-2 text-right font-normal">Saldo</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-border">
+                    <tbody className="divide-y divide-linea">
                       {semanas.map((x, i) => {
                         const saldo = saldos[i];
                         const quieta = x.entra.minor === 0n && x.sale.minor === 0n;
@@ -990,7 +1103,7 @@ export default function Home() {
                   comprobar no se usa para decidir.
                 */}
                 {conMovimiento.length > 0 && (
-                  <ul className="mt-4 flex flex-col gap-2 border-t border-border pt-4 text-sm">
+                  <ul className="mt-4 flex flex-col gap-2 border-t border-linea pt-4 text-sm">
                     {conMovimiento.map((x) => {
                       const conceptos = conceptosPorSemana.get(x.desde);
                       return (
@@ -1035,45 +1148,22 @@ export default function Home() {
                   </ul>
                 )}
 
-                <p className="mt-3 max-w-prose text-xs text-subtle">
-                  {incluye.length === 0
-                    ? 'Solo entradas: en esta moneda no hay ningún gasto fijo, ninguna factura de proveedor sin pagar ni ningún pago previsto, así que la proyección es optimista por construcción.'
-                    : `Incluye ${incluye.join(', ')}. De todo entra lo que falta por pagar o cobrar, nunca lo que ya está en el saldo. Y de las compras, con su IGV dentro: del banco sale el total, aunque el impuesto no sea gasto tuyo.`}
-                </p>
+                  <p className="mt-3 max-w-prose text-xs text-subtle">
+                    {incluye.length === 0
+                      ? 'Solo entradas: en esta moneda no hay ningún gasto fijo, ninguna factura de proveedor sin pagar ni ningún pago previsto, así que la proyección es optimista por construcción.'
+                      : `Incluye ${incluye.join(', ')}. De todo entra lo que falta por pagar o cobrar, nunca lo que ya está en el saldo. Y de las compras, con su IGV dentro: del banco sale el total, aunque el impuesto no sea gasto tuyo.`}
+                  </p>
+                </details>
               </Tarjeta>
             );
           })}
         </section>
       )}
 
-      {/* ------------------------------------------------------ acciones */}
-      {!cargando && acciones.length > 0 && (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-xs uppercase tracking-widest text-subtle">Acciones próximas</h2>
-          <ul className="flex flex-col gap-2">
-            {acciones.map((a) => (
-              <li key={a.clave}>
-                <Tarjeta className="flex flex-wrap items-center justify-between gap-3 p-4">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <Etiqueta tono={a.tono}>{a.tono === 'atencion' ? 'Atrasado' : 'Pronto'}</Etiqueta>
-                    <span className="min-w-0 text-sm">{a.texto}</span>
-                  </div>
-                  <Link to={a.ruta}>
-                    <Boton variante={a.tono === 'atencion' ? 'primario' : 'secundario'}>
-                      {a.boton}
-                    </Boton>
-                  </Link>
-                </Tarjeta>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
       {/* -------------------------------------------------- puesta en marcha */}
       {faltan.length > 0 && (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-xs uppercase tracking-widest text-subtle">Falta configurar</h2>
+        <section className="flex flex-col gap-4">
+          <h2 className="text-base font-semibold">Falta configurar</h2>
           <ul className="flex flex-col gap-2">
             {faltan.map((paso) => (
               <li key={paso.ruta}>

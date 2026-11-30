@@ -88,7 +88,7 @@ export default function SignIn() {
       {enviado ? (
         <div
           role="status"
-          className="rounded-card border border-border bg-positive-bg p-5 text-sm text-positive"
+          className="rounded-card border border-linea bg-positive-bg p-5 text-sm text-positive"
         >
           Te envié un enlace a <span className="font-medium">{email}</span>. Ábrelo en este mismo
           navegador para entrar.

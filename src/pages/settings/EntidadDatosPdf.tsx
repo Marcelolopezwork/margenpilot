@@ -49,7 +49,7 @@ export default function EntidadDatosPdf({
   };
 
   return (
-    <details className="mt-3 border-t border-border pt-3">
+    <details className="mt-3 border-t border-linea pt-3">
       <summary className="cursor-pointer text-sm text-muted">
         Datos que salen impresos en la cotización
       </summary>

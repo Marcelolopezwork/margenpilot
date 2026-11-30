@@ -201,7 +201,7 @@ export default function Resultados() {
 
           {/* El gráfico va dentro de la tarjeta de su moneda, no aparte: una
               serie sin moneda al lado es una serie que se puede leer mal. */}
-          <div className="mt-5 border-t border-border pt-5">
+          <div className="mt-5 border-t border-linea pt-5">
             <h3 className="mb-3 text-xs uppercase tracking-widest text-subtle">Mes a mes</h3>
             {(() => {
               const serie = series.find((x) => x.moneda === r.moneda);

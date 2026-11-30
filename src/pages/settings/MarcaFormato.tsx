@@ -143,7 +143,7 @@ export default function MarcaFormato({
   };
 
   return (
-    <div className="mt-3 flex flex-col gap-3 border-t border-border pt-3">
+    <div className="mt-3 flex flex-col gap-3 border-t border-linea pt-3">
       <label className="flex items-center gap-3 text-sm text-muted">
         <span className="w-16 text-xs text-subtle">Principal</span>
         <input
@@ -151,7 +151,7 @@ export default function MarcaFormato({
           defaultValue={color ?? '#012dff'}
           onBlur={(e) => guardarColor.mutate({ cual: 'accent_color', valor: e.target.value })}
           aria-label={`Color principal de ${nombre}`}
-          className="h-9 w-14 cursor-pointer rounded-control border border-border bg-surface"
+          className="h-9 w-14 cursor-pointer rounded-control border border-linea bg-surface"
         />
         <span className="text-xs text-subtle">Los títulos y el precio.</span>
       </label>
@@ -163,7 +163,7 @@ export default function MarcaFormato({
           defaultValue={colorSecundario ?? '#fd3659'}
           onBlur={(e) => guardarColor.mutate({ cual: 'accent_secondary', valor: e.target.value })}
           aria-label={`Color de acento de ${nombre}`}
-          className="h-9 w-14 cursor-pointer rounded-control border border-border bg-surface"
+          className="h-9 w-14 cursor-pointer rounded-control border border-linea bg-surface"
         />
         <span className="text-xs text-subtle">La numeración y los filetes.</span>
       </label>

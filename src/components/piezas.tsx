@@ -96,7 +96,7 @@ function Exito({ children }: { children: React.ReactNode }) {
       ref={ref}
       tabIndex={-1}
       role="status"
-      className="mt-4 rounded-card border border-border bg-positive-bg p-4 text-sm text-positive"
+      className="mt-4 rounded-card border border-linea bg-positive-bg p-4 text-sm text-positive"
     >
       <span className="font-medium">Hecho: </span>
       {children}

@@ -498,7 +498,7 @@ export default function Cotizacion() {
         )}
 
         {filas.length > 0 && (
-          <ul className="flex flex-col divide-y divide-border">
+          <ul className="flex flex-col divide-y divide-linea">
             {filas.map((l) => {
               const net = netoDe(l);
               const cost = costoDe(l);
@@ -605,7 +605,7 @@ export default function Cotizacion() {
                                 })
                               }
                               aria-label={`Fee de ${l.description}`}
-                              className="w-16 rounded-control border border-border bg-surface px-2 py-0.5 text-text"
+                              className="w-16 rounded-control border border-linea bg-surface px-2 py-0.5 text-text"
                             />
                             %
                           </label>
@@ -660,7 +660,7 @@ export default function Cotizacion() {
 
         {/* ---------- Alta desde una ficha: el camino principal ---------- */}
         <form
-          className="mt-4 flex flex-col gap-3 border-t border-border pt-4"
+          className="mt-4 flex flex-col gap-3 border-t border-linea pt-4"
           onSubmit={(e) => {
             e.preventDefault();
             lineaDesdeServicio.mutate();
@@ -718,7 +718,7 @@ export default function Cotizacion() {
         </form>
 
         {/* ---------- Alta a mano, para lo que no está en catálogo ---------- */}
-        <details className="mt-4 border-t border-border pt-4">
+        <details className="mt-4 border-t border-linea pt-4">
           <summary className="cursor-pointer text-sm text-muted">
             O escribir una línea a mano
           </summary>
@@ -790,14 +790,14 @@ export default function Cotizacion() {
               <dd className="text-muted">—</dd>
             </div>
           )}
-          <div className="flex justify-between border-t border-border pt-2 font-medium">
+          <div className="flex justify-between border-t border-linea pt-2 font-medium">
             <dt>Total</dt>
             <dd>{format(total, { showCode: true })}</dd>
           </div>
         </dl>
 
         {conCostos && (
-          <div className="mt-5 border-t border-border pt-4">
+          <div className="mt-5 border-t border-linea pt-4">
             <p className="mb-2 text-xs uppercase tracking-widest text-subtle">Solo finanzas</p>
             <dl className="num flex flex-col gap-2 text-sm">
               <div className="flex justify-between">

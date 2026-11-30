@@ -1065,6 +1065,26 @@ Y la raíz de que costara verlo: un `update ... where id = ?` que no afecta a
 ninguna fila **no es un error** en PostgREST. Por eso `set_quote_design` lanza
 `quote_not_found` cuando no actualiza nada.
 
+22. **Una prueba que afirma sobre la pantalla no la ha mirado.** Inicio tenía
+    dieciséis pruebas en verde y era ilegible: el 94 % del texto de toda la
+    plataforma estaba en los dos tamaños más pequeños —325 usos de 12 y 14 px
+    contra 19 de todo lo demás junto— y ninguna aserción puede ver eso. Lo que
+    lo destapó fue contar (`grep -ohE "text-(xs|sm|...)" | sort | uniq -c`) y
+    **renderizar**: una prueba temporal que vuelca `document.body.innerHTML` a
+    un HTML junto al CSS compilado, se sirve desde `public/` y se abre en el
+    navegador. Solo mirándolo salieron dos defectos que ninguna prueba habría
+    cazado: el importe grande partido en dos renglones por un píxel en un
+    teléfono de 375 px, y una barra de valor cero que seguía ocupando su ancho
+    y empujaba a la otra fuera del centro de su columna. Esa prueba de volcado
+    **se borra al terminar**; no es parte de la suite.
+
+23. **Un token de borde no sirve para dos cosas.** El `--border` del kit de
+    marca está medido a 3:1 contra `--surface-2` porque es el borde de un
+    **control**, que tiene que verse (WCAG 1.4.11). Usado además para el filo
+    de cada tarjeta y cada regla de tabla, deja la pantalla llena de
+    rectángulos grises. Hay dos: `--border` para lo que se pulsa o se escribe,
+    `--linea` para lo que solo separa.
+
 ---
 
 ## 8. Dónde seguir leyendo

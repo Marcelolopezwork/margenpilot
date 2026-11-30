@@ -188,7 +188,7 @@ export default function Emision({
       )}
 
       {pidiendoMotivo && (
-        <div className="mt-4 flex flex-wrap items-end gap-2 border-t border-border pt-4">
+        <div className="mt-4 flex flex-wrap items-end gap-2 border-t border-linea pt-4">
           <div className="min-w-64 flex-1">
             <Campo
               etiqueta={`Motivo para pasar a «${ESTADOS[pidiendoMotivo]}»`}
@@ -234,11 +234,11 @@ export default function Emision({
       )}
 
       {filas.length > 0 && (
-        <div className="mt-5 border-t border-border pt-4">
+        <div className="mt-5 border-t border-linea pt-4">
           <h3 className="text-xs font-semibold uppercase tracking-wide text-subtle">
             Versiones emitidas
           </h3>
-          <ul className="mt-2 flex flex-col divide-y divide-border">
+          <ul className="mt-2 flex flex-col divide-y divide-linea">
             {filas.map((v) => {
               const snap = leerSnapshot(v.snapshot);
               const sumas = snap ? leerTotales(v.totals, snap.moneda) : null;
@@ -288,7 +288,7 @@ export default function Emision({
       )}
 
       {(bitacora.data ?? []).length > 0 && (
-        <details className="mt-4 border-t border-border pt-4">
+        <details className="mt-4 border-t border-linea pt-4">
           <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-subtle">
             Bitácora
           </summary>

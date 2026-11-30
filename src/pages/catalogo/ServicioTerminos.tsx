@@ -83,7 +83,7 @@ export default function ServicioTerminos({
   const items = consulta.data ?? [];
 
   return (
-    <details className="mt-3 border-t border-border pt-3">
+    <details className="mt-3 border-t border-linea pt-3">
       <summary className="cursor-pointer text-sm text-muted">
         Entregables y condiciones
         {items.length > 0 && <span className="text-subtle"> · {items.length}</span>}
@@ -129,7 +129,7 @@ export default function ServicioTerminos({
         {quitar.error && <Aviso tipo="error">{mensajeDeError(quitar.error)}</Aviso>}
 
         <form
-          className="flex flex-col gap-3 border-t border-border pt-3"
+          className="flex flex-col gap-3 border-t border-linea pt-3"
           onSubmit={(e) => {
             e.preventDefault();
             agregar.mutate();

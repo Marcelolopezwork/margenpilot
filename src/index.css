@@ -2,89 +2,111 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Tokens aprobados en docs/UI_UX_PLAN.md §2 y usados en los wireframes.
-   Todo par texto/fondo está verificado a contraste AA en ambos temas. */
-:root {
-  --bg: #fbfaf8;
-  --surface: #ffffff;
-  --surface-2: #f5f3ef;
-  --border: #e5e1da;
-  --text: #1c1a17;
-  --muted: #57524b;
-  --subtle: #6f6a62;
-  --accent: #2a4b8d;
-  --accent-fg: #ffffff;
-  --pos: #1f6f43;
-  --pos-bg: #e7f2ea;
-  --neg: #a32a1f;
-  --neg-bg: #fbeae7;
-  --warn: #8a5a00;
-  --warn-bg: #fbf0d9;
-  --info: #2a4b8d;
-  --info-bg: #e8edf7;
-  --neu: #5e5952;
-  --neu-bg: #f0eee9;
+/*
+  Los diecinueve tokens de producto del kit de marca (Margen Pilot · Dos
+  Trazos, `03-Tokens/tokens.css`), tal cual vienen. No se reinventan aquí: el
+  kit trae `contrastes-wcag.csv` con cada par medido, y los diez pares que
+  usa el producto —texto, texto secundario, etiqueta, acción, borde de
+  control, y los cinco estados— pasan AA en los dos temas. Cambiar un valor
+  sin volver a medir rompe esa garantía.
 
-  /* Las dos series del gráfico mes a mes. No son --pos y --neg a propósito:
-     verde contra rojo da ΔE 5,2 en deuteranopia —lo dice el validador de
-     paletas— y ocho de cada cien hombres verían dos barras del mismo color.
-     Este azul contra este ocre dan 22,6, y pasan además la banda de
-     luminosidad, el suelo de croma y el contraste contra la superficie. Los
-     dos son de la familia de la paleta: el azul es primo del acento y el
-     ocre, del --warn. */
+  Dos añadidos que el kit no cubre y el producto sí necesita:
+
+   - `--linea`, el filo decorativo de una tarjeta o de una fila de tabla. El
+     `--border` del kit está medido a 3:1 contra `--surface-2` porque es el
+     borde de un **control**, que tiene que verse (WCAG 1.4.11). Usarlo
+     también para el filo de cada tarjeta deja la pantalla llena de rectángulos
+     grises: un contenedor no interactivo no tiene mínimo de contraste, y su
+     filo solo debe separar, no gritar.
+   - `--serie-entra` / `--serie-sale`, las dos series de los gráficos.
+
+  El azul de marca (#075FFF) no aparece aquí a propósito: el propio manual
+  dice que no se use para cobrado/vencido/error. Vive en el logotipo.
+*/
+:root {
+  --bg: #f7f7f4;
+  --surface: #ffffff;
+  --surface-2: #f0f2f4;
+  --border: #858c98;
+  --linea: #e3e7ec;
+  --text: #101828;
+  --muted: #435067;
+  --subtle: #596579;
+  --accent: #2454c5;
+  --accent-fg: #ffffff;
+  --pos: #126b48;
+  --pos-bg: #e7f5ec;
+  --neg: #b42330;
+  --neg-bg: #fce9eb;
+  --warn: #8a5000;
+  --warn-bg: #fff2d4;
+  --info: #214fb7;
+  --info-bg: #e8efff;
+  --neu: #3f5267;
+  --neu-bg: #ebeff2;
+
+  /* Las dos series de los gráficos. No son --pos y --neg a propósito: verde
+     contra rojo da ΔE 5,2 en deuteranopia —lo dijo el validador de paletas— y
+     ocho de cada cien hombres verían dos barras del mismo color. Este azul
+     contra este ocre dan 22,6. La separación entre los dos no depende de la
+     superficie, así que el cambio de paleta no la toca; y la superficie clara
+     sigue siendo #ffffff, el mismo blanco contra el que se midieron. */
   --serie-entra: #3a6fb0;
   --serie-sale: #b07c1e;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #141312;
-    --surface: #1c1b19;
-    --surface-2: #232220;
-    --border: #37332d;
-    --text: #f2efe9;
-    --muted: #a8a29a;
-    --subtle: #8e887f;
-    --accent: #7fa0dc;
-    --accent-fg: #10131a;
-    --pos: #5fc98c;
-    --pos-bg: #15301f;
-    --neg: #f08a7c;
-    --neg-bg: #331a16;
-    --warn: #e0b050;
-    --warn-bg: #302510;
-    --info: #8fb0e8;
-    --info-bg: #16203a;
-    --neu: #9a948c;
-    --neu-bg: #262421;
+    --bg: #0c111b;
+    --surface: #141b27;
+    --surface-2: #1c2838;
+    --border: #75829a;
+    --linea: #27323f;
+    --text: #f3f6fc;
+    --muted: #c3ccd8;
+    --subtle: #9caac0;
+    --accent: #a7c4ff;
+    --accent-fg: #14233a;
+    --pos: #7ce1b4;
+    --pos-bg: #103e30;
+    --neg: #ff9ca7;
+    --neg-bg: #4f2029;
+    --warn: #ffd18c;
+    --warn-bg: #493219;
+    --info: #a8c9ff;
+    --info-bg: #213451;
+    --neu: #d0d7e2;
+    --neu-bg: #303d4c;
 
-    /* Pasos propios del modo oscuro, no el claro invertido: estos son los que
-       caben en la banda 0,48–0,67 de luminosidad sobre #1c1b19. */
+    /* Pasos propios del oscuro, no el claro invertido. La superficie oscura
+       del kit (#141b27) es más oscura que la anterior, así que el contraste
+       de las dos series contra ella solo sube. */
     --serie-entra: #4e85cc;
     --serie-sale: #b98a2c;
   }
 }
 
 :root[data-theme='dark'] {
-  --bg: #141312;
-  --surface: #1c1b19;
-  --surface-2: #232220;
-  --border: #37332d;
-  --text: #f2efe9;
-  --muted: #a8a29a;
-  --subtle: #8e887f;
-  --accent: #7fa0dc;
-  --accent-fg: #10131a;
-  --pos: #5fc98c;
-  --pos-bg: #15301f;
-  --neg: #f08a7c;
-  --neg-bg: #331a16;
-  --warn: #e0b050;
-  --warn-bg: #302510;
-  --info: #8fb0e8;
-  --info-bg: #16203a;
-  --neu: #9a948c;
-  --neu-bg: #262421;
+  --bg: #0c111b;
+  --surface: #141b27;
+  --surface-2: #1c2838;
+  --border: #75829a;
+  --linea: #27323f;
+  --text: #f3f6fc;
+  --muted: #c3ccd8;
+  --subtle: #9caac0;
+  --accent: #a7c4ff;
+  --accent-fg: #14233a;
+  --pos: #7ce1b4;
+  --pos-bg: #103e30;
+  --neg: #ff9ca7;
+  --neg-bg: #4f2029;
+  --warn: #ffd18c;
+  --warn-bg: #493219;
+  --info: #a8c9ff;
+  --info-bg: #213451;
+  --neu: #d0d7e2;
+  --neu-bg: #303d4c;
 
   --serie-entra: #4e85cc;
   --serie-sale: #b98a2c;
@@ -96,17 +118,92 @@ body {
   color: var(--text);
 }
 
+/*
+  Dieciséis píxeles, no catorce.
+
+  Hasta el 30/11/2026 el cuerpo medía 14 px y el 94 % de la plataforma se
+  escribía en los dos tamaños más pequeños: 325 usos de `text-xs` y `text-sm`
+  contra 19 de todo lo demás junto. Con todo del mismo tamaño nada tiene
+  prioridad sobre nada, y entonces hay que **leer** la pantalla entera en vez
+  de **mirarla**. Era la queja de Marcelo —«visualmente no acompaña»— y era
+  medible.
+
+  La escala, de arriba abajo:
+
+    text-5xl  48  la cifra de la que trata la pantalla. Una por pantalla.
+    text-3xl  30  la cifra de la que trata una tarjeta. Una por tarjeta.
+    text-xl   20  el título de una pantalla.
+    text-base 16  el título de una sección, y el texto normal.
+    text-sm   14  lo que acompaña a una cifra.
+    text-xs   12  la nota al pie, el rótulo de un eje. Nada que haya que leer
+                  para entender la pantalla.
+*/
 body {
   margin: 0;
   font-family: Inter, system-ui, sans-serif;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+/*
+  El logotipo tiene dos versiones y no una que se tiña: el símbolo son dos
+  cintas de dos azules distintos, y la palabra cambia de color con el fondo
+  (azul noche sobre papel, blanco sobre azul noche). Teñir un SVG con
+  `currentColor` lo dejaría de un solo color y perdería la marca.
+
+  El mecanismo es el mismo de los tokens: la preferencia del sistema, salvo
+  que el usuario haya elegido tema a mano.
+*/
+.solo-claro {
+  display: block;
+}
+.solo-oscuro {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .solo-claro {
+    display: none;
+  }
+  :root:not([data-theme='light']) .solo-oscuro {
+    display: block;
+  }
+}
+
+:root[data-theme='dark'] .solo-claro {
+  display: none;
+}
+:root[data-theme='dark'] .solo-oscuro {
+  display: block;
 }
 
 /* Toda cifra va con cifras tabulares, siempre. */
 .num {
   font-variant-numeric: tabular-nums;
+}
+
+/* Una cifra grande se aprieta: a 48 px el espaciado por defecto de Inter deja
+   huecos que parecen separadores de miles donde no los hay. */
+.cifra {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/*
+  La cifra principal de una tarjeta.
+
+  Crece con la pantalla en vez de tener un tamaño fijo, porque a 48 px fijos
+  «S/ 11,307.94» mide 294 px y el hueco dentro de la tarjeta en un teléfono de
+  375 px mide 293: por un píxel el importe se partía en dos renglones, con el
+  «S/» solo arriba. Un importe cortado por la mitad no es un importe.
+
+  El mínimo (28 px) aguanta «US$ 1,234,567.89» sin partirse en el teléfono más
+  estrecho, y el máximo es el 48 px de la escala.
+*/
+.cifra-grande {
+  font-size: clamp(1.75rem, 7.5vw, 3rem);
+  line-height: 1.1;
 }
 
 /* Foco visible: nunca outline:none. */

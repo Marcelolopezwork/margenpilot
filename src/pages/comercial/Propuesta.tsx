@@ -367,7 +367,7 @@ export default function Propuesta() {
 
   return (
     <div className="min-h-screen bg-[#e9e7e2]">
-      <aside className="no-imprime fixed inset-y-0 left-0 z-10 w-[310px] overflow-y-auto border-r border-border bg-surface p-4 text-sm">
+      <aside className="no-imprime fixed inset-y-0 left-0 z-10 w-[310px] overflow-y-auto border-r border-linea bg-surface p-4 text-sm">
         <Link to={`/comercial/cotizaciones/${id}`} className="text-xs text-muted hover:underline">
           ← Volver a la cotización
         </Link>
@@ -471,7 +471,7 @@ export default function Propuesta() {
                 type="button"
                 onClick={() => setHueco(h.clave)}
                 className={`flex items-center gap-2 rounded-control border px-2 py-1.5 text-left text-xs ${
-                  hueco === h.clave ? 'border-accent bg-accent/10' : 'border-border'
+                  hueco === h.clave ? 'border-accent bg-accent/10' : 'border-linea'
                 }`}
               >
                 <span
@@ -566,7 +566,7 @@ export default function Propuesta() {
 
 function Grupo({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
-    <section className="mt-5 border-t border-border pt-4">
+    <section className="mt-5 border-t border-linea pt-4">
       <h2 className="mb-2 text-xs uppercase tracking-widest text-subtle">{titulo}</h2>
       {children}
     </section>
@@ -587,7 +587,7 @@ function Opcion({
       type="button"
       onClick={onClick}
       className={`rounded-control border px-2.5 py-1.5 text-left text-xs ${
-        activa ? 'border-accent bg-accent/10 font-medium' : 'border-border'
+        activa ? 'border-accent bg-accent/10 font-medium' : 'border-linea'
       }`}
     >
       {children}
@@ -611,7 +611,7 @@ function Color({
         defaultValue={valor}
         onBlur={(e) => onChange(e.target.value)}
         aria-label={etiqueta}
-        className="h-8 w-12 cursor-pointer rounded-control border border-border bg-surface"
+        className="h-8 w-12 cursor-pointer rounded-control border border-linea bg-surface"
       />
       {etiqueta}
     </label>

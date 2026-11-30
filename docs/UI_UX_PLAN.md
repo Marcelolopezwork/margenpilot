@@ -23,13 +23,22 @@
 
 ### Color
 
-Paleta neutra cálida de base (gris con un punto de amarillo) para que la interfaz no se sienta clínica, con un acento azul tinta de uso escaso: solo acciones primarias y foco.
+Desde el 30/11/2026 los diecinueve tokens de producto son **los del kit de marca** (`Margen-Pilot-Dos-Trazos/03-Tokens/tokens.css`), tal cual vienen: papel `#F7F7F4` en claro, azul noche `#0C111B` en oscuro, acento `#2454C5`. No se reinventan aquí. El kit trae `contrastes-wcag.csv` con los diez pares que usa el producto medidos uno a uno, y los diez pasan AA en los dos temas; cambiar un valor sin volver a medir rompe esa garantía.
+
+Antes era una paleta neutra cálida propia. Se cambió porque el kit se hizo **para este producto** y traía las mediciones hechas, y porque tener dos paletas —una en el manual y otra en la aplicación— garantiza que una de las dos esté mal.
+
+El azul eléctrico de marca (`#075FFF`) **no entra en los tokens**: el propio manual dice que no se use para cobrado, vencido ni error. Vive solo en el logotipo.
 
 ```
 --bg            superficie de página
 --surface       tarjetas
 --surface-2     filas alternas, cabeceras de tabla
---border        1px, sutil
+--border        1px, borde de un CONTROL: campo, botón secundario. Medido a 3:1
+                contra --surface-2 porque tiene que verse (WCAG 1.4.11)
+--linea         1px decorativo: filo de tarjeta, regla de tabla, separador.
+                Un contenedor no interactivo no tiene mínimo de contraste, y su
+                filo solo debe separar. Usar --border para esto deja la pantalla
+                llena de rectángulos grises
 --text          primario
 --text-muted    secundario
 --text-subtle   terciario, metadatos
@@ -65,11 +74,24 @@ Cada token se redefine en `@media (prefers-color-scheme: dark)` y bajo `[data-th
 
 | Uso | Fuente |
 |---|---|
-| Interfaz | Inter (o la del sistema), 14 px base, 1.5 de interlínea |
+| Interfaz | Inter (o la del sistema), **16 px base**, 1.5 de interlínea |
 | **Cifras** | la misma con `font-variant-numeric: tabular-nums` **siempre** |
 | PDF de propuesta | serif de texto para el cuerpo + sans para datos: es un documento, no una pantalla |
 
-Escala: 12 / 13 / 14 / 16 / 20 / 24 / 32. Cifras grandes del dashboard a 32 px con peso 600, nunca más: una cifra enorme no se lee mejor, solo grita.
+Escala: **12 / 14 / 16 / 20 / 30 / 48**, y una regla por nivel:
+
+| px | Para qué | Cuántas por pantalla |
+|---|---|---|
+| 48 | la cifra de la que trata la pantalla | una por tarjeta de cabecera |
+| 30 | la cifra de la que trata una tarjeta | una por tarjeta |
+| 20 | el título de la pantalla | uno |
+| 16 | el título de una sección, y el texto normal | las que haga falta |
+| 14 | lo que acompaña a una cifra | — |
+| 12 | la nota al pie, el rótulo de un eje | nada que haya que leer para entender la pantalla |
+
+**Esto corrige la regla anterior**, que decía «32 px como máximo, una cifra enorme no se lee mejor, solo grita». Estaba escrita antes de que hubiera producto, y lo que produjo medido el 30/11/2026 fue: **325 usos de 12 y 14 px contra 19 de todo lo demás junto**, el 94 % de la plataforma en los dos tamaños más pequeños. Una pantalla donde todo mide lo mismo no es sobria: es plana, no tiene dónde aterrizar la vista y obliga a **leerla** entera en vez de **mirarla**. Gritar es que todo esté en negrita; esto es lo contrario: **una** cifra grande por tarjeta y todo lo demás subordinado a ella. El Inicio de referencia del kit de marca (`05-Interfaz/inicio.html`) ya lo hacía así.
+
+La cifra principal no lleva un tamaño fijo sino `clamp(1.75rem, 7.5vw, 3rem)` (clase `.cifra-grande`). A 48 px fijos «S/ 11,307.94» mide 294 px y el hueco dentro de la tarjeta en un teléfono de 375 px mide 293: por un píxel el importe se partía en dos renglones con el «S/» solo arriba, y un importe cortado por la mitad no es un importe.
 
 ### Espaciado, radios, elevación
 
@@ -127,6 +149,17 @@ Inicio · Comercial · Catálogos · Finanzas · Bancos · Análisis · Configur
 ```
 
 Decisiones: la caja va **arriba y por moneda**; el consolidado es una línea de texto subordinada, no una tarjeta (si fuera tarjeta, competiría con las cifras reales). "Por cobrar" nunca se suma a la caja en el mismo bloque. Las acciones próximas son accionables, no informativas.
+
+**Cómo quedó el 30/11/2026, y por qué cambió.** Marcelo lo dijo así: «visualmente no acompaña, me pierdo muchísimo con la información». Inicio tenía **siete secciones** —caja, centro de mando, por pagar, por cobrar, trece semanas, acciones, falta configurar—, todas abiertas a la vez, todas del mismo tamaño de letra, y la tabla de proyección aportaba ella sola trece filas por cuatro columnas. El orden nuevo responde a lo que se pregunta a las ocho de la mañana, en ese orden:
+
+1. **Lo que tienes hoy** — una cifra grande por moneda, y el desglose por cuenta **plegado** («Repartido en 2 cuentas»).
+2. **¿Me alcanza?** — *una frase*: «con lo que hay previsto, la semana del 12 de enero cierras en rojo: S/ −1,240.00», o su contraria si no cruza el cero. Es la conclusión que antes había que **deducir** leyendo la tabla de trece semanas. La aritmética ya existía y se calculaba dos veces en la misma pantalla; ahora se calcula una (`veredictos`) y de ahí leen la frase, el gráfico y la tabla.
+3. **Lo que te deben y lo que debes** — dos tarjetas, una nota al pie en vez de dos diciendo lo mismo.
+4. **Qué conviene hacer hoy** — las acciones, subidas por delante del gráfico: son lo urgente, el gráfico es lo estratégico.
+5. **Cómo va el negocio** — las tres gráficas elegibles, con su pregunta escrita en 16 px delante, no en 12 px debajo de las pestañas.
+6. **Semana por semana** — la tabla de trece filas, ahora detrás de «Ver las trece semanas». No se borra: una proyección que no se puede comprobar no sirve para decidir. Pero comprobar es un acto voluntario, no el estado por defecto de la pantalla.
+
+Dos cosas que se arreglaron al mirarlo renderizado y no solo al afirmar sobre ello en una prueba: el importe grande se partía en dos renglones en un teléfono de 375 px (ver *Tipografía*), y en el gráfico mes a mes **una barra de valor cero seguía ocupando su ancho**, lo que empujaba a la otra fuera del centro de la columna; una barra que no cae debajo de su mes se lee como el mes de al lado.
 
 ### 4.2 Cotización (editor)
 

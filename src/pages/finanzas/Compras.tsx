@@ -725,7 +725,7 @@ export default function Compras() {
         />
 
         {parte && (
-          <p className="rounded-card border border-border bg-surface-2 p-4 text-sm">
+          <p className="rounded-card border border-linea bg-surface-2 p-4 text-sm">
             De ese total, <strong className="num">{parte.neto}</strong> es gasto y{' '}
             <strong className="num">{parte.impuesto}</strong> es impuesto. Solo el primero baja tu
             resultado; el segundo es crédito fiscal.

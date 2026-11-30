@@ -555,7 +555,7 @@ export default function Conciliacion() {
           )}
 
           {aConfirmar.length > 0 && (
-            <div className="mt-5 border-t border-border pt-4">
+            <div className="mt-5 border-t border-linea pt-4">
               <h3 className="text-sm font-medium">
                 {aConfirmar.length === 1
                   ? '1 línea es un movimiento que ya tenías'
@@ -580,7 +580,7 @@ export default function Conciliacion() {
           )}
 
           {aTraer.length > 0 && (
-            <div className="mt-5 border-t border-border pt-4">
+            <div className="mt-5 border-t border-linea pt-4">
               <h3 className="text-sm font-medium">
                 {aTraer.length === 1
                   ? '1 línea no es ningún movimiento tuyo'
@@ -658,7 +658,7 @@ export default function Conciliacion() {
           )}
 
           {dudosas.length > 0 && (
-            <div className="mt-5 border-t border-border pt-4">
+            <div className="mt-5 border-t border-linea pt-4">
               <h3 className="text-sm font-medium">
                 {dudosas.length === 1
                   ? '1 línea se parece a un movimiento tuyo, pero no es seguro'
@@ -681,7 +681,7 @@ export default function Conciliacion() {
             es el que más dice y el que nadie mira.
           */}
           {sueltos.length > 0 && (
-            <div className="mt-5 border-t border-border pt-4">
+            <div className="mt-5 border-t border-linea pt-4">
               <h3 className="text-sm font-medium">
                 {sueltos.length === 1
                   ? '1 movimiento tuyo no está en el extracto'
@@ -696,7 +696,7 @@ export default function Conciliacion() {
             </div>
           )}
 
-          <details className="mt-5 border-t border-border pt-4">
+          <details className="mt-5 border-t border-linea pt-4">
             <summary className="cursor-pointer text-sm text-muted">
               Por qué esta pantalla no arregla el libro
             </summary>
@@ -1149,7 +1149,7 @@ export default function Conciliacion() {
                   rows={6}
                   value={texto}
                   onChange={(e) => setTexto(e.target.value)}
-                  className="w-full rounded-control border border-border bg-surface p-3 font-mono text-xs text-text"
+                  className="w-full rounded-control border border-linea bg-surface p-3 font-mono text-xs text-text"
                   placeholder={'Fecha;Descripción;Cargo;Abono\n03/11/2026;COMISION;118,00;'}
                 />
               </details>
@@ -1286,7 +1286,7 @@ export default function Conciliacion() {
           que es si las líneas de arriba son las de su extracto. Si no se leyó
           ninguna línea se abre sola, porque entonces sí hay algo que decidir.
         */}
-        <details className="rounded-card border border-border p-4" open={leidas.length === 0}>
+        <details className="rounded-card border border-linea p-4" open={leidas.length === 0}>
           <summary className="cursor-pointer text-sm text-muted">
             Si algo no cuadra: cambiar las columnas o el nombre
           </summary>

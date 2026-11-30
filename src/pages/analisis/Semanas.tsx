@@ -81,7 +81,7 @@ export default function Semanas({
           <div
             aria-hidden="true"
             style={{ top: `${arriba}%` }}
-            className="pointer-events-none absolute inset-x-0 border-t border-border"
+            className="pointer-events-none absolute inset-x-0 border-t border-linea"
           />
 
           <ul className={`flex ${HUECO} ${ALTO}`} role="list">

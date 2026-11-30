@@ -101,15 +101,18 @@ export function Tarjeta({
   className?: string | undefined;
 }) {
   return (
-    <div className={`rounded-card border border-border bg-surface ${className}`}>{children}</div>
+    // `border-linea` y no `border-border`: el filo de una tarjeta separa, no
+    // es un control. El `--border` del kit está medido para que un campo se
+    // vea; puesto en cada tarjeta deja la pantalla llena de rectángulos.
+    <div className={`rounded-card border border-linea bg-surface ${className}`}>{children}</div>
   );
 }
 
 const AVISOS = {
-  error: 'border-border bg-negative-bg text-negative',
-  info: 'border-border bg-info-bg text-info',
-  exito: 'border-border bg-positive-bg text-positive',
-  atencion: 'border-border bg-warning-bg text-warning',
+  error: 'border-linea bg-negative-bg text-negative',
+  info: 'border-linea bg-info-bg text-info',
+  exito: 'border-linea bg-positive-bg text-positive',
+  atencion: 'border-linea bg-warning-bg text-warning',
 } as const;
 
 /**

@@ -86,7 +86,7 @@ export default function Barras({ serie }: { serie: SeriePorMes }) {
       */}
       <div className="-mx-1 overflow-x-auto px-1 pb-1">
         <div className="min-w-max">
-        <ul className={`flex ${HUECO} items-end border-y border-border`} role="list">
+        <ul className={`flex ${HUECO} items-end border-y border-linea`} role="list">
           {serie.meses.map((m) => {
             const activo = encima === m.mes;
             const esMejor = serie.mejor?.mes === m.mes;
@@ -127,19 +127,30 @@ export default function Barras({ serie }: { serie: SeriePorMes }) {
                     activo ? 'bg-surface-2' : ''
                   }`}
                 >
-                  {/* Las dos barras, separadas por 2px de superficie: el hueco
-                      es lo que las distingue, no un borde dibujado alrededor. */}
+                  {/*
+                    Las dos barras, separadas por 2px de superficie: el hueco
+                    es lo que las distingue, no un borde dibujado alrededor.
+
+                    Una barra de valor cero no se dibuja, ni siquiera con alto
+                    cero: ocupando su ancho empujaba a la otra fuera del centro
+                    de la columna, y una barra que no cae debajo de su mes se
+                    lee como el mes de al lado.
+                  */}
                   <span className="flex h-full w-full items-end justify-center gap-0.5">
-                    <span
-                      aria-hidden="true"
-                      style={{ height: `${alturaDeBarra(m.ingresos, serie.techo)}%` }}
-                      className="w-[0.6rem] max-w-[24px] rounded-t bg-serie-entra"
-                    />
-                    <span
-                      aria-hidden="true"
-                      style={{ height: `${alturaDeBarra(m.gastos, serie.techo)}%` }}
-                      className="w-[0.6rem] max-w-[24px] rounded-t bg-serie-sale"
-                    />
+                    {m.ingresos.minor > 0n && (
+                      <span
+                        aria-hidden="true"
+                        style={{ height: `${alturaDeBarra(m.ingresos, serie.techo)}%` }}
+                        className="w-5 max-w-[24px] rounded-t bg-serie-entra"
+                      />
+                    )}
+                    {m.gastos.minor > 0n && (
+                      <span
+                        aria-hidden="true"
+                        style={{ height: `${alturaDeBarra(m.gastos, serie.techo)}%` }}
+                        className="w-5 max-w-[24px] rounded-t bg-serie-sale"
+                      />
+                    )}
                   </span>
                 </button>
               </li>
@@ -236,7 +247,7 @@ export default function Barras({ serie }: { serie: SeriePorMes }) {
             </thead>
             <tbody>
               {serie.meses.map((m) => (
-                <tr key={m.mes} className="border-t border-border">
+                <tr key={m.mes} className="border-t border-linea">
                   <th scope="row" className="py-1 pr-4 text-left font-normal">
                     {nombreMes(m.mes)}
                   </th>

@@ -348,7 +348,7 @@ export default function Cronograma({
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[34rem] text-sm">
           <thead>
-            <tr className="border-b border-border text-left text-xs text-subtle">
+            <tr className="border-b border-linea text-left text-xs text-subtle">
               <th scope="col" className="pb-2 font-normal">Concepto</th>
               <th scope="col" className="pb-2 font-normal">Vence</th>
               <th scope="col" className="pb-2 text-right font-normal">Importe</th>
@@ -359,7 +359,7 @@ export default function Cronograma({
               <th scope="col" className="pb-2" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-border">
+          <tbody className="divide-y divide-linea">
             {filas.map((f, i) => {
               const fija = estaCongelada(f.status);
               return (
@@ -373,7 +373,7 @@ export default function Cronograma({
                         value={f.label}
                         onChange={(e) => cambiar(i, 'label', e.target.value)}
                         placeholder="Anticipo 50 %"
-                        className="min-h-11 w-full rounded-control border border-border bg-surface px-2 text-sm"
+                        className="min-h-11 w-full rounded-control border border-linea bg-surface px-2 text-sm"
                       />
                     )}
                   </td>
@@ -386,7 +386,7 @@ export default function Cronograma({
                         aria-label={`Fecha de la cuota ${i + 1}`}
                         value={f.due_date}
                         onChange={(e) => cambiar(i, 'due_date', e.target.value)}
-                        className="num min-h-11 rounded-control border border-border bg-surface px-2 text-sm"
+                        className="num min-h-11 rounded-control border border-linea bg-surface px-2 text-sm"
                       />
                     )}
                   </td>
@@ -399,7 +399,7 @@ export default function Cronograma({
                         aria-label={`Importe de la cuota ${i + 1}`}
                         value={f.amount}
                         onChange={(e) => cambiar(i, 'amount', e.target.value)}
-                        className="num min-h-11 w-28 rounded-control border border-border bg-surface px-2 text-right text-sm"
+                        className="num min-h-11 w-28 rounded-control border border-linea bg-surface px-2 text-right text-sm"
                       />
                     )}
                   </td>
@@ -414,7 +414,7 @@ export default function Cronograma({
                           aria-label={`Cuenta de destino de la cuota ${i + 1}`}
                           value={f.cash_account_id}
                           onChange={(e) => cambiar(i, 'cash_account_id', e.target.value)}
-                          className="min-h-11 rounded-control border border-border bg-surface px-2 text-sm"
+                          className="min-h-11 rounded-control border border-linea bg-surface px-2 text-sm"
                         >
                           <option value="">Sin decidir</option>
                           {(cuentas.data ?? []).map((c) => (
@@ -490,7 +490,7 @@ export default function Cronograma({
       </div>
 
       {accion && cuotaDeLaAccion && (
-        <div className="mt-4 rounded-card border border-border bg-canvas p-4">
+        <div className="mt-4 rounded-card border border-linea bg-canvas p-4">
           {accion.tipo === 'emitir' ? (
             <form
               className="flex flex-col gap-3"
@@ -516,7 +516,7 @@ export default function Cronograma({
                   <select
                     value={tipoDoc}
                     onChange={(e) => setTipoDoc(e.target.value as Enums<'document_type'>)}
-                    className="min-h-11 rounded-control border border-border bg-surface px-2 text-sm text-text"
+                    className="min-h-11 rounded-control border border-linea bg-surface px-2 text-sm text-text"
                   >
                     {TIPOS_DE_VENTA.map((t) => (
                       <option key={t} value={t}>
@@ -532,7 +532,7 @@ export default function Cronograma({
                     value={serie}
                     onChange={(e) => setSerie(e.target.value)}
                     placeholder="F001-00000123"
-                    className="num min-h-11 rounded-control border border-border bg-surface px-2 text-sm text-text"
+                    className="num min-h-11 rounded-control border border-linea bg-surface px-2 text-sm text-text"
                   />
                 </label>
 
@@ -542,7 +542,7 @@ export default function Cronograma({
                     type="date"
                     value={fechaEmision}
                     onChange={(e) => setFechaEmision(e.target.value)}
-                    className="num min-h-11 rounded-control border border-border bg-surface px-2 text-sm text-text"
+                    className="num min-h-11 rounded-control border border-linea bg-surface px-2 text-sm text-text"
                   />
                 </label>
               </div>
@@ -590,7 +590,7 @@ export default function Cronograma({
                     value={cuentaCobro}
                     onChange={(e) => setCuentaCobro(e.target.value)}
                     required
-                    className="min-h-11 rounded-control border border-border bg-surface px-2 text-sm text-text"
+                    className="min-h-11 rounded-control border border-linea bg-surface px-2 text-sm text-text"
                   >
                     <option value="">Elige una cuenta</option>
                     {(cuentas.data ?? []).map((c) => (
@@ -608,7 +608,7 @@ export default function Cronograma({
                     value={importeCobro}
                     onChange={(e) => setImporteCobro(e.target.value)}
                     required
-                    className="num min-h-11 w-32 rounded-control border border-border bg-surface px-2 text-right text-sm text-text"
+                    className="num min-h-11 w-32 rounded-control border border-linea bg-surface px-2 text-right text-sm text-text"
                   />
                 </label>
 
@@ -618,7 +618,7 @@ export default function Cronograma({
                     type="date"
                     value={fechaCobro}
                     onChange={(e) => setFechaCobro(e.target.value)}
-                    className="num min-h-11 rounded-control border border-border bg-surface px-2 text-sm text-text"
+                    className="num min-h-11 rounded-control border border-linea bg-surface px-2 text-sm text-text"
                   />
                 </label>
 
@@ -628,7 +628,7 @@ export default function Cronograma({
                     value={refCobro}
                     onChange={(e) => setRefCobro(e.target.value)}
                     placeholder="N.º de operación"
-                    className="min-h-11 rounded-control border border-border bg-surface px-2 text-sm text-text"
+                    className="min-h-11 rounded-control border border-linea bg-surface px-2 text-sm text-text"
                   />
                 </label>
               </div>
@@ -648,7 +648,7 @@ export default function Cronograma({
         </div>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-linea pt-4">
         <p className="text-xs">
           {suma === null ? (
             <span className="text-warning">Hay un importe que no se entiende.</span>

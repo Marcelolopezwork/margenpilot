@@ -132,7 +132,7 @@ describe('Inicio', () => {
   it('al rol comercial le da su pantalla, no la de finanzas vacía', async () => {
     await montar('commercial');
     expect(await screen.findByText('Tus cotizaciones')).toBeTruthy();
-    expect(screen.queryByText('Caja disponible hoy')).toBeNull();
+    expect(screen.queryByText('Lo que tienes hoy')).toBeNull();
   });
 
   it('la caja va por moneda, con las cuentas dentro y sin un total único', async () => {
@@ -142,7 +142,7 @@ describe('Inicio', () => {
       { cash_account_id: 'cta-2', balance: '8420.00' },
     );
     await montar();
-    expect(await screen.findByText('Caja disponible hoy')).toBeTruthy();
+    expect(await screen.findByText('Lo que tienes hoy')).toBeTruthy();
 
     // Dos veces cada una: el total de la moneda y su única cuenta. Que
     // coincidan es lo correcto cuando esa moneda tiene una sola cuenta.
@@ -162,15 +162,15 @@ describe('Inicio', () => {
   it('sin tipo de cambio cargado no hay consolidado, y lo dice', async () => {
     CUENTAS.push(cuenta('cta-1', 'BCP soles', 'PEN'), cuenta('cta-2', 'Mercury', 'USD'));
     await montar();
-    await screen.findByText('Caja disponible hoy');
-    expect(screen.getByText(/El sistema no se lo inventa/)).toBeTruthy();
+    await screen.findByText('Lo que tienes hoy');
+    expect(screen.getByText(/el sistema no se lo inventa/)).toBeTruthy();
   });
 
   it('con tasa cargada la enseña con su fecha y su fuente, en una línea', async () => {
     CUENTAS.push(cuenta('cta-1', 'BCP soles', 'PEN'), cuenta('cta-2', 'Mercury', 'USD'));
     TASAS.push({ from_code: 'USD', to_code: 'PEN', rate: '3.9000', as_of: '2026-10-31', source: 'SBS' });
     await montar();
-    await screen.findByText('Caja disponible hoy');
+    await screen.findByText('Lo que tienes hoy');
     expect(screen.getByText(/3\.9000/)).toBeTruthy();
     expect(screen.getByText(/SBS/)).toBeTruthy();
   });
@@ -184,10 +184,10 @@ describe('Inicio', () => {
       amount_total: '2000.00', status: 'open', client_id: 'cli-1', legal_entity_id: 'e-1',
     });
     await montar();
-    await screen.findByText('Por cobrar');
+    await screen.findByText('Te deben');
 
     expect(screen.getByText('S/ 2,000.00')).toBeTruthy();
-    expect(screen.getByText(/1 documento vencido/)).toBeTruthy();
+    expect(screen.getByText(/1 está vencido/)).toBeTruthy();
     // Y aparece como acción, con los días concretos.
     expect(screen.getByText(/venció hace 6 días/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Registrar cobro' })).toBeTruthy();
@@ -210,14 +210,14 @@ describe('Inicio', () => {
       },
     );
     await montar();
-    await screen.findByText('Por pagar');
+    await screen.findByText('Debes');
 
     // Las dos cifras existen y son distintas: 2.000 que te deben y 590 que
     // debes. Restarlas daría 1.410, que no es ninguna de las dos cosas.
     expect(screen.getByText('S/ 2,000.00')).toBeTruthy();
     expect(screen.getByText('S/ 590.00')).toBeTruthy();
-    expect(screen.getByText(/1 factura vencida/)).toBeTruthy();
-    expect(screen.getByText(/no se compensan/)).toBeTruthy();
+    expect(screen.getByText(/1 está vencida/)).toBeTruthy();
+    expect(screen.getByText(/Lo uno no se resta de lo otro/)).toBeTruthy();
     // Y la factura vencida que debes es una de las cosas que hacer hoy.
     expect(screen.getByText(/Hosting anual venció hace \d+ días/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Pagar' })).toBeTruthy();
@@ -230,7 +230,7 @@ describe('Inicio', () => {
       { id: 'q-2', label: 'Contra entrega', due_date: '2026-11-20', amount: '5000.00', currency_code: 'PEN', status: 'planned', quote_id: 'c-1', billing_document_id: null },
     );
     await montar();
-    expect(await screen.findByText(/Flujo de caja/)).toBeTruthy();
+    expect(await screen.findByText(/Semana por semana/)).toBeTruthy();
 
     expect(screen.getByText(/incluye S\/ 3,000.00 por cobrar ya vencido/)).toBeTruthy();
     // Sin gastos fijos cargados, lo dice en vez de disimularlo.
@@ -257,7 +257,7 @@ describe('Inicio', () => {
       is_active: true, cash_account_id: 'cta-1', created_at: '2026-01-18T00:00:00Z',
     });
     await montar();
-    await screen.findByText(/Flujo de caja/);
+    await screen.findByText(/Semana por semana/);
 
     // La semana del 16: entran 5000 y salen 250.
     expect(screen.getAllByText('S/ 4,750.00').length).toBeGreaterThan(0);
@@ -279,7 +279,7 @@ describe('Inicio', () => {
       status: 'open', legal_entity_id: 'e-1',
     });
     await montar();
-    await screen.findByText(/Flujo de caja/);
+    await screen.findByText(/Semana por semana/);
 
     // Sale el total, con el IGV dentro: del banco salen 1 180, no 1 000.
     expect(screen.getAllByText('-S/ 1,180.00').length).toBeGreaterThan(0);
@@ -298,7 +298,7 @@ describe('Inicio', () => {
       is_active: true, cash_account_id: 'cta-1', created_at: '2026-01-18T00:00:00Z',
     });
     await montar();
-    await screen.findByText(/Flujo de caja/);
+    await screen.findByText(/Semana por semana/);
     expect(screen.getByText(/cierras en rojo/)).toBeTruthy();
   });
 
@@ -320,7 +320,7 @@ describe('Inicio', () => {
       cash_account_id: 'cta-1', external_ref: null, source: 'recurring',
     });
     await montar();
-    await screen.findByText(/Flujo de caja/);
+    await screen.findByText(/Semana por semana/);
 
     // Noviembre está pagado. Lo que queda es diciembre y enero, en sus dos
     // semanas; lo que no queda es noviembre.
@@ -334,7 +334,7 @@ describe('Inicio', () => {
       currency_code: 'PEN', status: 'planned', quote_id: 'c-1', billing_document_id: null,
     });
     await montar();
-    await screen.findByText('Acciones próximas');
+    await screen.findByText('Qué conviene hacer hoy');
     expect(screen.getByText(/«Anticipo 50 %» vence el .* y no tiene documento emitido/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Emitir' })).toBeTruthy();
   });
@@ -343,7 +343,7 @@ describe('Inicio', () => {
     CUENTAS.push(cuenta('cta-1', 'BCP soles', 'PEN'));
     MARCAS.length = 0;
     await montar();
-    await screen.findByText('Caja disponible hoy');
+    await screen.findByText('Lo que tienes hoy');
     expect(screen.getByText('Falta configurar')).toBeTruthy();
     expect(screen.getByText('Marcas')).toBeTruthy();
     // Y lo que ya está configurado no aparece.

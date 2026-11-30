@@ -82,7 +82,7 @@ export default function SelectorDeFoto({
   const actual = url(ruta);
 
   return (
-    <details className="mt-3 border-t border-border pt-3">
+    <details className="mt-3 border-t border-linea pt-3">
       <summary className="flex cursor-pointer items-center gap-2 text-sm text-muted">
         {actual ? (
           <img src={actual} alt="" className="h-7 w-10 rounded-sm object-cover" />

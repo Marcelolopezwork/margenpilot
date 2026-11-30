@@ -76,7 +76,7 @@ export default class Pantalla extends Component<Props, Estado> {
 
           <details className="mt-4">
             <summary className="cursor-pointer text-sm text-muted">Qué dice el fallo</summary>
-            <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-control border border-border bg-surface-2 p-3 font-mono text-xs text-text">
+            <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-control border border-linea bg-surface-2 p-3 font-mono text-xs text-text">
               {`Fallo${donde}: ${error.message}`}
               {error.stack ? `\n\n${error.stack}` : ''}
               {pila ? `\n\nDónde:${pila}` : ''}

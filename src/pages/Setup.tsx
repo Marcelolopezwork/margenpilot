@@ -14,14 +14,14 @@ export default function Setup() {
       </header>
 
       <ol className="flex flex-col gap-4">
-        <li className="rounded-card border border-border bg-surface p-5">
+        <li className="rounded-card border border-linea bg-surface p-5">
           <h2 className="font-medium">1 · Crea el proyecto en Supabase</h2>
           <p className="mt-1 text-sm text-muted">
             En <span className="text-text">supabase.com</span>, proyecto nuevo. Región cercana a
             Perú y contraseña de base de datos guardada en tu gestor, no en un archivo.
           </p>
         </li>
-        <li className="rounded-card border border-border bg-surface p-5">
+        <li className="rounded-card border border-linea bg-surface p-5">
           <h2 className="font-medium">2 · Copia las dos claves públicas</h2>
           <p className="mt-1 text-sm text-muted">
             En <span className="text-text">Project Settings → API</span>, copia la URL del proyecto
@@ -30,7 +30,7 @@ export default function Setup() {
             panel.
           </p>
         </li>
-        <li className="rounded-card border border-border bg-surface p-5">
+        <li className="rounded-card border border-linea bg-surface p-5">
           <h2 className="font-medium">3 · Crea el archivo .env</h2>
           <p className="mt-1 text-sm text-muted">
             Copia <code className="text-text">.env.example</code> a{' '}

@@ -81,17 +81,33 @@ export default function AppShell() {
         vista y obligar a subir hasta arriba para cambiar de sección.
       */}
       <aside
-        className={`hidden shrink-0 border-r border-border bg-surface lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col ${
+        className={`hidden shrink-0 border-r border-linea bg-surface lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col ${
           colapsada ? 'lg:w-16' : 'lg:w-60'
         }`}
       >
-        <div className={`flex h-14 items-center ${colapsada ? 'justify-center' : 'px-4'}`}>
+        {/*
+          El logotipo del kit de marca, no la palabra escrita con la fuente de
+          la interfaz. Colapsada la barra cabe solo el símbolo, que para eso
+          existe suelto. Las dos versiones llevan el mismo `alt`: la que no
+          toca está en `display:none`, así que sale del árbol de accesibilidad
+          y nadie oye el nombre dos veces.
+        */}
+        <div className={`flex h-16 items-center ${colapsada ? 'justify-center' : 'px-4'}`}>
           {colapsada ? (
-            <span className="text-base font-semibold" aria-hidden="true">
-              M
-            </span>
+            <img src="/marca/simbolo.svg" alt="Margen Pilot" className="h-6 w-auto" />
           ) : (
-            <span className="font-semibold tracking-tight">Margen Pilot</span>
+            <>
+              <img
+                src="/marca/logo-claro.svg"
+                alt="Margen Pilot"
+                className="solo-claro h-7 w-auto"
+              />
+              <img
+                src="/marca/logo-oscuro.svg"
+                alt="Margen Pilot"
+                className="solo-oscuro h-7 w-auto"
+              />
+            </>
           )}
         </div>
 
@@ -123,7 +139,7 @@ export default function AppShell() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 items-center justify-between gap-3 border-b border-border bg-surface px-4">
+        <header className="flex h-14 items-center justify-between gap-3 border-b border-linea bg-surface px-4">
           <div className="flex min-w-0 items-center gap-3">
             <span className="font-semibold tracking-tight lg:hidden">Margen Pilot</span>
             <OrgEntityPicker />
@@ -149,7 +165,7 @@ export default function AppShell() {
 
       <nav
         aria-label="Secciones principales"
-        className="fixed bottom-0 left-0 right-0 z-10 flex border-t border-border bg-surface lg:hidden"
+        className="fixed bottom-0 left-0 right-0 z-10 flex border-t border-linea bg-surface lg:hidden"
       >
         {movil.map(({ ruta, nombre, icono: Icono }) => (
           <NavLink
@@ -191,7 +207,7 @@ export default function AppShell() {
             aria-modal="true"
             aria-label="Más secciones"
             tabIndex={-1}
-            className="absolute bottom-0 left-0 right-0 rounded-t-card border-t border-border bg-surface p-4 pb-6"
+            className="absolute bottom-0 left-0 right-0 rounded-t-card border-t border-linea bg-surface p-4 pb-6"
           >
             <div className="mb-2 flex items-center justify-between">
               <h2 className="text-sm font-medium">Más</h2>
@@ -213,7 +229,7 @@ export default function AppShell() {
               ))}
             </nav>
 
-            <div className="mt-4 border-t border-border pt-4">
+            <div className="mt-4 border-t border-linea pt-4">
               <p className="truncate text-xs text-subtle">{usuario?.email}</p>
               <Boton variante="secundario" onClick={() => void salir()} className="mt-2 w-full">
                 Salir

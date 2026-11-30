@@ -13,6 +13,7 @@ export default {
         surface: 'var(--surface)',
         'surface-2': 'var(--surface-2)',
         border: 'var(--border)',
+        linea: 'var(--linea)',
         text: 'var(--text)',
         muted: 'var(--muted)',
         subtle: 'var(--subtle)',

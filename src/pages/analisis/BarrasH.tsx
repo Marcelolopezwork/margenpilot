@@ -171,7 +171,7 @@ export default function BarrasH({
             </thead>
             <tbody>
               {ordenadas.map((f) => (
-                <tr key={f.clave} className="border-t border-border">
+                <tr key={f.clave} className="border-t border-linea">
                   <th scope="row" className="py-1 pr-4 text-left font-normal">
                     {f.nombre}
                     {f.nota ? <span className="text-xs text-subtle"> · {f.nota}</span> : null}
@@ -180,7 +180,7 @@ export default function BarrasH({
                   <td className="py-1 text-right tabular-nums">{parte(f.total).toFixed(0)} %</td>
                 </tr>
               ))}
-              <tr className="border-t border-border font-medium">
+              <tr className="border-t border-linea font-medium">
                 <th scope="row" className="py-1 pr-4 text-left">
                   Total
                 </th>

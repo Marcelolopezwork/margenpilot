@@ -176,7 +176,7 @@ export default function LineaCostos({
       {quitar.error && <Aviso tipo="error">{mensajeDeError(quitar.error)}</Aviso>}
 
       <form
-        className="flex flex-col gap-3 border-t border-border pt-3"
+        className="flex flex-col gap-3 border-t border-linea pt-3"
         onSubmit={(e) => {
           e.preventDefault();
           agregar.mutate();
