@@ -66,7 +66,7 @@ export default function Clientes() {
     <Seccion
       alta={{ texto: 'Nuevo cliente', id: 'alta-cliente' }}
       titulo="Clientes"
-      regla="Son de la organización, no de la entidad: el mismo cliente puede recibir una cotización en soles de la peruana y otra en dólares de la americana. Nada se borra; un cliente que deja de serlo se archiva y sus cotizaciones se quedan donde están."
+      regla="Son de la organización, no de la empresa: el mismo cliente puede recibir una cotización en soles de la peruana y otra en dólares de la americana. Nada se borra; un cliente que deja de serlo se archiva y sus cotizaciones se quedan donde están."
     >
       {consulta.isPending && <Cargando que="los clientes" />}
       {consulta.error && <Aviso tipo="error">{mensajeDeError(consulta.error)}</Aviso>}

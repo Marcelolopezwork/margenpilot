@@ -261,7 +261,7 @@ export default function Emision({
                   </span>
                   <span className="ml-auto flex items-center gap-2">
                     <Link
-                      to={`/comercial/cotizaciones/${cotizacion}/propuesta/v/${v.version_no}`}
+                      to={`/ventas/cotizaciones/${cotizacion}/propuesta/v/${v.version_no}`}
                       className="text-xs underline"
                     >
                       Ver propuesta

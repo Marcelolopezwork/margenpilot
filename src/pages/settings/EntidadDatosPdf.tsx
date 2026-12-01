@@ -80,7 +80,7 @@ export default function EntidadDatosPdf({
           defaultValue={condiciones ?? ''}
           onBlur={alSalir('quote_terms')}
           maxLength={600}
-          ayuda="Se imprimen al pie de toda cotización de esta entidad."
+          ayuda="Se imprimen al pie de toda cotización de esta empresa."
         />
       </div>
 

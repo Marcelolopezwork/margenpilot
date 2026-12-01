@@ -141,7 +141,7 @@ export default function Home() {
     },
   });
 
-  // Lo que debes. Va aparte de la cartera y no restado de ella: una factura
+  // Lo que debes. Va aparte de lo que te deben y no restado de ello: una factura
   // que te deben y otra que debes no se compensan, porque no vencen el mismo
   // día ni dependen de la misma persona (F3-6).
   const porPagar = useQuery({
@@ -363,8 +363,8 @@ export default function Home() {
           <p className="text-xs uppercase tracking-widest text-subtle">Inicio</p>
           <h1 className="mt-1 text-xl font-semibold tracking-tight">{organizacion.name}</h1>
           <p className="mt-2 max-w-prose text-sm text-muted">
-            La caja y la cartera son de finanzas y tu rol es comercial, así que no te las enseña la
-            base de datos. Lo tuyo son las cotizaciones.
+            El dinero y lo que te deben los ve quien lleva las cuentas, y tu rol es comercial, así
+            que no te los enseña la base de datos. Lo tuyo son las cotizaciones.
           </p>
         </header>
         <Tarjeta className="p-5">
@@ -374,7 +374,7 @@ export default function Home() {
             viendo.
           </p>
           <div className="mt-4">
-            <Link to="/comercial/cotizaciones">
+            <Link to="/ventas/cotizaciones">
               <Boton variante="primario">Ir a cotizaciones</Boton>
             </Link>
           </div>
@@ -512,7 +512,7 @@ export default function Home() {
       clave: `venc-${d.doc.id}`,
       tono: 'atencion',
       texto: `${d.serie ?? 'Documento sin número'} venció hace ${diasDeAtraso(d.doc, hoy)} días · ${format(d.pendiente)} sin cobrar`,
-      ruta: '/finanzas',
+      ruta: '/dinero',
       boton: 'Registrar cobro',
     });
   }
@@ -522,7 +522,7 @@ export default function Home() {
       clave: `deuda-${d.id}`,
       tono: 'atencion',
       texto: `${d.concepto} venció hace ${d.atraso} ${d.atraso === 1 ? 'día' : 'días'} · ${format(d.pendiente)} sin pagar`,
-      ruta: '/finanzas/compras',
+      ruta: '/dinero/compras',
       boton: 'Pagar',
     });
   }
@@ -540,7 +540,7 @@ export default function Home() {
       clave: `emitir-${c.id}`,
       tono: c.due_date < hoy ? 'atencion' : 'neutro',
       texto: `«${c.label}» ${c.due_date < hoy ? 'venció el' : 'vence el'} ${formatoFecha(c.due_date)} y no tiene documento emitido`,
-      ruta: c.quote_id ? `/comercial/cotizaciones/${c.quote_id}` : '/comercial/cotizaciones',
+      ruta: c.quote_id ? `/ventas/cotizaciones/${c.quote_id}` : '/ventas/cotizaciones',
       boton: 'Emitir',
     });
   }
@@ -551,20 +551,20 @@ export default function Home() {
       clave: `rojo-${c.id}`,
       tono: 'atencion',
       texto: `${c.name} está en rojo: ${format(c.saldo)}`,
-      ruta: '/finanzas',
+      ruta: '/dinero',
       boton: 'Ver el libro',
     });
   }
 
   const pasos: Paso[] = puesta.data
     ? [
-        { nombre: 'Entidades legales', cuantas: puesta.data.entidades, ruta: '/configuracion/entidades',
-          porque: 'Cada entidad es un libro contable aparte, con su moneda y su impuesto.' },
-        { nombre: 'Monedas habilitadas', cuantas: puesta.data.monedas, ruta: '/configuracion/monedas',
+        { nombre: 'Tus empresas', cuantas: puesta.data.entidades, ruta: '/ajustes/empresas',
+          porque: 'Cada empresa es una contabilidad aparte, con su moneda y su impuesto.' },
+        { nombre: 'Monedas habilitadas', cuantas: puesta.data.monedas, ruta: '/ajustes/monedas',
           porque: 'Una cuenta solo puede existir en una moneda habilitada en la organización.' },
-        { nombre: 'Marcas', cuantas: puesta.data.marcas, ruta: '/configuracion/marcas',
+        { nombre: 'Marcas', cuantas: puesta.data.marcas, ruta: '/ajustes/marcas',
           porque: 'La marca es el nombre con el que sale la cotización. Una marca no tiene caja.' },
-        { nombre: 'Cuentas de caja', cuantas: puesta.data.cuentas, ruta: '/configuracion/cuentas',
+        { nombre: 'Cuentas de caja', cuantas: puesta.data.cuentas, ruta: '/ajustes/cuentas',
           porque: 'Sin cuentas no hay dónde registrar un cobro ni un pago.' },
       ]
     : [];
@@ -646,7 +646,7 @@ export default function Home() {
                 No hay cuentas activas, así que no hay nada que mostrar.
               </p>
               <div className="mt-4">
-                <Link to="/configuracion/cuentas">
+                <Link to="/ajustes/cuentas">
                   <Boton variante="primario">Crear una cuenta</Boton>
                 </Link>
               </div>
@@ -749,7 +749,7 @@ export default function Home() {
                 <>
                   Las dos cifras no se suman: son dos contabilidades. Para verlas en una sola hace
                   falta{' '}
-                  <Link to="/configuracion/tipos-de-cambio" className="underline">
+                  <Link to="/ajustes/tipo-de-cambio" className="underline">
                     cargar un tipo de cambio
                   </Link>{' '}
                   con su fecha y su fuente; el sistema no se lo inventa.
@@ -965,7 +965,7 @@ export default function Home() {
             <p className="mt-6 max-w-prose text-sm text-subtle">
               Esto es el resumen. El detalle —cuánto deja cada trabajo, en qué se fue el gasto, a
               quién se le pagó— está en{' '}
-              <Link to="/analisis" className="underline">
+              <Link to="/como-voy" className="underline">
                 Análisis
               </Link>
               .

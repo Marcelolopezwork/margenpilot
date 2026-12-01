@@ -63,7 +63,7 @@ export default function Costos() {
       if (error) throw error;
     },
     onSuccess: () => {
-      setExito(`${nombre.trim()} queda en el catálogo de costos.`);
+      setExito(`${nombre.trim()} queda en la lista de costos.`);
       setNombre('');
       setCosto('');
       recargar();
@@ -99,7 +99,7 @@ export default function Costos() {
   return (
     <Seccion
       alta={{ texto: 'Nuevo ítem', id: 'alta-costo' }}
-      titulo="Ítems de costo"
+      titulo="Costos"
       regla="Lo que cuesta producir, con su unidad y su precio por unidad. Las personas pertenecen a una empresa, porque son dos contabilidades. Las herramientas suelen ser compartidas: tu hosting aloja las webs de las dos y te lo facturan en una sola moneda, así que se registra una vez en esa moneda y cada cotización lo convierte con el tipo de cambio registrado. Al añadir un costo a una ficha se copia su precio del momento, así que subirlo después no reescribe las fichas que ya existían."
     >
       <FiltradoPor entidad={entidad?.legal_name ?? null} alQuitar={() => elegirEntidad(null)} />

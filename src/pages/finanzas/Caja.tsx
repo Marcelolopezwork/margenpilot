@@ -340,12 +340,12 @@ export default function Caja() {
   if (!conDinero) {
     return (
       <Seccion
-        titulo="Finanzas"
-        regla="El saldo de una cuenta sale solo del libro de caja: cada entrada y cada salida, una por una. Ninguna otra tabla mueve dinero."
+        titulo="Entra y sale"
+        regla="El saldo de una cuenta sale solo del registro de entradas y salidas: cada entrada y cada salida, una por una. Ninguna otra tabla mueve dinero."
       >
         <Vacio
-          titulo="Esta sección es de finanzas"
-          explicacion="Tu rol en esta organización es comercial: cotizas, envías y apruebas. Las cuentas, la cartera y el libro de caja no te los enseña la base de datos, no es que la pantalla los esconda."
+          titulo="Esto lo ve quien lleva el dinero"
+          explicacion="Tu rol en esta organización es comercial: cotizas, envías y apruebas. Las cuentas, lo que te deben y el registro de entradas y salidas no te los enseña la base de datos, no es que la pantalla los esconda."
           siguiente="Si necesitas verlos, el dueño de la organización puede cambiarte el rol a finanzas."
         />
       </Seccion>
@@ -401,8 +401,8 @@ export default function Caja() {
   return (
     <Seccion
       alta={{ texto: 'Anotar un movimiento', id: 'alta-movimiento' }}
-      titulo="Finanzas"
-      regla="El saldo de una cuenta sale solo del libro de caja: cada entrada y cada salida, una por una. Lo que está por cobrar son documentos emitidos, no cuotas pactadas: una cuota prevista entra en la proyección y no en la cartera."
+      titulo="Entra y sale"
+      regla="El saldo de una cuenta sale solo del registro de entradas y salidas: cada entrada y cada salida, una por una. Lo que está por cobrar son documentos emitidos, no cuotas pactadas: una cuota prevista entra en las trece semanas y no en lo que te deben."
     >
       <FiltradoPor entidad={entidad?.legal_name ?? null} alQuitar={() => elegirEntidad(null)} />
 
@@ -428,8 +428,8 @@ export default function Caja() {
 
       {/* ---------------------------------------------------------------- */}
       <section className="flex flex-col gap-3">
-        <h2 className="font-medium">Por cobrar</h2>
-        {cartera.isPending && <Cargando que="la cartera" />}
+        <h2 className="font-medium">Lo que te deben</h2>
+        {cartera.isPending && <Cargando que="lo que te deben" />}
         {cartera.error && <Aviso tipo="error">{mensajeDeError(cartera.error)}</Aviso>}
         {cartera.data?.length === 0 && (
           <Vacio
@@ -485,7 +485,7 @@ export default function Caja() {
           <Vacio
             titulo="No hay ninguna cuenta"
             explicacion="Una cuenta es donde entra y de donde sale el dinero. Tiene una sola moneda y pertenece a una sola empresa del grupo."
-            siguiente="Créala en Configuración → Cuentas."
+            siguiente="Créala en Ajustes → Cuentas de banco."
           />
         )}
         {cuentas.data && cuentas.data.length > 0 && (
@@ -566,7 +566,7 @@ export default function Caja() {
 
         <Campo
           etiqueta="Concepto"
-          ayuda="Lo que vas a leer dentro de tres meses cuando lo cuadres con el extracto."
+          ayuda="Lo que vas a leer dentro de tres meses cuando lo cuadres con el archivo del banco."
           value={concepto}
           onChange={(e) => setConcepto(e.target.value)}
           required
@@ -601,8 +601,8 @@ export default function Caja() {
         */}
         {direccion === 'out' && gastosDeLaCuenta.length > 0 && (
           <Selector
-            etiqueta="¿Paga un gasto fijo?"
-            ayuda="Opcional. Decirlo saca ese periodo de la proyección, para que no siga apareciendo como pendiente."
+            etiqueta="¿Paga algo de todos los meses?"
+            ayuda="Opcional. Decirlo saca ese periodo de las trece semanas, para que no siga apareciendo como pendiente."
             value={gastoFijo}
             onChange={(e) => {
               const id = e.target.value;
@@ -643,7 +643,7 @@ export default function Caja() {
         {direccion === 'out' && trabajosDeLaCuenta.length > 0 && (
           <Selector
             etiqueta="¿Es costo de algún trabajo?"
-            ayuda="Opcional. Decirlo es lo que hace que aparezca en el margen de esa pieza, en Análisis → Trabajos. Si la compra tiene factura de proveedor, anótala en Compras: la factura es el hecho, el pago no."
+            ayuda="Opcional. Decirlo es lo que hace que aparezca en el margen de esa pieza, en Cómo voy → Cada trabajo. Si la compra tiene factura de proveedor, anótala en Compras: la factura es el hecho, el pago no."
             value={trabajoId}
             onChange={(e) => setTrabajoId(e.target.value)}
           >
@@ -659,7 +659,7 @@ export default function Caja() {
 
         <Campo
           etiqueta="Referencia del banco"
-          ayuda="Opcional. El número de operación, para encontrarlo después en el extracto."
+          ayuda="Opcional. El número de operación, para encontrarlo después en el archivo del banco."
           value={referencia}
           onChange={(e) => setReferencia(e.target.value)}
         />
@@ -709,7 +709,7 @@ export default function Caja() {
           <Aviso tipo="atencion">
             {faltaDestino === 'sin-origen'
               ? 'Primero di de qué cuenta sale el dinero: como destino solo se ofrecen las otras cuentas de esa misma empresa.'
-              : `${nombreEmpresa(origen?.legal_entity_id)} solo tiene esta cuenta, así que no hay a dónde mover el dinero dentro de su libro. Si de verdad existe otra, créala en Configuración → Cuentas. Y mover dinero a una cuenta de otra empresa del grupo no es una transferencia: es un préstamo, un aporte o una venta con su factura, y entonces son dos movimientos, uno en cada libro, cada uno diciendo qué fue.`}
+              : `${nombreEmpresa(origen?.legal_entity_id)} solo tiene esta cuenta, así que no hay a dónde mover el dinero dentro de su libro. Si de verdad existe otra, créala en Ajustes → Cuentas de banco. Y mover dinero a una cuenta de otra empresa del grupo no es una transferencia: es un préstamo, un aporte o una venta con su factura, y entonces son dos movimientos, uno en cada libro, cada uno diciendo qué fue.`}
           </Aviso>
         )}
 
@@ -785,7 +785,7 @@ export default function Caja() {
             {comision.trim() && (
               <Selector
                 etiqueta="La comisión sale de"
-                ayuda="La cobra el banco de una de las dos cuentas, y el extracto dice de cuál."
+                ayuda="La cobra el banco de una de las dos cuentas, y el archivo del banco dice de cuál."
                 value={comisionDe || origenId}
                 onChange={(e) => setComisionDe(e.target.value)}
               >
@@ -800,7 +800,7 @@ export default function Caja() {
 
             <Campo
               etiqueta="Referencia de la operación"
-              ayuda="Opcional. El número de operación, para encontrarla después en el extracto."
+              ayuda="Opcional. El número de operación, para encontrarla después en el archivo del banco."
               value={refMov}
               onChange={(e) => setRefMov(e.target.value)}
             />
@@ -818,16 +818,16 @@ export default function Caja() {
 
       {/* ---------------------------------------------------------------- */}
       <section className="flex flex-col gap-3">
-        <h2 className="font-medium">Libro de caja</h2>
+        <h2 className="font-medium">Entradas y salidas</h2>
         <p className="max-w-prose text-sm text-muted">
           Los últimos sesenta movimientos. Nada se borra: anular marca la fila con su motivo y la
           saca del saldo, y la fila se queda para que la historia siga completa.
         </p>
-        {movimientos.isPending && <Cargando que="el libro de caja" />}
+        {movimientos.isPending && <Cargando que="las entradas y salidas" />}
         {movimientos.error && <Aviso tipo="error">{mensajeDeError(movimientos.error)}</Aviso>}
         {movimientos.data?.length === 0 && (
           <Vacio
-            titulo="El libro está vacío"
+            titulo="No hay ni una entrada ni una salida"
             explicacion="Todavía no hay ni una entrada ni una salida, así que todos los saldos están en cero."
             siguiente="Si arrancas con dinero en la cuenta, anótalo como «Saldo de apertura»: así el saldo sale de una sola fórmula y no de un saldo inicial aparte."
           />

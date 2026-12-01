@@ -19,7 +19,7 @@ import {
 /**
  * Lo que entra y sale una sola vez: un adelanto, un equipo pactado.
  *
- * Es la última cosa que la proyección de trece semanas no veía. No cabía en
+ * Es la última cosa que las trece semanas no veían. No cabía en
  * nada de lo que ya había: no es una cuota de una cotización, no es un gasto
  * fijo que se repite, y no es una factura de proveedor porque no hay factura.
  *
@@ -125,7 +125,7 @@ export default function Previstos() {
     },
     onSuccess: () => {
       setExito(
-        `«${etiqueta.trim()}» ya está en la proyección de trece semanas. Todavía no toca el saldo: eso pasa el día que registres el dinero.`,
+        `«${etiqueta.trim()}» ya está en las trece semanas. Todavía no toca el saldo: eso pasa el día que registres el dinero.`,
       );
       setEtiqueta('');
       setImporte('');
@@ -167,13 +167,13 @@ export default function Previstos() {
   if (!conDinero) {
     return (
       <Seccion
-        titulo="Previstos"
+        titulo="Lo que viene"
         regla="Un cobro o un pago de una sola vez, con fecha, que no viene de una cotización ni de una factura."
       >
         <Vacio
-          titulo="Esta sección es de finanzas"
-          explicacion="Tu rol en esta organización es comercial. La proyección de caja y lo que la alimenta no te los enseña la base de datos."
-          siguiente="Las cotizaciones y su cronograma de cobro sí son tuyos: están en Comercial."
+          titulo="Esto lo ve quien lleva el dinero"
+          explicacion="Tu rol en esta organización es comercial. Lo que viene, y lo que lo alimenta, no te lo enseña la base de datos."
+          siguiente="Las cotizaciones y su cronograma de cobro sí son tuyos: están en Ventas."
         />
       </Seccion>
     );
@@ -188,9 +188,9 @@ export default function Previstos() {
 
   return (
     <Seccion
-      alta={{ texto: 'Anotar un previsto', id: 'alta-previsto' }}
-      titulo="Previstos"
-      regla="Un cobro o un pago de una sola vez: un adelanto, un equipo pactado. Es un plan y no dinero, así que no toca el saldo; entra en la proyección de trece semanas y sale de ella el día que registras el movimiento. Lo que ya se registró deja de proyectarse, porque ya está en el saldo."
+      alta={{ texto: 'Anotar algo que viene', id: 'alta-previsto' }}
+      titulo="Lo que viene"
+      regla="Un cobro o un pago de una sola vez: un adelanto, un equipo pactado. Es un plan y no dinero, así que no toca el saldo; entra en las trece semanas y sale de ellas el día que registras el movimiento. Lo que ya se registró deja de proyectarse, porque ya está en el saldo."
     >
       <FiltradoPor entidad={entidad?.legal_name ?? null} alQuitar={() => elegirEntidad(null)} />
 
@@ -227,8 +227,8 @@ export default function Previstos() {
 
       {!previstos.isPending && filas.length === 0 && (
         <Vacio
-          titulo="Todavía no hay nada previsto de una sola vez"
-          explicacion="Mientras no haya, la proyección de trece semanas solo ve los cobros de las cotizaciones, los gastos fijos y las facturas de proveedor. Un adelanto pactado o un equipo que vas a comprar no están en ninguna de las tres, así que la curva no los cuenta."
+          titulo="Todavía no hay nada apuntado"
+          explicacion="Mientras no haya, las trece semanas solo ven los cobros de las cotizaciones, los gastos de todos los meses y las facturas de proveedor. Un adelanto pactado o un equipo que vas a comprar no están en ninguna de las tres, así que la curva no los cuenta."
           siguiente="Anota abajo el primero: basta un nombre, un importe y una fecha."
         />
       )}
@@ -308,7 +308,7 @@ export default function Previstos() {
                 <Aviso tipo="atencion">
                   No hay ninguna cuenta de esa empresa en {fila.moneda}, así que este previsto no
                   se puede saldar todavía: de una cuenta sale el dinero de su empresa y en su
-                  moneda. Crea la cuenta en Configuración → Cuentas.
+                  moneda. Crea la cuenta en Ajustes → Cuentas de banco.
                 </Aviso>
               ) : (
                 <>
@@ -327,7 +327,7 @@ export default function Previstos() {
                   </Selector>
                   <Campo
                     etiqueta={`Cuánto ${fila.entra ? 'cobras' : 'pagas'}`}
-                    ayuda={`Faltan ${format(fila.pendiente)}. Puedes poner menos y el resto sigue proyectándose; y más, porque un previsto es una estimación tuya y no un importe acordado.`}
+                    ayuda={`Faltan ${format(fila.pendiente)}. Puedes poner menos y el resto sigue proyectándose; y más, porque esto es una estimación tuya y no un importe acordado.`}
                     inputMode="decimal"
                     value={importePago}
                     onChange={(e) => setImportePago(e.target.value)}
@@ -342,7 +342,7 @@ export default function Previstos() {
                   />
                   <Campo
                     etiqueta="Referencia del banco"
-                    ayuda="Opcional. El número de operación, para conciliarlo después."
+                    ayuda="Opcional. El número de operación, para cuadrarlo con el banco después."
                     value={referencia}
                     onChange={(e) => setReferencia(e.target.value)}
                   />
@@ -359,7 +359,7 @@ export default function Previstos() {
         })()}
 
       {accion?.tipo === 'quitar' && (
-        <Alta titulo="Quitar este previsto" onSubmit={() => quitar.mutate(accion.item)}>
+        <Alta titulo="Quitar esto" onSubmit={() => quitar.mutate(accion.item)}>
           <Aviso tipo="info">
             Esto sí se borra, y se puede porque todavía no es un hecho económico: no hay documento
             ni dinero detrás, solo una fila de la proyección. El rastro queda en la auditoría. Si
@@ -375,7 +375,7 @@ export default function Previstos() {
       )}
 
       {/* ---------------------------------------------------------------- */}
-      <Alta id="alta-previsto" titulo="Anotar un previsto" exito={exito} onSubmit={() => guardar.mutate()}>
+      <Alta id="alta-previsto" titulo="Anotar algo que viene" exito={exito} onSubmit={() => guardar.mutate()}>
         <Selector
           etiqueta="De qué empresa"
           value={entidadId}
@@ -405,7 +405,7 @@ export default function Previstos() {
 
         <Campo
           etiqueta="Qué es"
-          ayuda="El nombre que vas a reconocer en la proyección dentro de dos meses."
+          ayuda="El nombre que vas a reconocer en las trece semanas dentro de dos meses."
           value={etiqueta}
           onChange={(e) => setEtiqueta(e.target.value)}
           required
@@ -472,9 +472,9 @@ export default function Previstos() {
 
       <p className="max-w-prose text-xs text-subtle">
         {vivos.length > 0
-          ? `Los ${vivos.length === 1 ? 'ese previsto sin saldar ya está' : `${vivos.length} previstos sin saldar ya están`} en la curva de Inicio, cada uno en su semana. Con esto la proyección ve las cuatro cosas que mueven tu caja: los cobros de las cotizaciones, los gastos fijos, las facturas de proveedor y esto.`
-          : 'Con esta pantalla la proyección ya ve las cuatro cosas que mueven tu caja: los cobros de las cotizaciones, los gastos fijos, las facturas de proveedor y los previstos de una sola vez.'}{' '}
-        Lo que todavía no hace: repetir uno —para eso están los gastos fijos— ni atarlo a un
+          ? `Los ${vivos.length === 1 ? 'ese previsto sin saldar ya está' : `${vivos.length} previstos sin saldar ya están`} en la curva de Inicio, cada uno en su semana. Con esto la proyección ve las cuatro cosas que mueven tu caja: los cobros de las cotizaciones, los gastos de todos los meses, las facturas de proveedor y esto.`
+          : 'Con esta pantalla las trece semanas ya ven las cuatro cosas que mueven tu caja: los cobros de las cotizaciones, los gastos de todos los meses, las facturas de proveedor y los previstos de una sola vez.'}{' '}
+        Lo que todavía no hace: repetir uno —para eso están los gastos de todos los meses— ni atarlo a un
         trabajo, porque un previsto no tiene factura y el costo de un trabajo se cuenta por la
         factura.
       </p>

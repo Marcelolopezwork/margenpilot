@@ -66,7 +66,7 @@ export default function Categorias() {
     <Seccion
       alta={{ texto: 'Nueva categoría', id: 'alta-categoria' }}
       titulo="Categorías"
-      regla="Las categorías son de la organización, no de la entidad: así los informes comparan los dos libros con el mismo criterio. Una categoría en uso no se borra, se desactiva, porque borrarla dejaría movimientos antiguos sin clasificar. «Movimientos del dueño» existe aparte a propósito: un aporte o un retiro mueve la caja pero no es ingreso ni gasto."
+      regla="Las categorías son de la organización, no de la empresa: así los informes comparan las dos contabilidades con el mismo criterio. Una categoría en uso no se borra, se desactiva, porque borrarla dejaría movimientos antiguos sin clasificar. «Movimientos del dueño» existe aparte a propósito: un aporte o un retiro mueve la caja pero no es ingreso ni gasto."
     >
       {consulta.isPending && <Cargando que="las categorías" />}
       {consulta.error && <Aviso tipo="error">{mensajeDeError(consulta.error)}</Aviso>}

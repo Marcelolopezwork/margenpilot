@@ -299,7 +299,7 @@ export default function Cronograma({
           <h2 className="text-sm font-semibold">Cronograma de cobro</h2>
           <p className="mt-1 max-w-xl text-xs text-subtle">
             Reparte el total aceptado en las fechas en que esperas el dinero. Una cuota
-            prevista entra en la proyección de caja y <strong>no</strong> en «Por cobrar»:
+            prevista entra en las trece semanas y <strong>no</strong> en «Por cobrar»:
             es una expectativa, no una factura.
           </p>
         </div>
@@ -550,7 +550,7 @@ export default function Cronograma({
               <p className="max-w-xl text-xs text-subtle">
                 El número lo copias del comprobante que ya emitiste en tu sistema de facturación.
                 Puede quedar vacío: aquí no se inventa, porque en Perú lo asigna SUNAT y un número
-                inventado en la cartera es peor que ninguno.
+                inventado en lo que te deben es peor que ninguno.
               </p>
 
               {emitir.error && <Aviso tipo="error">{mensajeDeError(emitir.error)}</Aviso>}

@@ -150,7 +150,7 @@ afterEach(cleanup);
 describe('Análisis · Trabajos', () => {
   it('al rol comercial le explica que el margen real no se lo enseña la base', async () => {
     await montar('commercial');
-    expect(await screen.findByText('Esta sección es de finanzas')).toBeTruthy();
+    expect(await screen.findByText('Esto lo ve quien lleva el dinero')).toBeTruthy();
     expect(screen.getByText(/El margen que prometía cada propuesta sí es tuyo/)).toBeTruthy();
   });
 
@@ -273,7 +273,7 @@ describe('Análisis · Trabajos', () => {
     expect(screen.queryByText('100 %')).toBeNull();
     // Y sale en su propia lista, con lo que hay que hacer para rellenarla.
     expect(screen.getByText('Les falta el costo')).toBeTruthy();
-    expect(screen.getByText(/Se anotan en Finanzas/)).toBeTruthy();
+    expect(screen.getByText(/Se anotan en Dinero/)).toBeTruthy();
   });
 
   it('y el conjunto avisa de que su margen está inflado, y por cuántos', async () => {

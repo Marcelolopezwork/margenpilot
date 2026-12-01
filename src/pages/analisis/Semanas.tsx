@@ -115,7 +115,7 @@ export default function Semanas({
                         <span
                           aria-hidden="true"
                           style={{ height: `${parte(saldo.minor, techo)}%` }}
-                          className="w-3 rounded-t bg-serie-entra"
+                          className="w-6 max-w-[26px] rounded-t bg-serie-entra"
                         />
                       )}
                     </span>
@@ -128,7 +128,7 @@ export default function Semanas({
                         <span
                           aria-hidden="true"
                           style={{ height: `${parte(saldo.minor, suelo)}%` }}
-                          className="w-3 rounded-b bg-serie-sale"
+                          className="w-6 max-w-[26px] rounded-b bg-serie-sale"
                         />
                       )}
                     </span>

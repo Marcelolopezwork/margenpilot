@@ -39,7 +39,7 @@ export default function Onboarding() {
         <p className="text-xs uppercase tracking-widest text-subtle">Primer paso</p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight">Crea tu organización</h1>
         <p className="mt-2 text-sm text-muted">
-          Es el contenedor de todo: dentro viven las entidades legales, cada una con su moneda y su
+          Es el contenedor de todo: dentro viven las empresas, cada una con su moneda y su
           impuesto. El nombre se puede cambiar después.
         </p>
       </header>

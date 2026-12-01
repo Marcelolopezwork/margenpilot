@@ -311,7 +311,7 @@ export default function Compras() {
         regla="Lo que compras y lo que debes a tus proveedores."
       >
         <Vacio
-          titulo="Esta sección es de finanzas"
+          titulo="Esto lo ve quien lleva el dinero"
           explicacion="Tu rol en esta organización es comercial. Lo que la empresa compra no te lo enseña la base de datos."
           siguiente="Si necesitas verlo, el dueño puede cambiarte el rol a finanzas."
         />
@@ -397,7 +397,7 @@ export default function Compras() {
       {compras.data?.length === 0 && (
         <Vacio
           titulo="Todavía no hay ninguna compra anotada"
-          explicacion="Mientras no estén, Análisis enseña los ingresos con una parte de sus costos: los que ya pagaste. Un mes con mucha compra a crédito parece el mejor del año."
+          explicacion="Mientras no estén, «Cómo voy» enseña los ingresos con una parte de sus costos: los que ya pagaste. Un mes con mucha compra a crédito parece el mejor del año."
           siguiente="Empieza por las facturas que tengas sin pagar. Las que ya pagaste y anotaste como movimiento suelto ya están contadas: no las metas otra vez."
         />
       )}
@@ -492,7 +492,7 @@ export default function Compras() {
                   {entidades.find((x) => x.id === fila.compra.legal_entity_id)?.legal_name ??
                     'su empresa'}{' '}
                   no tiene ninguna cuenta en esa moneda. El dinero sale de una cuenta concreta de
-                  una empresa concreta: crea la cuenta en Configuración → Cuentas, o págala desde
+                  una empresa concreta: crea la cuenta en Ajustes → Cuentas de banco, o págala desde
                   la empresa a la que de verdad pertenece la factura.
                 </Aviso>
               ) : (
@@ -527,7 +527,7 @@ export default function Compras() {
                   />
                   <Campo
                     etiqueta="Referencia del pago"
-                    ayuda="El número de operación del banco, para poder conciliarlo después."
+                    ayuda="El número de operación del banco, para poder cuadrarlo con el banco después."
                     value={refPago}
                     onChange={(e) => setRefPago(e.target.value)}
                   />
@@ -637,7 +637,7 @@ export default function Compras() {
           <Aviso tipo="atencion">
             {nombreEntidad} no tiene ninguna cuenta activa. La compra se puede anotar igual —la
             deuda existe aunque no haya con qué pagarla—, pero no podrás registrar el pago hasta
-            crear su cuenta en Configuración → Cuentas.
+            crear su cuenta en Ajustes → Cuentas de banco.
           </Aviso>
         )}
 
@@ -791,7 +791,7 @@ export default function Compras() {
       </Alta>
 
       <p className="max-w-prose text-xs text-subtle">
-        Lo que una compra atribuida cambia: aparece en Análisis → Trabajos como costo real de esa
+        Lo que una compra atribuida cambia: aparece en Cómo voy → Cada trabajo como costo real de esa
         pieza, por su neto, y mueve el margen del servicio al que pertenece. Lo que todavía no
         hace esta pantalla: repartir una factura entre dos trabajos. Si una imprenta te factura
         dos campañas juntas, pide dos facturas o anótala en la que pese más y déjalo dicho en el

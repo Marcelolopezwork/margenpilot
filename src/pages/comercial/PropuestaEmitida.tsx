@@ -79,7 +79,7 @@ export default function PropuestaEmitida() {
   return (
     <div className="min-h-screen bg-[#e9e7e2]">
       <aside className="no-imprime fixed inset-y-0 left-0 z-10 w-[310px] overflow-y-auto border-r border-linea bg-surface p-4 text-sm">
-        <Link to={`/comercial/cotizaciones/${id}`} className="text-xs text-muted hover:underline">
+        <Link to={`/ventas/cotizaciones/${id}`} className="text-xs text-muted hover:underline">
           ← Volver a la cotización
         </Link>
         <h1 className="mt-2 text-base font-medium">{snap.numero}</h1>

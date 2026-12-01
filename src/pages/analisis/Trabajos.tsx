@@ -235,9 +235,9 @@ export default function Trabajos() {
         regla="Un trabajo es una línea de una cotización aprobada, con el precio y el costo estimado congelados el día que el cliente aceptó."
       >
         <Vacio
-          titulo="Esta sección es de finanzas"
+          titulo="Esto lo ve quien lleva el dinero"
           explicacion="Tu rol en esta organización es comercial. El margen real de un trabajo se calcula sobre las compras y los gastos, y esas tablas no te las enseña la base de datos."
-          siguiente="El margen que prometía cada propuesta sí es tuyo: está en Comercial, al abrir la cotización."
+          siguiente="El margen que prometía cada propuesta sí es tuyo: está en Ventas, al abrir la cotización."
         />
       </Seccion>
     );
@@ -415,7 +415,7 @@ export default function Trabajos() {
           <p className="mb-4 mt-2 max-w-prose text-sm text-muted">
             Se les estimó un costo al cotizar y no tienen ni un apunte. Hasta que lo tengan, su
             margen real no se puede saber: por eso arriba dice «sin costos anotados» y no un
-            100 % que sería la cifra más cómoda y la menos cierta. Se anotan en Finanzas →
+            100 % que sería la cifra más cómoda y la menos cierta. Se anotan en Dinero →
             Compras si hay factura de proveedor, o en Caja si es un gasto suelto.
           </p>
           <Lista>
@@ -447,7 +447,7 @@ export default function Trabajos() {
             ? `«${sinFacturar[0]!.nombre}» ya cuesta ${format(sinFacturar[0]!.costo)} y no tiene ni una factura emitida.`
             : `Hay ${sinFacturar.length} trabajos que ya cuestan dinero y no tienen ni una factura emitida.`}{' '}
           El costo es de hoy y el cobro no está ni empezado: es el orden que vacía la caja de un
-          negocio rentable. La factura se emite en Finanzas → Caja, desde la cuota prevista.
+          negocio rentable. La factura se emite en Dinero → Entra y sale, desde la cuota prevista.
         </Aviso>
       )}
 

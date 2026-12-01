@@ -1085,6 +1085,34 @@ ninguna fila **no es un error** en PostgREST. Por eso `set_quote_design` lanza
     rectángulos grises. Hay dos: `--border` para lo que se pulsa o se escribe,
     `--linea` para lo que solo separa.
 
+24. **Una palabra que el usuario no usa es una pantalla que no entiende.** El
+    menú decía «Comercial · Catálogos · Finanzas · Pipeline · Análisis ·
+    Configuración». De esas seis, la única que diría un dueño de negocio
+    hablando de su empresa es ninguna; «Pipeline» está literalmente en inglés.
+    Dentro de las pantallas había 612 «entidad», 219 «previsto», 98 «extracto»
+    y 73 «cartera». El vocabulario venía del modelo de datos, que es donde
+    tiene que quedarse: en la base siguen `legal_entities`, `entidad_id` y
+    `cartera.ts`. Lo que cambió es lo que se lee. Al renombrar, la regla que
+    evita romper nada es **sustituir frases y no palabras**: «la entidad» →
+    «la empresa» nunca toca `entidadDe` ni `['entidades']`, y una palabra
+    suelta sí.
+
+25. **Una tira de pestañas que se desplaza esconde la última.** Con los
+    nombres largos, las cinco pestañas de «Dinero» no caben en 375 px. Con
+    `overflow-x-auto` la quinta —«cuadrar con el banco»— queda fuera de la
+    vista y nadie la encuentra. Envolviéndolas ocupaban tres filas y 150 px
+    antes de empezar la pantalla. En móvil son un `<select>`: un control en
+    vez de cinco, dice dónde estás y abre la lista entera. Mídelo renderizando
+    a 375 px, que es donde se ve; en escritorio las tres opciones se ven igual
+    de bien y no se nota la diferencia.
+
+26. **Cambiar una dirección sin dejar un reenvío manda a alguien a Inicio sin
+    explicación.** Las siete secciones cambiaron de ruta. Quien tuviera la app
+    abierta en `/finanzas/conciliacion` y recargara caía en el comodín `*` y
+    aterrizaba en Inicio. Seis `<Navigate>` en `App.tsx` lo evitan, y React
+    Router ordena por especificidad, así que `ventas/cotizaciones/:id/propuesta`
+    sigue ganando a `comercial/*`.
+
 ---
 
 ## 8. Dónde seguir leyendo

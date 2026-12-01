@@ -138,7 +138,7 @@ describe('Compras · lo que debes y el IGV que no es tu gasto', () => {
 
   it('al rol comercial no le enseña nada y lo dice', async () => {
     await montar('commercial');
-    expect(await screen.findByText('Esta sección es de finanzas')).toBeTruthy();
+    expect(await screen.findByText('Esto lo ve quien lleva el dinero')).toBeTruthy();
   });
 
   it('enseña lo que debes, con el IGV señalado como crédito fiscal', async () => {

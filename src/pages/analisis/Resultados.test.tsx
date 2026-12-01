@@ -134,7 +134,7 @@ afterEach(cleanup);
 describe('Análisis · el lente Resultado', () => {
   it('al rol comercial le explica que la base no se lo enseña', async () => {
     await montar('commercial');
-    expect(await screen.findByText('Esta sección es de finanzas')).toBeTruthy();
+    expect(await screen.findByText('Esto lo ve quien lleva el dinero')).toBeTruthy();
     expect(screen.getByText(/El margen de cada cotización sí es tuyo/)).toBeTruthy();
   });
 

@@ -283,7 +283,7 @@ export default function Propuesta() {
   const deLaLinea = (lineaId: string, tipo: string) =>
     terminos.filter((t) => t.quote_line_id === lineaId && t.kind === tipo).map((t) => t.content);
 
-  // Las condiciones de la entidad más las de cada servicio, sin repetir la
+  // Las condiciones de la empresa más las de cada servicio, sin repetir la
   // que esté escrita en los dos sitios.
   const condiciones: string[] = [];
   const vistas = new Set<string>();
@@ -368,7 +368,7 @@ export default function Propuesta() {
   return (
     <div className="min-h-screen bg-[#e9e7e2]">
       <aside className="no-imprime fixed inset-y-0 left-0 z-10 w-[310px] overflow-y-auto border-r border-linea bg-surface p-4 text-sm">
-        <Link to={`/comercial/cotizaciones/${id}`} className="text-xs text-muted hover:underline">
+        <Link to={`/ventas/cotizaciones/${id}`} className="text-xs text-muted hover:underline">
           ← Volver a la cotización
         </Link>
         <h1 className="mt-2 text-base font-medium">{q.number}</h1>

@@ -244,7 +244,7 @@ describe('Inicio', () => {
    * Es el agujero que F3-3 cierra: con un gasto fijo cargado, la semana deja
    * de ser solo lo que entra.
    */
-  it('un gasto fijo sale en la proyección y resta del neto', async () => {
+  it('un gasto fijo sale en las trece semanas y resta del neto', async () => {
     CUENTAS.push(cuenta('cta-1', 'BCP soles', 'PEN'));
     SALDOS.push({ cash_account_id: 'cta-1', balance: '1000.00' });
     CUOTAS.push({
@@ -347,7 +347,7 @@ describe('Inicio', () => {
     expect(screen.getByText('Falta configurar')).toBeTruthy();
     expect(screen.getByText('Marcas')).toBeTruthy();
     // Y lo que ya está configurado no aparece.
-    expect(screen.queryByText('Entidades legales')).toBeNull();
+    expect(screen.queryByText('Tus empresas')).toBeNull();
     MARCAS.push({ id: 'm-1' });
   });
 });

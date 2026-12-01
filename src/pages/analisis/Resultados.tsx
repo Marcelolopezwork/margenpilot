@@ -125,9 +125,9 @@ export default function Resultados() {
         regla="El resultado se calcula sobre hechos económicos: los documentos emitidos más los movimientos que no saldan ninguno. Así nada se cuenta dos veces."
       >
         <Vacio
-          titulo="Esta sección es de finanzas"
-          explicacion="Tu rol en esta organización es comercial. El resultado se calcula sobre la cartera y el libro de caja, y esas tablas no te las enseña la base de datos."
-          siguiente="El margen de cada cotización sí es tuyo: está en Comercial, al abrirla."
+          titulo="Esto lo ve quien lleva el dinero"
+          explicacion="Tu rol en esta organización es comercial. El resultado se calcula sobre lo que te deben y el registro de entradas y salidas, y esas tablas no te las enseña la base de datos."
+          siguiente="El margen de cada cotización sí es tuyo: está en Ventas, al abrirla."
         />
       </Seccion>
     );
@@ -171,7 +171,7 @@ export default function Resultados() {
         <Vacio
           titulo={`No hay nada en ${nombrePeriodo(periodo).toLowerCase()}`}
           explicacion="Aquí entran los documentos que emitiste y los gastos que anotaste sin documento. Las transferencias entre tus cuentas y los saldos de apertura no entran nunca: no son ingreso ni gasto."
-          siguiente="Emite el documento de una cuota en Comercial, o anota un gasto en Finanzas → Caja."
+          siguiente="Emite el documento de una cuota en Ventas, o anota un gasto en Dinero → Entra y sale."
         />
       )}
 
@@ -290,7 +290,7 @@ export default function Resultados() {
       {hechos.length > 0 && (
         <p className="max-w-prose text-xs text-muted">
           Lo que todavía no está aquí: cuánto deja cada servicio. El margen de una cotización ya se
-          calcula y se ve al abrirla en Comercial, pero para llevarlo a este lente hace falta atar
+          calcula y se ve al abrirla en Ventas, pero para llevarlo a este lente hace falta atar
           cada documento a las líneas de la versión que se aceptó, y eso llega con las compras —hoy
           un gasto no sabe a qué trabajo pertenece—.
         </p>

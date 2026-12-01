@@ -59,17 +59,17 @@ export default function Entidades() {
 
   return (
     <Seccion
-      alta={{ texto: 'Nueva entidad', id: 'alta-entidad' }}
-      titulo="Entidades legales"
-      regla="Cada entidad es un libro contable aparte: su moneda, sus impuestos, sus cuentas y su rentabilidad. Ninguna cifra mezcla dos entidades, y eso no es una preferencia de informe sino una regla que la base de datos hace cumplir. La razón social es el nombre que se imprime en las cotizaciones."
+      alta={{ texto: 'Nueva empresa', id: 'alta-entidad' }}
+      titulo="Tus empresas"
+      regla="Cada empresa es una contabilidad aparte: su moneda, sus impuestos, sus cuentas y su rentabilidad. Ninguna cifra mezcla dos empresas, y eso no es una preferencia de informe sino una regla que la base de datos hace cumplir. La razón social es el nombre que se imprime en las cotizaciones."
     >
-      {cargando && <Cargando que="las entidades" />}
+      {cargando && <Cargando que="las empresas" />}
 
       {!cargando && entidades.length === 0 && (
         <Vacio
-          titulo="Todavía no hay ninguna entidad"
-          explicacion="Una entidad legal es la empresa que factura: con su país, su moneda habitual y su régimen de impuestos."
-          siguiente="Crea la primera con el formulario de abajo. Si operas en dos países, serán dos entidades, no una con dos monedas."
+          titulo="Todavía no hay ninguna empresa"
+          explicacion="Una empresa es la empresa que factura: con su país, su moneda habitual y su régimen de impuestos."
+          siguiente="Crea la primera con el formulario de abajo. Si operas en dos países, serán dos empresas, no una con dos monedas."
         />
       )}
 
@@ -116,7 +116,7 @@ export default function Entidades() {
 
       {alternar.error && <Aviso tipo="error">{mensajeDeError(alternar.error)}</Aviso>}
 
-      <Alta id="alta-entidad" titulo="Nueva entidad legal" exito={exito} onSubmit={() => crear.mutate()}>
+      <Alta id="alta-entidad" titulo="Nueva empresa" exito={exito} onSubmit={() => crear.mutate()}>
         <Campo
           etiqueta="Razón social"
           value={nombre}
@@ -162,7 +162,7 @@ export default function Entidades() {
         {disponibles.length === 0 && !monedas.isPending && (
           <Aviso tipo="atencion">
             No hay ninguna moneda habilitada en esta organización, así que no se puede crear una
-            entidad todavía. Habilita al menos una en Monedas.
+            empresa todavía. Habilita al menos una en Monedas.
           </Aviso>
         )}
 
@@ -173,7 +173,7 @@ export default function Entidades() {
           variante="primario"
           disabled={crear.isPending || !nombre.trim() || !moneda || pais.trim().length !== 2}
         >
-          {crear.isPending ? 'Creando…' : 'Crear entidad'}
+          {crear.isPending ? 'Creando…' : 'Crear empresa'}
         </Boton>
       </Alta>
     </Seccion>

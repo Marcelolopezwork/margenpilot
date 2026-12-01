@@ -20,7 +20,7 @@ import type { Enums } from '../../types/database';
  *    una por una, y la lista detallada sigue estando para eso;
  *  · desde aquí no se corrige ni se borra un movimiento (INV-8);
  *  · apartar una línea exige un motivo escrito;
- *  · y el importador pregunta lo menos posible: el nombre del extracto se
+ *  · y el importador pregunta lo menos posible: el nombre del archivo del banco se
  *    deduce del archivo y las columnas solo se tocan si algo no cuadró.
  */
 
@@ -223,7 +223,7 @@ afterEach(cleanup);
 describe('Finanzas · Conciliación', () => {
   it('al rol comercial le explica que esto no se lo enseña la base', async () => {
     await montar('commercial');
-    expect(await screen.findByText('Esta sección es de finanzas')).toBeTruthy();
+    expect(await screen.findByText('Esto lo ve quien lleva el dinero')).toBeTruthy();
   });
 
   it('sin cuenta elegida explica por qué cada cuenta va por separado', async () => {
@@ -245,7 +245,7 @@ describe('Finanzas · Conciliación', () => {
     // Y las separa por lo que hay que hacer con cada una, no por montones.
     expect(screen.getByText('1 línea es un movimiento que ya tenías')).toBeTruthy();
     expect(screen.getByText('1 línea no es ningún movimiento tuyo')).toBeTruthy();
-    expect(screen.getByText('2 movimientos tuyos no están en el extracto')).toBeTruthy();
+    expect(screen.getByText('2 movimientos tuyos no están en el archivo del banco')).toBeTruthy();
     // El detalle no está puesto: treinta filas pidiendo una decisión cada una
     // es lo que hacía que esta pantalla no se usara.
     expect(screen.queryByText('COMISION MANTENIMIENTO')).toBeNull();
@@ -258,7 +258,7 @@ describe('Finanzas · Conciliación', () => {
     await screen.findByRole('option', { name: /BCP soles/ });
     await usuario.selectOptions(screen.getByLabelText('Qué cuenta'), 'cta-1');
     // Se nombra en el resumen, sin abrir nada: es el que más dice.
-    expect(await screen.findByText('2 movimientos tuyos no están en el extracto')).toBeTruthy();
+    expect(await screen.findByText('2 movimientos tuyos no están en el archivo del banco')).toBeTruthy();
 
     await abrirDetalle(usuario);
     expect(screen.getByText('Cheque que nadie depositó')).toBeTruthy();
@@ -450,7 +450,7 @@ describe('Finanzas · Conciliación', () => {
     expect(screen.getByText(/quedaron guardadas/)).toBeTruthy();
   });
 
-  it('un extracto que no cuadra consigo mismo se dice antes que nada', async () => {
+  it('un archivo del banco que no cuadra consigo mismo se dice antes que nada', async () => {
     conDatos();
     // Lo que delata un archivo cortado: la aritmética del propio banco.
     EXTRACTOS[0]!.saldo_inicial = '1000.00';

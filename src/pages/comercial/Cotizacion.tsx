@@ -312,11 +312,11 @@ export default function Cotizacion() {
   const markup = markupPercent(neto, costo);
 
   const entidad = entidades.find((e) => e.id === q.legal_entity_id);
-  // Solo las de la entidad que cotiza: son dos libros y la base lo rechaza
+  // Solo las de la empresa que cotiza: son dos libros y la base lo rechaza
   // igualmente, así que ofrecerlas sería ofrecer un error.
   const fichas = (servicios.data ?? []).filter((s) => s.legal_entity_id === q.legal_entity_id);
   const marca = (marcas.data ?? []).find((m) => m.id === q.brand_id) ?? null;
-  // Solo las marcas de la entidad que cotiza: una marca pertenece a su
+  // Solo las marcas de la empresa que cotiza: una marca pertenece a su
   // entidad y mezclarlas sería firmar con el nombre equivocado.
   const marcasDeLaEntidad = (marcas.data ?? []).filter(
     (m) => m.legal_entity_id === q.legal_entity_id,
@@ -377,7 +377,7 @@ export default function Cotizacion() {
       // La etiqueta guardada suele traer ya el porcentaje («IGV 18%»).
       // Añadírselo otra vez producía «IGV 18% 18 %» en el documento.
       impuesto: conImpuesto ? { etiqueta: etiquetaImpuesto, importe: format(impuesto) } : null,
-      // Una entidad sin impuesto no tiene nada que excluir: decirle a un
+      // Una empresa sin impuesto no tiene nada que excluir: decirle a un
       // cliente de Estados Unidos que el precio «no incluye IGV» sería
       // mentirle con buenos modales.
       notaImpuesto: notaDeImpuesto(q.tax_included, q.tax_rate_pct, etiquetaImpuesto),
@@ -397,7 +397,7 @@ export default function Cotizacion() {
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link to="/comercial/cotizaciones" className="text-sm text-muted underline">
+          <Link to="/ventas/cotizaciones" className="text-sm text-muted underline">
             ← Cotizaciones
           </Link>
           <h1 className="num mt-1 text-xl font-semibold tracking-tight">{q.number}</h1>
@@ -434,7 +434,7 @@ export default function Cotizacion() {
             />
             Aplicar {q.tax_label ?? 'impuesto'}
             {Number(q.tax_rate_pct) === 0 && (
-              <span className="text-subtle">· esta entidad no tiene impuesto</span>
+              <span className="text-subtle">· esta empresa no tiene impuesto</span>
             )}
           </label>
         </div>
@@ -451,7 +451,7 @@ export default function Cotizacion() {
               Armar propuesta
             </Boton>
           ) : (
-            <Link to={`/comercial/cotizaciones/${id}/propuesta`}>
+            <Link to={`/ventas/cotizaciones/${id}/propuesta`}>
               <Boton variante="primario">Armar propuesta</Boton>
             </Link>
           )}
@@ -671,7 +671,7 @@ export default function Cotizacion() {
           {fichas.length === 0 ? (
             <Aviso tipo="atencion">
               {entidad?.legal_name ?? 'Esta entidad'} no tiene fichas de servicio. Créalas en
-              Catálogo → Servicios eligiéndola como empresa que las vende, con su composición de
+              Ventas → Tus precios eligiéndola como empresa que las vende, con su composición de
               costos: entonces una cotización se arma en dos clics. Las fichas de la otra empresa
               no sirven aquí, porque son dos contabilidades con monedas distintas.
             </Aviso>

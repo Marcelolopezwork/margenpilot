@@ -1,46 +1,46 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { Outlet } from 'react-router-dom';
+import { useSesion } from '../../app/session-context';
+import Pestanas from '../../components/Pestanas';
+import { Boton, Tarjeta } from '../../components/ui';
 
-const SUBSECCIONES = [
-  { ruta: 'entidades', nombre: 'Entidades' },
+/**
+ * Ajustes: lo que se configura una vez y no se vuelve a mirar.
+ *
+ * El orden no es alfabético: es el orden en que hay que configurarlo, porque
+ * cada paso depende del anterior. Una marca necesita una empresa; una cuenta
+ * necesita una empresa y una moneda habilitada.
+ *
+ * Aquí abajo está también la cuenta de quien ha entrado y el botón de salir.
+ * En móvil vivían dentro de la hoja de «Más», que ya no existe; y buscar
+ * «cerrar sesión» en ajustes es lo que hace cualquiera.
+ */
+const PESTANAS = [
+  { ruta: 'empresas', nombre: 'Tus empresas' },
   { ruta: 'marcas', nombre: 'Marcas' },
   { ruta: 'monedas', nombre: 'Monedas' },
   { ruta: 'impuestos', nombre: 'Impuestos' },
-  { ruta: 'cuentas', nombre: 'Cuentas' },
-  { ruta: 'categorias', nombre: 'Categorías' },
-  { ruta: 'tipos-de-cambio', nombre: 'Tipo de cambio' },
+  { ruta: 'cuentas', nombre: 'Cuentas de banco' },
+  { ruta: 'categorias-de-gasto', nombre: 'Categorías de gasto' },
+  { ruta: 'categorias-de-servicio', nombre: 'Categorías de servicio' },
+  { ruta: 'tipo-de-cambio', nombre: 'Tipo de cambio' },
 ] as const;
 
-/**
- * Configuración, con su propia navegación. El orden no es alfabético: es el
- * orden en que hay que configurarlo, porque cada paso depende del anterior.
- * Una marca necesita una entidad; una cuenta necesita una entidad y una
- * moneda habilitada.
- */
 export default function Settings() {
+  const { usuario, salir } = useSesion();
+
   return (
     <div className="flex flex-col gap-6">
-      <nav aria-label="Configuración" className="-mx-4 overflow-x-auto px-4">
-        <ul className="flex gap-1">
-          {SUBSECCIONES.map(({ ruta, nombre }) => (
-            <li key={ruta}>
-              <NavLink
-                to={ruta}
-                className={({ isActive }) =>
-                  `inline-flex min-h-11 items-center whitespace-nowrap rounded-control px-3 text-sm ${
-                    isActive
-                      ? 'bg-surface-2 font-medium text-text'
-                      : 'text-muted hover:bg-surface-2 hover:text-text'
-                  }`
-                }
-              >
-                {nombre}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <Pestanas de="Ajustes" pestanas={PESTANAS} />
 
       <Outlet />
+
+      <Tarjeta className="p-5 sm:p-6">
+        <h2 className="font-medium">Tu cuenta</h2>
+        <p className="mt-1 text-sm text-muted">{usuario?.email}</p>
+        <Boton variante="secundario" onClick={() => void salir()} className="mt-3">
+          Salir
+        </Boton>
+      </Tarjeta>
     </div>
   );
 }

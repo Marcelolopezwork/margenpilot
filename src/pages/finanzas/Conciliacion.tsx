@@ -61,7 +61,7 @@ export default function Conciliacion() {
   const [categoriaGasto, setCategoriaGasto] = useState('');
   const [categoriaIngreso, setCategoriaIngreso] = useState('');
   const [verUnaPorUna, setVerUnaPorUna] = useState(false);
-  // Los dos saldos que trae el extracto, si los trae. Opcionales a propósito:
+  // Los dos saldos que trae el archivo del banco, si los trae. Opcionales a propósito:
   // un saldo inventado hace cuadrar cualquier cosa (INV-8.12).
   const [saldoInicial, setSaldoInicial] = useState('');
   const [saldoFinal, setSaldoFinal] = useState('');
@@ -162,7 +162,7 @@ export default function Conciliacion() {
           .eq('cash_account_id', cuentaId)
           .eq('is_void', false)
           // Una semana de margen a cada lado: un cobro del 30 puede aparecer
-          // en el extracto del 2.
+          // en el archivo del banco del 2.
           .gte('value_date', desplazar(desde, -7))
           .lte('value_date', desplazar(hasta, 7))
           .order('value_date');
@@ -196,7 +196,7 @@ export default function Conciliacion() {
       const { error } = await requireSupabase().rpc('importar_extracto', {
         p_account: cuentaId,
         // Escribirlo es opcional; que exista, no. La base lo exige y tiene
-        // razón —un extracto sin nombre no se reconoce dentro de seis meses—
+        // razón —un archivo del banco sin nombre no se reconoce dentro de seis meses—
         // pero el nombre se puede deducir del propio archivo, y una pregunta
         // que el programa sabe contestar no se le hace a nadie.
         p_label: etiqueta.trim() || nombreDelExtracto(lineas, cuenta?.name),
@@ -386,7 +386,7 @@ export default function Conciliacion() {
     `diferencia` nula significa «no se pudo comprobar» —el archivo no traía
     saldos—, que no es lo mismo que cuadrar, y por eso no entra aquí. Y se
     comprueba que sea un número de verdad antes de darla por descuadrada: una
-    fila sin esa columna —un extracto importado antes de que existiera— daría
+    fila sin esa columna —un archivo del banco importado antes de que existiera— daría
     `NaN`, y un aviso que dice «faltan NaN» es peor que no avisar.
   */
   const descuadrados = (datos.data?.extractos ?? []).filter((e) => {
@@ -419,7 +419,7 @@ export default function Conciliacion() {
     · `aConfirmar`: el banco dice lo mismo que tú ya tenías apuntado —mismo
       importe, mismo día o la misma referencia—. Eso no se anota: se empareja,
       porque el movimiento ya existe. Anotarlo lo duplicaría, y un duplicado
-      en el libro de caja es peor que una línea sin explicar.
+      en el registro de entradas y salidas es peor que una línea sin explicar.
     · `aTraer`: el banco lo tiene y tú no tienes nada que se le parezca. Son
       las que se anotan, y son las que de verdad faltaban.
     · `dudosas`: se parecen a un movimiento tuyo, pero con otra fecha. Esas no
@@ -436,13 +436,13 @@ export default function Conciliacion() {
   if (!conDinero) {
     return (
       <Seccion
-        titulo="Conciliación"
+        titulo="Cuadrar con el banco"
         regla="Cruzar lo que anotaste con lo que el banco dice que pasó."
       >
         <Vacio
-          titulo="Esta sección es de finanzas"
-          explicacion="Tu rol en esta organización es comercial. El libro de caja y los extractos no te los enseña la base de datos."
-          siguiente="Las cotizaciones sí son tuyas: están en Comercial."
+          titulo="Esto lo ve quien lleva el dinero"
+          explicacion="Tu rol en esta organización es comercial. El registro de entradas y salidas y los extractos no te los enseña la base de datos."
+          siguiente="Las cotizaciones sí son tuyas: están en Ventas."
         />
       </Seccion>
     );
@@ -455,8 +455,8 @@ export default function Conciliacion() {
 
   return (
     <Seccion
-      alta={{ texto: 'Importar un extracto', id: 'alta-extracto' }}
-      titulo="Conciliación"
+      alta={{ texto: 'Subir el archivo del banco', id: 'alta-extracto' }}
+      titulo="Cuadrar con el banco"
       regla="El banco sabe lo que pasó; tú sabes lo que anotaste. Esto cruza las dos listas y te dice qué falta en cada una."
     >
       <FiltradoPor entidad={entidad?.legal_name ?? null} alQuitar={() => elegirEntidad(null)} />
@@ -488,7 +488,7 @@ export default function Conciliacion() {
       {cuentaId === '' && (
         <Vacio
           titulo="Elige una cuenta para empezar"
-          explicacion="Cada cuenta tiene su propio extracto y su propia conciliación. Cruzar el extracto del BCP con los movimientos de Mercury no significaría nada, y la base lo impide."
+          explicacion="Cada cuenta tiene su propio extracto y su propia conciliación. Cruzar el archivo del banco del BCP con los movimientos de Mercury no significaría nada, y la base lo impide."
           siguiente="Arriba, elige la cuenta cuyo extracto vas a importar."
         />
       )}
@@ -530,12 +530,12 @@ export default function Conciliacion() {
 
           {pendientesVivas.length === 0 ? (
             <p className="mt-2 max-w-prose text-sm text-muted">
-              Cada línea del extracto tiene su movimiento, o está apartada con su motivo. Eso es
-              estar cuadrado: ya se puede cerrar hasta la fecha del extracto.
+              Cada línea del archivo del banco tiene su movimiento, o está apartada con su motivo. Eso es
+              estar cuadrado: ya se puede cerrar hasta la fecha del archivo del banco.
             </p>
           ) : (
             <p className="mt-2 max-w-prose text-sm text-muted">
-              De las {lineas.length} del extracto, {cuadradas.length}{' '}
+              De las {lineas.length} del archivo del banco, {cuadradas.length}{' '}
               {cuadradas.length === 1 ? 'ya cuadra' : 'ya cuadran'}. Lo que queda se resuelve de
               dos formas, y la diferencia importa: lo que ya tenías apuntado se confirma, y lo que
               no tenías se anota.
@@ -595,7 +595,7 @@ export default function Conciliacion() {
               {/*
                 El aviso que hace falta en Mercury y en cualquier banco con
                 varias cuentas propias. Un traspaso entre dos cuentas tuyas
-                aparece en el extracto como un gasto, y traído así sería un
+                aparece en el archivo del banco como un gasto, y traído así sería un
                 gasto de la empresa: el resultado del mes saldría peor de lo
                 que fue y el dinero seguiría estando. Un traspaso se anota
                 entero, con sus dos lados, y eso se hace en Caja (INV-5).
@@ -684,8 +684,8 @@ export default function Conciliacion() {
             <div className="mt-5 border-t border-linea pt-4">
               <h3 className="text-sm font-medium">
                 {sueltos.length === 1
-                  ? '1 movimiento tuyo no está en el extracto'
-                  : `${sueltos.length} movimientos tuyos no están en el extracto`}
+                  ? '1 movimiento tuyo no está en el archivo del banco'
+                  : `${sueltos.length} movimientos tuyos no están en el archivo del banco`}
               </h3>
               <p className="mt-1 max-w-prose text-sm text-muted">
                 Los anotaste y el banco no los tiene. Es el montón que nadie mira y el que más
@@ -732,7 +732,7 @@ export default function Conciliacion() {
         <Tarjeta className="p-5">
           <h2 className="font-medium">Las que faltan en tu libro</h2>
           <p className="mb-4 mt-2 max-w-prose text-sm text-muted">
-            Líneas del extracto que todavía no son ningún movimiento tuyo. Casi siempre son gastos
+            Líneas del archivo del banco que todavía no son ningún movimiento tuyo. Casi siempre son gastos
             que no anotaste: comisiones, cargos, una domiciliación. Cuando una no es tuya —o la
             dejas para después— se aparta con el motivo escrito y sale de aquí sin borrarse.
           </p>
@@ -876,7 +876,7 @@ export default function Conciliacion() {
               <Aviso tipo="info">
                 Esto es lo único que crea dinero desde aquí, y lo pides tú línea por línea: el
                 gasto que el banco te cobró y nunca apuntaste. Se anota con la fecha, el importe
-                y el sentido de la línea, queda marcado como venido del extracto, y se empareja
+                y el sentido de la línea, queda marcado como venido del archivo del banco, y se empareja
                 en el mismo acto. No toca ningún movimiento que ya existiera.
               </Aviso>
               <Campo
@@ -943,7 +943,7 @@ export default function Conciliacion() {
         <Tarjeta className="p-5">
           <h2 className="font-medium">Los que faltan en el banco</h2>
           <p className="mb-4 mt-2 max-w-prose text-sm text-muted">
-            Movimientos tuyos que el banco no tiene en el periodo del extracto. Este es el montón
+            Movimientos tuyos que el banco no tiene en el periodo del archivo del banco. Este es el montón
             que casi nadie mira y el que más dice: un cobro que diste por hecho y no llegó, un
             pago que anotaste dos veces, un cheque que nadie depositó.
           </p>
@@ -1095,7 +1095,7 @@ export default function Conciliacion() {
             <p className="mt-3 max-w-prose text-xs text-warning">
               Quedan {sueltosViejos.length}{' '}
               {sueltosViejos.length === 1 ? 'movimiento tuyo' : 'movimientos tuyos'} anteriores al
-              cierre sin línea del banco. No impiden cerrar —el extracto es la autoridad sobre lo
+              cierre sin línea del banco. No impiden cerrar —el archivo del banco es la autoridad sobre lo
               que pasó en el banco, y ese lado está explicado— pero siguen a la vista abajo,
               porque siguen sin explicación.
             </p>
@@ -1107,7 +1107,7 @@ export default function Conciliacion() {
       {cuentaId !== '' && (
         <Alta
           id="alta-extracto"
-          titulo="Importar un extracto"
+          titulo="Subir el archivo del banco"
           exito={exito}
           onSubmit={() => (paso === 'elegir' ? leer() : importar.mutate())}
         >
@@ -1203,7 +1203,7 @@ export default function Conciliacion() {
         <p className="max-w-prose text-sm text-muted">
           Esto es lo que entendí del archivo. Mira las líneas de ejemplo: si la fecha y el importe
           son los que ves en tu banco, impórtalo. Un importador que se equivoca en silencio no da
-          un error, da una contabilidad que cuadra con un extracto que no es el tuyo.
+          un error, da una contabilidad que cuadra con un archivo del banco que no es el tuyo.
         </p>
 
         {mapeo.cuenta !== null && (() => {
@@ -1214,7 +1214,7 @@ export default function Conciliacion() {
               <Aviso tipo="atencion">
                 Este archivo trae {suyas.length} cuentas distintas en la columna «
                 {nombre(mapeo.cuenta)}». Mercury exporta así: todas tus cuentas en el mismo CSV.
-                Importarlo entero en una sola cuenta no daría un extracto, daría nueve mezclados,
+                Importarlo entero en una sola cuenta no daría un archivo del banco, daría nueve mezclados,
                 y además cada traspaso entre tus cuentas aparece dos veces, una por cada lado.
                 Elige de cuál son las líneas que vas a importar y repite el archivo para cada una.
               </Aviso>
@@ -1439,7 +1439,7 @@ export default function Conciliacion() {
 }
 
 /**
- * Cómo se llama un extracto al que nadie le puso nombre: la cuenta y el tramo
+ * Cómo se llama un archivo del banco al que nadie le puso nombre: la cuenta y el tramo
  * de fechas que de verdad trae el archivo. No las que pidas: las que tiene.
  */
 function nombreDelExtracto(

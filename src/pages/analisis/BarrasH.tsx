@@ -99,7 +99,7 @@ export default function BarrasH({
               >
                 <span className="flex items-baseline justify-between gap-3">
                   <span className="truncate text-sm">{f.nombre}</span>
-                  <span className="num shrink-0 text-sm font-medium">{format(f.total)}</span>
+                  <span className="num shrink-0 font-medium">{format(f.total)}</span>
                 </span>
                 {/* La barra, con el riel detrás: sin riel, una barra corta
                     parece un error de dibujo en vez de una cifra pequeña. */}

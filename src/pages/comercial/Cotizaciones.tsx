@@ -122,7 +122,7 @@ export default function Cotizaciones() {
   });
 
   /**
-   * Crear una cotización toca cuatro cosas de la configuración: la entidad da
+   * Crear una cotización toca cuatro cosas de la configuración: la empresa da
    * la moneda y el impuesto por defecto, y el número lo asigna la base con un
    * lock para que dos a la vez no salgan con el mismo.
    */
@@ -130,7 +130,7 @@ export default function Cotizaciones() {
     mutationFn: async (): Promise<string> => {
       const supabase = requireSupabase();
       const ent = entidades.find((e) => e.id === entidadId);
-      if (!ent) throw new Error('Elige una entidad.');
+      if (!ent) throw new Error('Elige una empresa.');
 
       const numero = await supabase.rpc('next_quote_number', { p_entity: entidadId });
       if (numero.error) throw numero.error;
@@ -161,7 +161,7 @@ export default function Cotizaciones() {
     },
     onSuccess: (id) => {
       recargar();
-      navegar(`/comercial/cotizaciones/${id}`);
+      navegar(`/ventas/cotizaciones/${id}`);
     },
   });
 
@@ -180,7 +180,7 @@ export default function Cotizaciones() {
     <Seccion
       alta={{ texto: 'Nueva cotización', id: 'alta-cotizacion' }}
       titulo="Cotizaciones"
-      regla="La entidad que cotiza decide la moneda, el impuesto y el número: son dos libros separados y cada uno lleva su propia numeración. El número se lo asigna la base de datos, no el navegador, para que dos cotizaciones creadas a la vez no salgan con el mismo."
+      regla="La empresa que cotiza decide la moneda, el impuesto y el número: son dos libros separados y cada uno lleva su propia numeración. El número se lo asigna la base de datos, no el navegador, para que dos cotizaciones creadas a la vez no salgan con el mismo."
     >
       {consulta.isPending && <Cargando que="las cotizaciones" />}
       {consulta.error && <Aviso tipo="error">{mensajeDeError(consulta.error)}</Aviso>}
@@ -191,7 +191,7 @@ export default function Cotizaciones() {
           explicacion="Una cotización va dirigida a alguien. Es el único dato que no admite blanco."
           siguiente="Crea el primer cliente en la pestaña Clientes."
           accion={
-            <Link to="/comercial/clientes">
+            <Link to="/ventas/clientes">
               <Boton variante="primario">Ir a Clientes</Boton>
             </Link>
           }
@@ -308,7 +308,7 @@ export default function Cotizaciones() {
                 </>
               }
               extremo={
-                <Link to={`/comercial/cotizaciones/${q.id}`}>
+                <Link to={`/ventas/cotizaciones/${q.id}`}>
                   <Boton variante="secundario">Abrir</Boton>
                 </Link>
               }
@@ -320,13 +320,13 @@ export default function Cotizaciones() {
       {activos.length > 0 && entidadesActivas.length > 0 && (
         <Alta id="alta-cotizacion" titulo="Nueva cotización" onSubmit={() => crear.mutate()}>
           <Selector
-            etiqueta="Entidad que cotiza"
+            etiqueta="Empresa que cotiza"
             value={entidadId}
             onChange={(e) => setEntidadId(e.target.value)}
             required
             ayuda="Decide la moneda, el impuesto y la numeración."
           >
-            <option value="">Elige una entidad</option>
+            <option value="">Elige una empresa</option>
             {entidadesActivas.map((e) => (
               <option key={e.id} value={e.id}>
                 {e.legal_name} · {e.default_currency_code}

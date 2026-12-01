@@ -130,12 +130,12 @@ afterEach(cleanup);
 describe('Finanzas · Previstos', () => {
   it('al rol comercial le explica que esto no se lo enseña la base', async () => {
     await montar('commercial');
-    expect(await screen.findByText('Esta sección es de finanzas')).toBeTruthy();
+    expect(await screen.findByText('Esto lo ve quien lleva el dinero')).toBeTruthy();
   });
 
   it('sin nada explica qué se pierde la proyección por no tenerlo', async () => {
     await montar();
-    expect(await screen.findByText('Todavía no hay nada previsto de una sola vez')).toBeTruthy();
+    expect(await screen.findByText('Todavía no hay nada apuntado')).toBeTruthy();
     expect(screen.getByText(/no están en ninguna de las tres/)).toBeTruthy();
   });
 
@@ -156,7 +156,7 @@ describe('Finanzas · Previstos', () => {
   it('anotar uno pasa por su puerta con la dirección dentro', async () => {
     const usuario = userEvent.setup();
     await montar();
-    await screen.findByRole('heading', { name: 'Anotar un previsto' });
+    await screen.findByRole('heading', { name: 'Anotar algo que viene' });
 
     await usuario.selectOptions(screen.getByLabelText('De qué empresa'), 'e-1');
     await usuario.type(screen.getByLabelText('Qué es'), 'Cámara pactada');

@@ -123,7 +123,7 @@ export default function Servicios() {
   return (
     <Seccion
       alta={{ texto: 'Nueva ficha', id: 'alta-servicio' }}
-      titulo="Fichas de servicio"
+      titulo="Tus precios"
       regla="Lo que vendes, con su código, su tipo y el fee que propones por defecto. Ojo con el fee: es markup SOBRE EL COSTO, no margen sobre el precio. Un fee del 80 % sobre un costo de 100 da un precio de 180, y eso es un margen del 44,4 %, no del 80 %. Son dos cifras distintas y el cotizador las mostrará por separado."
     >
       <FiltradoPor entidad={entidad?.legal_name ?? null} alQuitar={() => elegirEntidad(null)} />
