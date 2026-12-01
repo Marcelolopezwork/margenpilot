@@ -75,7 +75,7 @@ export default function BarrasH({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-xs text-subtle">
+      <p className="text-sm text-muted">
         {rotulo} · {moneda} · de mayor a menor, medidos contra el primero
       </p>
 
@@ -139,7 +139,7 @@ export default function BarrasH({
       </p>
 
       {concentrada && (
-        <p className="max-w-prose text-sm text-warning">
+        <p className="max-w-prose text-warning">
           <span className="font-medium">{concentrada.nombre}</span> es el{' '}
           {parte(concentrada.total).toFixed(0)} % de este total. Un solo nombre que pesa más que
           todos los demás juntos no es una buena noticia disfrazada de cifra alta: es el riesgo de
@@ -152,12 +152,12 @@ export default function BarrasH({
           Ver la tabla {filas.length === 1 ? 'de la fila' : `de las ${filas.length} filas`}
         </summary>
         <div className="overflow-x-auto">
-          <table className="mt-2 w-full min-w-max text-sm">
+          <table className="mt-2 w-full min-w-max">
             <caption className="sr-only">
               {rotulo} en {moneda}
             </caption>
             <thead>
-              <tr className="text-left text-xs text-subtle">
+              <tr className="text-left text-sm text-muted">
                 <th scope="col" className="py-1 pr-4 font-normal">
                   Nombre
                 </th>

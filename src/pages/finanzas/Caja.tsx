@@ -45,7 +45,7 @@ function Cifra({ rotulo, valor, nota }: { rotulo: string; valor: string; nota?: 
     <div>
       <p className="text-sm text-muted">{rotulo}</p>
       <p className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">{valor}</p>
-      {nota && <p className="mt-1 text-xs text-muted">{nota}</p>}
+      {nota && <p className="mt-1 text-sm text-muted">{nota}</p>}
     </div>
   );
 }
@@ -412,7 +412,7 @@ export default function Caja() {
           <PorMoneda rotulo="Por cobrar" filas={porCobrar} />
         </div>
         {saldos.length > 1 && (
-          <p className="mt-4 max-w-prose text-xs text-muted">
+          <p className="mt-4 max-w-prose text-muted">
             Una cifra por moneda y no una sola: soles y dólares son dos contabilidades. Sumarlas
             exigiría un tipo de cambio, y un total con un tipo de cambio escondido dentro es un
             total que no se puede auditar.
@@ -465,7 +465,7 @@ export default function Caja() {
                 extremo={
                   <div className="text-right">
                     <p className="font-medium tabular-nums">{format(d.pendiente)}</p>
-                    <p className="text-xs text-muted tabular-nums">
+                    <p className="text-sm text-muted tabular-nums">
                       de {format(fromRow(d.amount_total, currencyOf(d.currency_code)))}
                     </p>
                   </div>
@@ -518,7 +518,7 @@ export default function Caja() {
 
       {/* ---------------------------------------------------------------- */}
       <Alta id="alta-movimiento" titulo="Anotar un movimiento" exito={exito} onSubmit={() => crear.mutate()}>
-        <p className="max-w-prose text-sm text-muted">
+        <p className="max-w-prose text-muted">
           Para lo que no viene de una cotización: el hosting, una comisión del banco, el saldo con
           el que arrancas, un aporte o un retiro. Los cobros de clientes no se anotan aquí: se
           registran sobre su documento, para que quede claro qué saldaban.
@@ -627,7 +627,7 @@ export default function Caja() {
           misterio; peor aún si el gasto que falta es el único que hay.
         */}
         {direccion === 'out' && gastosFuera > 0 && (
-          <p className="max-w-prose text-xs text-subtle">
+          <p className="max-w-prose text-muted">
             {cuentaElegida
               ? `${gastosFuera === 1 ? 'Hay 1 gasto fijo que no sale' : `Hay ${gastosFuera} gastos fijos que no salen`} de esta cuenta: son de otra empresa del grupo o están en otra moneda. De una cuenta sale el dinero de su empresa y en su moneda, así que para pagarlos hace falta una cuenta de la empresa que los paga.`
               : 'Elige primero la cuenta y, si lo que sale paga un gasto fijo, podrás decir cuál: solo se ofrecen los que esa cuenta puede pagar.'}
@@ -675,7 +675,7 @@ export default function Caja() {
 
       {/* ---------------------------------------------------------------- */}
       <Alta titulo="Mover dinero entre cuentas" exito={exitoMover} onSubmit={() => mover.mutate()}>
-        <p className="max-w-prose text-sm text-muted">
+        <p className="max-w-prose text-muted">
           Un traslado entre tus propias cuentas no es un ingreso ni un gasto, así que se anota de
           una vez: queda como un solo hecho con dos patas, lo que sale de una y lo que entra en la
           otra. Anotado como dos movimientos sueltos, un mes en el que no pasó nada enseñaría un
@@ -751,7 +751,7 @@ export default function Caja() {
             )}
 
             {tasa && (
-              <p className="max-w-prose text-xs text-subtle">
+              <p className="max-w-prose text-muted">
                 Tasa aplicada: {tasa} {destino?.currency_code} por {origen?.currency_code}. No se
                 teclea en ninguna parte: sale de lo que salió y lo que llegó, y por eso es la del
                 banco y no una de referencia.
@@ -819,7 +819,7 @@ export default function Caja() {
       {/* ---------------------------------------------------------------- */}
       <section className="flex flex-col gap-3">
         <h2 className="font-medium">Entradas y salidas</h2>
-        <p className="max-w-prose text-sm text-muted">
+        <p className="max-w-prose text-muted">
           Los últimos sesenta movimientos. Nada se borra: anular marca la fila con su motivo y la
           saca del saldo, y la fila se queda para que la historia siga completa.
         </p>
@@ -892,7 +892,7 @@ export default function Caja() {
       </section>
 
       {entidades.length > 1 && !entidad && (
-        <p className="max-w-prose text-xs text-muted">
+        <p className="max-w-prose text-muted">
           Estás viendo las {entidades.length} empresas a la vez. Cada una tiene su propia
           contabilidad y su moneda; elige una arriba para mirarla sola.
         </p>

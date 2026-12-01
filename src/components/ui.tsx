@@ -27,7 +27,7 @@ export function Boton({ variante = 'secundario', className = '', ...resto }: Bot
   return (
     <button
       {...resto}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 text-sm font-medium transition-opacity disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTES[variante]} ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 font-medium transition-opacity disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTES[variante]} ${className}`}
     />
   );
 }
@@ -45,7 +45,7 @@ export function Campo({ etiqueta, ayuda, ...resto }: CampoProps) {
   const idAyuda = `${id}-ayuda`;
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-xs text-subtle">
+      <label htmlFor={id} className="mb-1 block text-muted">
         {etiqueta}
       </label>
       <input
@@ -55,7 +55,7 @@ export function Campo({ etiqueta, ayuda, ...resto }: CampoProps) {
         aria-describedby={ayuda ? idAyuda : undefined}
       />
       {ayuda && (
-        <p id={idAyuda} className="mt-1 text-xs text-subtle">
+        <p id={idAyuda} className="mt-1 text-sm text-muted">
           {ayuda}
         </p>
       )}
@@ -73,7 +73,7 @@ export function Selector({ etiqueta, ayuda, children, ...resto }: SelectorProps)
   const idAyuda = `${id}-ayuda`;
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-xs text-subtle">
+      <label htmlFor={id} className="mb-1 block text-muted">
         {etiqueta}
       </label>
       <select
@@ -85,7 +85,7 @@ export function Selector({ etiqueta, ayuda, children, ...resto }: SelectorProps)
         {children}
       </select>
       {ayuda && (
-        <p id={idAyuda} className="mt-1 text-xs text-subtle">
+        <p id={idAyuda} className="mt-1 text-sm text-muted">
           {ayuda}
         </p>
       )}
@@ -136,7 +136,7 @@ export function Aviso({
   return (
     <div
       role={tipo === 'error' ? 'alert' : 'status'}
-      className={`rounded-card border p-4 text-sm ${AVISOS[tipo]}`}
+      className={`rounded-card border p-4 ${AVISOS[tipo]}`}
     >
       <span className="font-medium">{PREFIJOS[tipo]}: </span>
       {children}
@@ -162,8 +162,8 @@ export function Vacio({
   return (
     <Tarjeta className="p-6">
       <h2 className="font-medium">{titulo}</h2>
-      <p className="mt-2 max-w-prose text-sm text-muted">{explicacion}</p>
-      <p className="mt-3 max-w-prose text-sm text-text">{siguiente}</p>
+      <p className="mt-2 max-w-prose text-muted">{explicacion}</p>
+      <p className="mt-3 max-w-prose text-text">{siguiente}</p>
       {accion && <div className="mt-4">{accion}</div>}
     </Tarjeta>
   );
@@ -171,7 +171,7 @@ export function Vacio({
 
 export function Cargando({ que }: { que: string }) {
   return (
-    <p role="status" className="text-sm text-muted">
+    <p role="status" className="text-muted">
       Cargando {que}…
     </p>
   );
@@ -191,7 +191,7 @@ export function Etiqueta({
     atencion: 'bg-warning-bg text-warning',
   } as const;
   return (
-    <span className={`rounded-control px-2 py-0.5 text-xs font-medium ${tonos[tono]}`}>
+    <span className={`rounded-control px-2 py-0.5 text-sm font-medium ${tonos[tono]}`}>
       {children}
     </span>
   );

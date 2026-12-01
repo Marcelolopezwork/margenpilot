@@ -93,7 +93,7 @@ export default function ServicioTerminos({
         {consulta.error && <Aviso tipo="error">{mensajeDeError(consulta.error)}</Aviso>}
 
         {items.length === 0 && !consulta.isPending && (
-          <p className="max-w-prose text-sm text-muted">
+          <p className="max-w-prose text-muted">
             Sin entregables, la cotización de este servicio será una sola línea con un precio. Con
             ellos, el cliente ve qué recibe y en qué orden.
           </p>
@@ -113,7 +113,7 @@ export default function ServicioTerminos({
                     </span>
                     <Boton
                       variante="sutil"
-                      className="min-h-0 shrink-0 px-2 py-0.5 text-xs"
+                      className="shrink-0 px-2 py-0.5"
                       disabled={quitar.isPending}
                       onClick={() => quitar.mutate(i.id)}
                     >

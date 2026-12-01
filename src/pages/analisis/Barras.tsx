@@ -43,7 +43,7 @@ const HUECO = 'gap-2';
 
 function Llave({ color, children }: { color: string; children: React.ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs text-muted">
+    <span className="inline-flex items-center gap-1.5 text-sm text-muted">
       {/* El color va en el cuadro, nunca en el texto: un ocre claro sobre la
           superficie no se lee, y la identidad la da el cuadro de al lado. */}
       <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-sm ${color}`} />
@@ -206,7 +206,7 @@ export default function Barras({ serie }: { serie: SeriePorMes }) {
       </p>
 
       {serie.mejor && serie.peor && serie.mejor.mes !== serie.peor.mes && (
-        <p className="max-w-prose text-sm text-muted">
+        <p className="max-w-prose text-muted">
           El mes de más ingresos fue <span className="text-text">{nombreMes(serie.mejor.mes)}</span>{' '}
           con {format(serie.mejor.ingresos)}, y el de menos,{' '}
           <span className="text-text">{nombreMes(serie.peor.mes)}</span> con{' '}
@@ -225,12 +225,12 @@ export default function Barras({ serie }: { serie: SeriePorMes }) {
           Ver la tabla de los {serie.meses.length} meses
         </summary>
         <div className="overflow-x-auto">
-          <table className="mt-2 w-full min-w-max text-sm">
+          <table className="mt-2 w-full min-w-max">
             <caption className="sr-only">
               Ingresos, gastos y resultado por mes en {serie.moneda}
             </caption>
             <thead>
-              <tr className="text-left text-xs text-subtle">
+              <tr className="text-left text-sm text-muted">
                 <th scope="col" className="py-1 pr-4 font-normal">
                   Mes
                 </th>

@@ -68,7 +68,7 @@ export default function Semanas({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-xs text-subtle">
+      <p className="text-sm text-muted">
         Saldo al cierre de cada semana · {semanas[0]?.entra.currency} · entre{' '}
         {format({ minor: suelo, currency: semanas[0]!.entra.currency })} y{' '}
         {format({ minor: techo, currency: semanas[0]!.entra.currency })}

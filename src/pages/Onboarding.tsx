@@ -88,7 +88,7 @@ export default function Onboarding() {
         </form>
       </Tarjeta>
 
-      <p className="text-xs text-subtle">
+      <p className="text-sm text-muted">
         Entraste como {usuario?.email}.{' '}
         <button type="button" onClick={() => void salir()} className="underline">
           Salir

@@ -33,7 +33,7 @@ export function Seccion({
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">{titulo}</h1>
-          <p className="mt-2 max-w-prose text-sm text-muted">{regla}</p>
+          <p className="mt-2 max-w-prose text-muted">{regla}</p>
         </div>
         {alta && <BotonDeAlta {...alta} />}
       </header>
@@ -96,7 +96,7 @@ function Exito({ children }: { children: React.ReactNode }) {
       ref={ref}
       tabIndex={-1}
       role="status"
-      className="mt-4 rounded-card border border-linea bg-positive-bg p-4 text-sm text-positive"
+      className="mt-4 rounded-card border border-linea bg-positive-bg p-4 text-positive"
     >
       <span className="font-medium">Hecho: </span>
       {children}
@@ -121,7 +121,7 @@ export function FiltradoPor({
 }) {
   if (!entidad) return null;
   return (
-    <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
+    <p className="flex flex-wrap items-center gap-2 text-muted">
       Mostrando solo lo de <span className="font-medium text-text">{entidad}</span>.
       <button type="button" onClick={alQuitar} className="underline">
         Ver todas las empresas

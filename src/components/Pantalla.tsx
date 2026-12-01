@@ -58,11 +58,11 @@ export default class Pantalla extends Component<Props, Estado> {
       <div className="mx-auto max-w-2xl py-2">
         <Tarjeta className="p-6">
           <h2 className="font-medium">Esta pantalla se rompió</h2>
-          <p className="mt-2 max-w-prose text-sm text-muted">
+          <p className="mt-2 max-w-prose text-muted">
             El fallo es del programa, no de tus datos: no se ha perdido ni cambiado nada. El resto
             de la aplicación sigue funcionando, así que puedes irte a otra sección por el menú.
           </p>
-          <p className="mt-2 max-w-prose text-sm text-muted">
+          <p className="mt-2 max-w-prose text-muted">
             Vuelve a intentarlo. Si pasa otra vez, abre «Qué dice el fallo» y mándame ese texto:
             con él se arregla, y sin él solo se adivina.
           </p>
@@ -76,7 +76,7 @@ export default class Pantalla extends Component<Props, Estado> {
 
           <details className="mt-4">
             <summary className="cursor-pointer text-sm text-muted">Qué dice el fallo</summary>
-            <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-control border border-linea bg-surface-2 p-3 font-mono text-xs text-text">
+            <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-control border border-linea bg-surface-2 p-3 font-mono text-sm text-text">
               {`Fallo${donde}: ${error.message}`}
               {error.stack ? `\n\n${error.stack}` : ''}
               {pila ? `\n\nDónde:${pila}` : ''}

@@ -64,7 +64,7 @@ function Cifra({
       >
         {valor}
       </p>
-      {nota && <p className="mt-1 text-xs text-muted">{nota}</p>}
+      {nota && <p className="mt-1 text-sm text-muted">{nota}</p>}
     </div>
   );
 }
@@ -99,7 +99,7 @@ function Desvio({
         </span>
       )}
       {desvio !== null && Math.abs(desvio) >= 0.005 && (
-        <span className="ml-2 text-xs text-muted">
+        <span className="ml-2 text-sm text-muted">
           {desvio > 0 ? '+' : '−'}
           {formatoTasa(Math.abs(desvio)).replace(' %', '')} pts
         </span>
@@ -111,7 +111,7 @@ function Desvio({
 function Ajenos({ costos }: { costos: readonly { moneda: string; costo: Money }[] }) {
   if (costos.length === 0) return null;
   return (
-    <p className="mt-1 text-xs text-warning">
+    <p className="mt-1 text-sm text-warning">
       Además hay costos en otra moneda, sin convertir:{' '}
       {costos.map((c) => format(c.costo, { showCode: true })).join(' · ')}. No entran en el margen
       de arriba: convertirlos en silencio daría un margen que cambia con el tipo de cambio del
@@ -321,7 +321,7 @@ export default function Trabajos() {
           </p>
           <Ajenos costos={r.costosAjenos} />
           {r.sinCostos > 0 && (
-            <p className="mt-2 max-w-prose text-xs text-warning">
+            <p className="mt-2 max-w-prose text-warning">
               Este margen real está inflado y sabemos cuánto: hay{' '}
               {r.sinCostos === 1
                 ? 'un trabajo que suma su precio acordado y cero de costo'
@@ -330,7 +330,7 @@ export default function Trabajos() {
               dato, y es el que baja la cifra.
             </p>
           )}
-          <p className="mt-3 max-w-prose text-xs text-subtle">
+          <p className="mt-3 max-w-prose text-muted">
             Los cancelados no entran: su precio acordado no se va a facturar, y meterlos aquí
             hundiría el margen con dinero que nadie perdió.
           </p>
@@ -340,7 +340,7 @@ export default function Trabajos() {
       {comiendo.length > 0 && (
         <Tarjeta className="p-5">
           <h2 className="font-medium">Se están comiendo el margen</h2>
-          <p className="mb-4 mt-2 max-w-prose text-sm text-muted">
+          <p className="mb-4 mt-2 max-w-prose text-muted">
             No son los de margen bajo: un trabajo cotizado al 15 % que cuesta lo previsto está
             bien. Estos cuestan más de lo que se estimó, y el peor va primero.
           </p>
@@ -367,7 +367,7 @@ export default function Trabajos() {
             ))}
           </Lista>
           {comiendo.length > 5 && (
-            <p className="mt-3 text-xs text-muted">Y {comiendo.length - 5} más en la lista de abajo.</p>
+            <p className="mt-3 text-sm text-muted">Y {comiendo.length - 5} más en la lista de abajo.</p>
           )}
         </Tarjeta>
       )}
@@ -375,7 +375,7 @@ export default function Trabajos() {
       {porHora.length > 1 && (
         <Tarjeta className="p-5">
           <h2 className="font-medium">Lo que deja la hora</h2>
-          <p className="mb-4 mt-2 max-w-prose text-sm text-muted">
+          <p className="mb-4 mt-2 max-w-prose text-muted">
             El margen solo no basta. Un trabajo al 80 % que se comió ochenta horas deja menos por
             hora que uno al 30 % hecho en cinco, y el que no se ve es el primero: su porcentaje
             es magnífico. Aquí el que menos deja va primero. Los trabajos sin horas anotadas no
@@ -412,7 +412,7 @@ export default function Trabajos() {
       {sinCostos.length > 0 && (
         <Tarjeta className="p-5">
           <h2 className="font-medium">Les falta el costo</h2>
-          <p className="mb-4 mt-2 max-w-prose text-sm text-muted">
+          <p className="mb-4 mt-2 max-w-prose text-muted">
             Se les estimó un costo al cotizar y no tienen ni un apunte. Hasta que lo tengan, su
             margen real no se puede saber: por eso arriba dice «sin costos anotados» y no un
             100 % que sería la cifra más cómoda y la menos cierta. Se anotan en Dinero →
@@ -454,7 +454,7 @@ export default function Trabajos() {
       {porServicio.length > 0 && (
         <Tarjeta className="p-5">
           <h2 className="font-medium">Cuánto deja cada servicio</h2>
-          <p className="mb-4 mt-2 max-w-prose text-sm text-muted">
+          <p className="mb-4 mt-2 max-w-prose text-muted">
             El margen de un grupo es Σ utilidad ÷ Σ acordado, nunca el promedio de los
             porcentajes: dos trabajos al 10 % y al 50 % no dejan 30 % si el primero es diez veces
             mayor.
@@ -616,7 +616,7 @@ export default function Trabajos() {
                 value={cuando}
                 onChange={(e) => setCuando(e.target.value)}
               />
-              <p className="max-w-prose text-xs text-subtle">
+              <p className="max-w-prose text-muted">
                 Las horas no se convierten en dinero: no se multiplican por ninguna tarifa ni se
                 suman al costo del trabajo. Hacerlo contaría dos veces el sueldo de quien ya
                 cobra, o inventaría un gasto que nunca salió del banco. Lo que producen es una
@@ -652,7 +652,7 @@ export default function Trabajos() {
                 <option value="done">Terminado</option>
                 <option value="cancelled">Cancelado</option>
               </Selector>
-              <p className="max-w-prose text-xs text-subtle">
+              <p className="max-w-prose text-muted">
                 El precio acordado y el costo estimado no se pueden cambiar desde ninguna
                 pantalla. Son la foto del día que se aprobó, y editarlos convertiría «cotizaste
                 45 %» en una cifra que se acomoda al resultado.
@@ -668,7 +668,7 @@ export default function Trabajos() {
       )}
 
       {todos.length > 0 && (
-        <p className="max-w-prose text-xs text-subtle">
+        <p className="max-w-prose text-muted">
           Lo facturado se reparte entre las líneas de la cotización tal como se aprobaron, así que
           los céntimos de los trabajos de una misma cotización pueden no sumar exactamente su
           factura. El resultado del periodo no se calcula desde aquí: sale de los hechos

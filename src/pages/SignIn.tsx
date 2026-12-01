@@ -124,7 +124,7 @@ export default function SignIn() {
       )}
 
       {modo === 'enlace' && !enviado && (
-        <p className="text-xs text-subtle">
+        <p className="text-sm text-muted">
           El enlace depende del correo. Si no llega, entra con contraseña.
         </p>
       )}

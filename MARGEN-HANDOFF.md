@@ -1113,6 +1113,29 @@ ninguna fila **no es un error** en PostgREST. Por eso `set_quote_design` lanza
     Router ordena por especificidad, así que `ventas/cotizaciones/:id/propuesta`
     sigue ganando a `comercial/*`.
 
+27. **Un componente compartido cumple la regla y una clase suelta la
+    deshace.** `Boton` lleva `min-h-11` porque UI_UX_PLAN §6 dice que un
+    control táctil mide 44 px y que eso no se negocia. Diecinueve sitios le
+    pasaban `className="min-h-0 px-2 py-1 text-sm"` y lo dejaban en 24 px.
+    Ninguna prueba lo vio, porque las pruebas afirman sobre el árbol de
+    accesibilidad y ahí un botón de 24 px es un botón. Se mide renderizando:
+    `[...document.querySelectorAll('button')].map(b => b.getBoundingClientRect().height).filter(h => h < 44)`
+    tiene que devolver una lista vacía.
+
+28. **Letra pequeña y color tenue son dos defectos, y casi siempre vienen
+    juntos.** De los 149 usos de 12 px, 76 eran `text-xs text-subtle`: el
+    tamaño más pequeño en el token más claro. Contar solo los tamaños esconde
+    la mitad del problema. Al subirlos hay que mover también el color
+    (`text-subtle` → `text-muted`), o queda texto legible de tamaño y
+    descolorido igual.
+
+29. **Un campo de escribir por debajo de 16 px hace zoom en el iPhone.**
+    Safari en iOS amplía la página al enfocar un `input` o un `select` con
+    `font-size` menor de 16 px, y la pantalla se va de sitio sin que el
+    usuario haya tocado nada. No es una preferencia de diseño: es una regla
+    del navegador. Cualquier `min-h-11 … text-sm` en un control de entrada es
+    un error, no una decisión.
+
 ---
 
 ## 8. Dónde seguir leyendo

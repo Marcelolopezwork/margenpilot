@@ -362,14 +362,14 @@ export default function Home() {
         <header>
           <p className="text-xs uppercase tracking-widest text-subtle">Inicio</p>
           <h1 className="mt-1 text-xl font-semibold tracking-tight">{organizacion.name}</h1>
-          <p className="mt-2 max-w-prose text-sm text-muted">
+          <p className="mt-2 max-w-prose text-muted">
             El dinero y lo que te deben los ve quien lleva las cuentas, y tu rol es comercial, así
             que no te los enseña la base de datos. Lo tuyo son las cotizaciones.
           </p>
         </header>
         <Tarjeta className="p-5">
           <h2 className="font-medium">Tus cotizaciones</h2>
-          <p className="mt-2 max-w-prose text-sm text-muted">
+          <p className="mt-2 max-w-prose text-muted">
             Ahí tienes el listado con sus estados, los filtros y el margen agregado de lo que estés
             viendo.
           </p>
@@ -669,7 +669,7 @@ export default function Home() {
                     <p className="cifra cifra-grande mt-1 font-semibold">{format(grupo.total)}</p>
                     {cuentas.length > 0 && (
                       <details className="mt-5 border-t border-linea">
-                        <summary className="min-h-11 cursor-pointer py-3 text-sm text-muted">
+                        <summary className="min-h-11 cursor-pointer py-3 text-muted">
                           {cuentas.length === 1
                             ? 'Está en 1 cuenta'
                             : `Repartido en ${cuentas.length} cuentas`}
@@ -737,7 +737,7 @@ export default function Home() {
             menos se lee y donde más estorba.
           */}
           {monedasDeCaja.length > 1 && !tasa.isPending && (
-            <p className="max-w-prose text-sm text-subtle">
+            <p className="max-w-prose text-muted">
               {tasa.data ? (
                 <>
                   Las dos cifras no se suman: son dos contabilidades. El tipo de cambio cargado es{' '}
@@ -827,7 +827,7 @@ export default function Home() {
             Una nota al pie en vez de las dos que había, una por tarjeta. La
             regla es la misma y decirla dos veces no la hace más cierta.
           */}
-          <p className="max-w-prose text-sm text-subtle">
+          <p className="max-w-prose text-muted">
             Lo uno no se resta de lo otro: no vencen el mismo día ni los paga la misma persona.
           </p>
         </section>
@@ -962,7 +962,7 @@ export default function Home() {
                 ))}
             </div>
 
-            <p className="mt-6 max-w-prose text-sm text-subtle">
+            <p className="mt-6 max-w-prose text-muted">
               Esto es el resumen. El detalle —cuánto deja cada trabajo, en qué se fue el gasto, a
               quién se le pagó— está en{' '}
               <Link to="/como-voy" className="underline">
@@ -978,7 +978,7 @@ export default function Home() {
       {!cargando && veredictos.length > 0 && (
         <section className="flex flex-col gap-4">
           <h2 className="text-base font-semibold">Semana por semana</h2>
-          <p className="max-w-prose text-sm text-subtle">
+          <p className="max-w-prose text-muted">
             El detalle de la frase de arriba: de dónde sale cada semana, para que se pueda
             comprobar. Una proyección que no se puede comprobar no sirve para decidir.
           </p>
@@ -1055,14 +1055,14 @@ export default function Home() {
                 )}
 
                 <details className="mt-4">
-                  <summary className="min-h-11 cursor-pointer py-2 text-sm text-muted">
+                  <summary className="min-h-11 cursor-pointer py-2 text-muted">
                     Ver las trece semanas
                   </summary>
 
                 <div className="mt-2 overflow-x-auto">
-                  <table className="w-full min-w-[26rem] text-sm">
+                  <table className="w-full min-w-[30rem]">
                     <thead>
-                      <tr className="border-b border-linea text-left text-xs text-subtle">
+                      <tr className="border-b border-linea text-left text-sm text-muted">
                         <th scope="col" className="pb-2 font-normal">Semana del</th>
                         <th scope="col" className="pb-2 text-right font-normal">Entra</th>
                         <th scope="col" className="pb-2 text-right font-normal">Sale</th>
@@ -1075,7 +1075,7 @@ export default function Home() {
                         const quieta = x.entra.minor === 0n && x.sale.minor === 0n;
                         return (
                           <tr key={x.desde} className={quieta ? 'text-subtle' : ''}>
-                            <td className="num py-2 pr-2 text-xs">
+                            <td className="num py-2 pr-2 text-sm">
                               {x.desde.slice(8, 10)}/{x.desde.slice(5, 7)}
                             </td>
                             <td className="num py-2 pr-2 text-right">
@@ -1135,7 +1135,7 @@ export default function Home() {
                             </span>
                           </div>
                           {conceptos && (
-                            <p className="mt-0.5 text-xs text-subtle">
+                            <p className="mt-0.5 text-sm text-muted">
                               {[
                                 ...conceptos.entra.map((n) => `cobras ${n}`),
                                 ...conceptos.sale.map((n) => `pagas ${n}`),
@@ -1148,7 +1148,7 @@ export default function Home() {
                   </ul>
                 )}
 
-                  <p className="mt-3 max-w-prose text-xs text-subtle">
+                  <p className="mt-3 max-w-prose text-muted">
                     {incluye.length === 0
                       ? 'Solo entradas: en esta moneda no hay ningún gasto fijo, ninguna factura de proveedor sin pagar ni ningún pago previsto, así que la proyección es optimista por construcción.'
                       : `Incluye ${incluye.join(', ')}. De todo entra lo que falta por pagar o cobrar, nunca lo que ya está en el saldo. Y de las compras, con su IGV dentro: del banco sale el total, aunque el impuesto no sea gasto tuyo.`}
@@ -1173,7 +1173,7 @@ export default function Home() {
                       <h3 className="font-medium">{paso.nombre}</h3>
                       <Etiqueta tono="atencion">Sin configurar</Etiqueta>
                     </div>
-                    <p className="mt-1 max-w-prose text-sm text-muted">{paso.porque}</p>
+                    <p className="mt-1 max-w-prose text-muted">{paso.porque}</p>
                   </div>
                   <Link to={paso.ruta}>
                     <Boton variante="primario">Configurar</Boton>

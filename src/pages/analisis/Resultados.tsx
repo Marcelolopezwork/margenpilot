@@ -45,7 +45,7 @@ function Cifra({
       >
         {valor}
       </p>
-      {nota && <p className="mt-1 text-xs text-muted">{nota}</p>}
+      {nota && <p className="mt-1 text-sm text-muted">{nota}</p>}
     </div>
   );
 }
@@ -76,7 +76,7 @@ function PorGrupo({
   return (
     <section className="flex flex-col gap-3">
       <h2 className="font-medium">{titulo}</h2>
-      {explica && <p className="max-w-prose text-sm text-muted">{explica}</p>}
+      {explica && <p className="max-w-prose text-muted">{explica}</p>}
       {monedas.map((moneda) => (
         <Tarjeta key={moneda} className="p-5">
           <BarrasH
@@ -192,7 +192,7 @@ export default function Resultados() {
             />
           </div>
 
-          <p className="mt-4 max-w-prose text-xs text-muted">
+          <p className="mt-4 max-w-prose text-muted">
             {r.hechos} {r.hechos === 1 ? 'hecho económico' : 'hechos económicos'} entre el{' '}
             {formatoFecha(rango.desde)} y el {formatoFecha(rango.hasta)}. IGV cobrado{' '}
             {format(r.igvCobrado)} y pagado {format(r.igvPagado)}: ni uno ni otro es resultado, son
@@ -202,7 +202,7 @@ export default function Resultados() {
           {/* El gráfico va dentro de la tarjeta de su moneda, no aparte: una
               serie sin moneda al lado es una serie que se puede leer mal. */}
           <div className="mt-5 border-t border-linea pt-5">
-            <h3 className="mb-3 text-xs uppercase tracking-widest text-subtle">Mes a mes</h3>
+            <h3 className="mb-3 text-sm uppercase tracking-widest text-muted">Mes a mes</h3>
             {(() => {
               const serie = series.find((x) => x.moneda === r.moneda);
               return serie ? <Barras serie={serie} /> : null;
@@ -210,7 +210,7 @@ export default function Resultados() {
           </div>
 
           {r.noOperativo.minor !== 0n && (
-            <p className="mt-2 max-w-prose text-xs text-warning">
+            <p className="mt-2 max-w-prose text-warning">
               Fuera del resultado hay {format(r.noOperativo)} de movimientos que no son del
               negocio: retiros, aportes o préstamos. No se suman arriba a propósito —un retiro no
               es un gasto y un préstamo recibido no es una venta—, pero el dinero sí se movió.
@@ -220,7 +220,7 @@ export default function Resultados() {
       ))}
 
       {porMoneda.length > 1 && (
-        <p className="max-w-prose text-xs text-muted">
+        <p className="max-w-prose text-muted">
           Una tarjeta por moneda y no una suma: soles y dólares son dos contabilidades. Un total
           único exigiría un tipo de cambio, y un total con un tipo de cambio escondido dentro no se
           puede auditar (INV-10).
@@ -260,7 +260,7 @@ export default function Resultados() {
       {aparte.length > 0 && (
         <section className="flex flex-col gap-3">
           <h2 className="font-medium">Fuera del resultado</h2>
-          <p className="max-w-prose text-sm text-muted">
+          <p className="max-w-prose text-muted">
             Movimientos que no son del negocio. Están aquí porque pasaron, y no están arriba porque
             llamarlos gasto o ingreso haría que el resultado dejara de significar lo que significa.
           </p>
@@ -288,7 +288,7 @@ export default function Resultados() {
       )}
 
       {hechos.length > 0 && (
-        <p className="max-w-prose text-xs text-muted">
+        <p className="max-w-prose text-muted">
           Lo que todavía no está aquí: cuánto deja cada servicio. El margen de una cotización ya se
           calcula y se ve al abrirla en Ventas, pero para llevarlo a este lente hace falta atar
           cada documento a las líneas de la versión que se aceptó, y eso llega con las compras —hoy
@@ -297,7 +297,7 @@ export default function Resultados() {
       )}
 
       {entidades.length > 1 && !entidad && (
-        <p className="max-w-prose text-xs text-muted">
+        <p className="max-w-prose text-muted">
           Estás viendo las {entidades.length} empresas a la vez. Cada una tiene su propia
           contabilidad; elige una arriba para mirarla sola.
         </p>

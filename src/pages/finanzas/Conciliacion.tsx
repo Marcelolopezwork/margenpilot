@@ -529,12 +529,12 @@ export default function Conciliacion() {
           </h2>
 
           {pendientesVivas.length === 0 ? (
-            <p className="mt-2 max-w-prose text-sm text-muted">
+            <p className="mt-2 max-w-prose text-muted">
               Cada línea del archivo del banco tiene su movimiento, o está apartada con su motivo. Eso es
               estar cuadrado: ya se puede cerrar hasta la fecha del archivo del banco.
             </p>
           ) : (
-            <p className="mt-2 max-w-prose text-sm text-muted">
+            <p className="mt-2 max-w-prose text-muted">
               De las {lineas.length} del archivo del banco, {cuadradas.length}{' '}
               {cuadradas.length === 1 ? 'ya cuadra' : 'ya cuadran'}. Lo que queda se resuelve de
               dos formas, y la diferencia importa: lo que ya tenías apuntado se confirma, y lo que
@@ -556,12 +556,12 @@ export default function Conciliacion() {
 
           {aConfirmar.length > 0 && (
             <div className="mt-5 border-t border-linea pt-4">
-              <h3 className="text-sm font-medium">
+              <h3 className="font-medium">
                 {aConfirmar.length === 1
                   ? '1 línea es un movimiento que ya tenías'
                   : `${aConfirmar.length} líneas son movimientos que ya tenías`}
               </h3>
-              <p className="mt-1 max-w-prose text-sm text-muted">
+              <p className="mt-1 max-w-prose text-muted">
                 Mismo importe y el mismo día, o la misma referencia del banco. Confirmarlas no
                 mueve dinero ni crea nada: deja escrito que esa línea es ese movimiento. Anotarlas
                 en vez de confirmarlas sería duplicar tu propio gasto.
@@ -581,12 +581,12 @@ export default function Conciliacion() {
 
           {aTraer.length > 0 && (
             <div className="mt-5 border-t border-linea pt-4">
-              <h3 className="text-sm font-medium">
+              <h3 className="font-medium">
                 {aTraer.length === 1
                   ? '1 línea no es ningún movimiento tuyo'
                   : `${aTraer.length} líneas no son ningún movimiento tuyo`}
               </h3>
-              <p className="mt-1 max-w-prose text-sm text-muted">
+              <p className="mt-1 max-w-prose text-muted">
                 El dinero se movió de verdad y no está en tu libro: comisiones, cargos de la
                 tarjeta, un cobro que entró sin que lo apuntaras. Traerlas las anota con la fecha,
                 el importe y el concepto del banco. <strong>Esto sí cambia tu saldo</strong>, y es
@@ -600,7 +600,7 @@ export default function Conciliacion() {
                 que fue y el dinero seguiría estando. Un traspaso se anota
                 entero, con sus dos lados, y eso se hace en Caja (INV-5).
               */}
-              <p className="mt-2 max-w-prose text-sm text-warning">
+              <p className="mt-2 max-w-prose text-warning">
                 Antes de darle: si entre esas líneas hay traspasos entre tus propias cuentas,
                 apártalas primero en el detalle. Traídas desde aquí entrarían como gasto o
                 ingreso de la empresa, y un traspaso no es ni una cosa ni la otra. Esos se anotan
@@ -659,12 +659,12 @@ export default function Conciliacion() {
 
           {dudosas.length > 0 && (
             <div className="mt-5 border-t border-linea pt-4">
-              <h3 className="text-sm font-medium">
+              <h3 className="font-medium">
                 {dudosas.length === 1
                   ? '1 línea se parece a un movimiento tuyo, pero no es seguro'
                   : `${dudosas.length} líneas se parecen a movimientos tuyos, pero no es seguro`}
               </h3>
-              <p className="mt-1 max-w-prose text-sm text-muted">
+              <p className="mt-1 max-w-prose text-muted">
                 Mismo importe, otra fecha. Puede ser el mismo pago contado con unos días de
                 diferencia, o pueden ser dos cosas distintas que valen lo mismo. Eso no lo decide
                 un programa: míralas una por una.
@@ -682,12 +682,12 @@ export default function Conciliacion() {
           */}
           {sueltos.length > 0 && (
             <div className="mt-5 border-t border-linea pt-4">
-              <h3 className="text-sm font-medium">
+              <h3 className="font-medium">
                 {sueltos.length === 1
                   ? '1 movimiento tuyo no está en el archivo del banco'
                   : `${sueltos.length} movimientos tuyos no están en el archivo del banco`}
               </h3>
-              <p className="mt-1 max-w-prose text-sm text-muted">
+              <p className="mt-1 max-w-prose text-muted">
                 Los anotaste y el banco no los tiene. Es el montón que nadie mira y el que más
                 dice: un cobro que diste por hecho y no llegó, un cheque que no se depositó, algo
                 anotado dos veces. Esto no se arregla desde aquí —el libro se corrige en Caja—
@@ -700,7 +700,7 @@ export default function Conciliacion() {
             <summary className="cursor-pointer text-sm text-muted">
               Por qué esta pantalla no arregla el libro
             </summary>
-            <p className="mt-2 max-w-prose text-sm text-muted">
+            <p className="mt-2 max-w-prose text-muted">
               Desde aquí no se puede corregir ni borrar un movimiento que ya existía. Si se
               pudiera, el libro siempre cuadraría con el banco y la comprobación no comprobaría
               nada: lo que descuadra es precisamente lo que hay que ir a mirar. Lo único que crea
@@ -731,7 +731,7 @@ export default function Conciliacion() {
       {pendientesVivas.length > 0 && (
         <Tarjeta className="p-5">
           <h2 className="font-medium">Las que faltan en tu libro</h2>
-          <p className="mb-4 mt-2 max-w-prose text-sm text-muted">
+          <p className="mb-4 mt-2 max-w-prose text-muted">
             Líneas del archivo del banco que todavía no son ningún movimiento tuyo. Casi siempre son gastos
             que no anotaste: comisiones, cargos, una domiciliación. Cuando una no es tuya —o la
             dejas para después— se aparta con el motivo escrito y sale de aquí sin borrarse.
@@ -942,7 +942,7 @@ export default function Conciliacion() {
       {sueltos.length > 0 && (
         <Tarjeta className="p-5">
           <h2 className="font-medium">Los que faltan en el banco</h2>
-          <p className="mb-4 mt-2 max-w-prose text-sm text-muted">
+          <p className="mb-4 mt-2 max-w-prose text-muted">
             Movimientos tuyos que el banco no tiene en el periodo del archivo del banco. Este es el montón
             que casi nadie mira y el que más dice: un cobro que diste por hecho y no llegó, un
             pago que anotaste dos veces, un cheque que nadie depositó.
@@ -969,7 +969,7 @@ export default function Conciliacion() {
             ))}
           </Lista>
           {sueltos.length > 20 && (
-            <p className="mt-3 text-xs text-muted">Y {sueltos.length - 20} más.</p>
+            <p className="mt-3 text-sm text-muted">Y {sueltos.length - 20} más.</p>
           )}
         </Tarjeta>
       )}
@@ -1060,7 +1060,7 @@ export default function Conciliacion() {
             </h2>
             {cierre && <Etiqueta tono="positivo">cerrado</Etiqueta>}
           </div>
-          <p className="mb-4 mt-2 max-w-prose text-sm text-muted">
+          <p className="mb-4 mt-2 max-w-prose text-muted">
             {cierre
               ? 'Lo anterior a esa fecha deja de pedir atención, y tampoco se puede tocar: emparejar, apartar o importar por debajo se rechaza. Si encuentras un error, reabre primero.'
               : 'Cerrar es afirmar que hasta una fecha todo lo del banco está explicado. Solo entra si cada línea hasta ese día está emparejada o apartada con su motivo: un cierre que admite líneas sueltas no afirma nada, solo las esconde.'}
@@ -1092,7 +1092,7 @@ export default function Conciliacion() {
             </form>
           )}
           {sueltosViejos.length > 0 && (
-            <p className="mt-3 max-w-prose text-xs text-warning">
+            <p className="mt-3 max-w-prose text-warning">
               Quedan {sueltosViejos.length}{' '}
               {sueltosViejos.length === 1 ? 'movimiento tuyo' : 'movimientos tuyos'} anteriores al
               cierre sin línea del banco. No impiden cerrar —el archivo del banco es la autoridad sobre lo
@@ -1113,7 +1113,7 @@ export default function Conciliacion() {
         >
           {paso === 'elegir' ? (
             <>
-              <p className="max-w-prose text-sm text-muted">
+              <p className="max-w-prose text-muted">
                 Descarga el movimiento de tu banco en CSV y elígelo aquí. No hace falta que lo
                 limpies ni que le quites columnas: esto lo lee y te enseña lo que entendió antes
                 de guardar nada.
@@ -1121,7 +1121,7 @@ export default function Conciliacion() {
               <div>
                 <label
                   htmlFor="archivo-extracto"
-                  className="mb-1 block text-xs text-subtle"
+                  className="mb-1 block text-sm text-muted"
                 >
                   El archivo
                 </label>
@@ -1129,7 +1129,7 @@ export default function Conciliacion() {
                   id="archivo-extracto"
                   type="file"
                   accept=".csv,.txt,.tsv,text/csv,text/plain"
-                  className="min-h-11 w-full text-sm"
+                  className="min-h-11 w-full"
                   onChange={(e) => {
                     const archivo = e.target.files?.[0];
                     if (!archivo) return;
@@ -1141,7 +1141,7 @@ export default function Conciliacion() {
                 <summary className="cursor-pointer text-sm text-muted">
                   O pegarlo a mano
                 </summary>
-                <label htmlFor="pegado" className="mb-1 mt-3 block text-xs text-subtle">
+                <label htmlFor="pegado" className="mb-1 mt-3 block text-sm text-muted">
                   El contenido del archivo
                 </label>
                 <textarea
@@ -1149,7 +1149,7 @@ export default function Conciliacion() {
                   rows={6}
                   value={texto}
                   onChange={(e) => setTexto(e.target.value)}
-                  className="w-full rounded-control border border-linea bg-surface p-3 font-mono text-xs text-text"
+                  className="w-full rounded-control border border-linea bg-surface p-3 font-mono text-sm text-text"
                   placeholder={'Fecha;Descripción;Cargo;Abono\n03/11/2026;COMISION;118,00;'}
                 />
               </details>
@@ -1174,7 +1174,7 @@ export default function Conciliacion() {
         </Alta>
       )}
 
-      <p className="max-w-prose text-xs text-subtle">
+      <p className="max-w-prose text-muted">
         Lo que todavía no hace esta pantalla: emparejar una línea con un movimiento de otra fecha
         lejana sin que lo elijas tú, y recordar de un mes para otro qué columna era cuál en tu
         banco. Lo adivina igual de bien cada vez, pero no lo guarda.
@@ -1200,7 +1200,7 @@ export default function Conciliacion() {
 
     return (
       <>
-        <p className="max-w-prose text-sm text-muted">
+        <p className="max-w-prose text-muted">
           Esto es lo que entendí del archivo. Mira las líneas de ejemplo: si la fecha y el importe
           son los que ves en tu banco, impórtalo. Un importador que se equivoca en silencio no da
           un error, da una contabilidad que cuadra con un archivo del banco que no es el tuyo.
@@ -1245,7 +1245,7 @@ export default function Conciliacion() {
         )}
 
         <div>
-          <p className="mb-2 text-xs text-subtle">
+          <p className="mb-2 text-sm text-muted">
             Así quedan las {leidas.length === 1 ? 'línea' : `${leidas.length} líneas`}
             {leidas.length > 3 ? ' (las tres primeras)' : ''}:
           </p>

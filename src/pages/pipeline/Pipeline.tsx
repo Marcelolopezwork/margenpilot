@@ -194,7 +194,7 @@ export default function Pipeline() {
               </div>
             ))}
           </div>
-          <p className="mt-3 max-w-prose text-xs text-subtle">
+          <p className="mt-3 max-w-prose text-muted">
             Sin los borradores, que el cliente no ha visto, y sin las aprobadas, que ya no están
             en juego: esas se facturan y se cobran, y viven en Dinero → Entra y sale.
           </p>
@@ -273,7 +273,7 @@ export default function Pipeline() {
                           )}
                         </p>
                       ))}
-                      <p className="mt-1 text-xs text-subtle">{PARA_QUE[estado]}</p>
+                      <p className="mt-1 text-sm text-muted">{PARA_QUE[estado]}</p>
                     </header>
 
                     {deLaColumna.map((t) => {
@@ -303,14 +303,14 @@ export default function Pipeline() {
                               </>
                             )}
                           </p>
-                          <p className="text-xs text-subtle">
+                          <p className="text-sm text-muted">
                             {dias === 0
                               ? 'Se movió hoy'
                               : `Quieta ${dias} ${dias === 1 ? 'día' : 'días'}`}
                             {t.valid_until ? ` · plazo ${formatoFecha(t.valid_until)}` : ''}
                           </p>
                           {(quieta || caducada) && (
-                            <p className="text-xs text-warning">
+                            <p className="text-sm text-warning">
                               {caducada
                                 ? 'Su plazo ya pasó y sigue abierta.'
                                 : 'Nadie la ha tocado en más de dos semanas.'}
@@ -347,7 +347,7 @@ export default function Pipeline() {
                               )}
 
                               {elegido === 'approved' && (
-                                <p className="text-xs text-subtle">
+                                <p className="text-sm text-muted">
                                   Aprobarla crea el cronograma de cobro de la versión aceptada. Se
                                   ajusta al abrir la cotización.
                                 </p>
@@ -375,7 +375,7 @@ export default function Pipeline() {
             </div>
           </div>
 
-          <p className="max-w-prose text-xs text-subtle">
+          <p className="max-w-prose text-muted">
             A «Enviada» no se llega moviendo una tarjeta: se llega emitiendo, que es lo que produce
             el documento que recibe el cliente. Por eso el borrador solo ofrece anularse; para que
             salga, hay que abrirla y emitirla.

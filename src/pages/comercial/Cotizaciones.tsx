@@ -240,8 +240,8 @@ export default function Cotizaciones() {
 
       {conCostos && margenes.length > 0 && (
         <Tarjeta className="p-5">
-          <h2 className="text-sm font-semibold">Margen de lo que estás viendo</h2>
-          <p className="mt-1 max-w-xl text-xs text-subtle">
+          <h2 className="font-semibold">Margen de lo que estás viendo</h2>
+          <p className="mt-1 max-w-xl text-sm text-muted">
             Ponderado: la utilidad de todas dividida entre el precio de todas, no el
             promedio de los porcentajes. Sale de la última versión emitida de cada
             cotización. Filtra por «Aprobada» para ver el de lo que ganaste.
@@ -249,20 +249,20 @@ export default function Cotizaciones() {
           <div className="mt-4 flex flex-wrap gap-x-10 gap-y-4">
             {margenes.map((m) => (
               <div key={m.moneda}>
-                <p className="text-xs text-subtle">
+                <p className="text-sm text-muted">
                   {m.moneda} · {m.cuantas} {m.cuantas === 1 ? 'cotización' : 'cotizaciones'}
                 </p>
                 <p className="num mt-0.5 text-2xl font-semibold">
                   {m.margen === null ? '—' : `${m.margen.toFixed(1)} %`}
                 </p>
-                <p className="num mt-0.5 text-xs text-muted">
+                <p className="num mt-0.5 text-sm text-muted">
                   {format(m.utilidad)} de utilidad sobre {format(m.neto)}
                 </p>
               </div>
             ))}
           </div>
           {margenes.length > 1 && (
-            <p className="mt-3 text-xs text-subtle">
+            <p className="mt-3 text-sm text-muted">
               Son dos cifras y no una porque las monedas no se suman. Para verlas juntas
               hará falta el consolidado referencial, con su tasa a la vista.
             </p>

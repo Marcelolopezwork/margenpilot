@@ -378,7 +378,7 @@ export default function Compras() {
                     {t.cuantos} {t.cuantos === 1 ? 'factura' : 'facturas'}
                     {porPagar.length > 1 ? ` · ${t.moneda}` : ''}
                   </p>
-                  <p className="mt-1 text-xs text-subtle">
+                  <p className="mt-1 text-sm text-muted">
                     De eso, {format(igv)} es IGV: crédito fiscal, no gasto.
                   </p>
                 </div>
@@ -790,7 +790,7 @@ export default function Compras() {
         </div>
       </Alta>
 
-      <p className="max-w-prose text-xs text-subtle">
+      <p className="max-w-prose text-muted">
         Lo que una compra atribuida cambia: aparece en Cómo voy → Cada trabajo como costo real de esa
         pieza, por su neto, y mueve el margen del servicio al que pertenece. Lo que todavía no
         hace esta pantalla: repartir una factura entre dos trabajos. Si una imprenta te factura

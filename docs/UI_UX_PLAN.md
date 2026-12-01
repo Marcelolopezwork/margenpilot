@@ -93,6 +93,41 @@ Escala: **12 / 14 / 16 / 20 / 30 / 48**, y una regla por nivel:
 
 La cifra principal no lleva un tamaño fijo sino `clamp(1.75rem, 7.5vw, 3rem)` (clase `.cifra-grande`). A 48 px fijos «S/ 11,307.94» mide 294 px y el hueco dentro de la tarjeta en un teléfono de 375 px mide 293: por un píxel el importe se partía en dos renglones con el «S/» solo arriba, y un importe cortado por la mitad no es un importe.
 
+#### La pasada de tamaños del 1/12/2026, y lo que apareció debajo
+
+Arreglar Inicio no arregló el resto. La medida el 1/12/2026, antes de tocar
+nada fuera de Inicio: **149 usos de 12 px y 162 de 14 px** — 311 sitios por
+debajo del texto normal. Después: **9 de 12 px y 187 de 14 px**.
+
+Lo que no era evidente hasta contarlo es que **la letra pequeña venía
+emparejada con el color más claro**: 76 de los 149 eran `text-xs text-subtle`,
+12 px en el token más tenue de la paleta. Pequeño y pálido a la vez es lo que
+se lee como letra de contrato. Al subirlos no solo cambió el tamaño: pasaron a
+`text-muted`, que es el color del texto secundario de verdad.
+
+Las reglas que salieron de ahí, y que valen para lo que venga:
+
+- **La etiqueta de un campo es texto normal, no texto de apoyo.** Te dice qué
+  escribir; sin ella el campo no se puede rellenar. 16 px. La ayuda de debajo
+  sí apoya: 14.
+- **Un párrafo con `max-w-prose` es prosa, y la prosa se lee a 16 px.** Eran 57.
+- **Las cifras de una tabla son el contenido de la tabla.** Cuatro tablas
+  estaban enteras a 14 px, la de las trece semanas incluida.
+- **Un encabezado nunca baja de 16 px.** Había trece `<h2>`/`<h3>` a 14 y a 12.
+- **Un campo donde se escribe nunca baja de 16 px**, y esta tiene además una
+  razón mecánica: Safari en iPhone **hace zoom al enfocar** un campo con la
+  letra por debajo de 16 px, y la pantalla se va de sitio. Eran 15.
+- **12 px se queda solo donde 12 px es lo correcto**: los rótulos en
+  versalitas (van en mayúsculas y con interletrado, así que se leen), la
+  etiqueta bajo el icono de la barra inferior del móvil, el pie que dice el
+  tope de la escala de un gráfico y la nota suelta de una fila.
+
+Y una que no es de tipografía pero apareció con ella: **diecinueve controles
+anulaban los 44 px** con `min-h-0`, el mínimo táctil que §6 dice que no se
+negocia. `Boton` lo cumplía; diecinueve sitios lo deshacían al pasarle una
+clase. Ahora son cero, y se comprueba renderizando: ningún `<button>` mide
+menos de 44 px de alto en la pantalla del cronograma.
+
 ### Espaciado, radios, elevación
 
 Escala de 4 px (4/8/12/16/24/32/48). Radios: 6 px controles, 10 px tarjetas, 999 px píldoras de estado. Elevación: casi nada — una sombra muy sutil en menús y diálogos, bordes para todo lo demás. Es un producto de datos, no una app de fotos.
@@ -105,13 +140,38 @@ Escala de 4 px (4/8/12/16/24/32/48). Radios: 6 px controles, 10 px tarjetas, 999
 
 ## 3. Navegación
 
-**Escritorio:** sidebar fija de 240 px, colapsable a iconos. Arriba, el selector de **organización → entidad** (dos niveles, porque la entidad filtra casi todo) y el conmutador de moneda de visualización.
+**Escritorio:** sidebar fija de 240 px, colapsable a iconos. Arriba, el selector de **organización → empresa** (dos niveles, porque la empresa filtra casi todo).
 
 ```
-Inicio · Comercial · Catálogos · Finanzas · Bancos · Análisis · Configuración
+Hoy · Ventas · Dinero · Cómo voy · Ajustes
 ```
 
-**Móvil:** barra inferior de 5 destinos — **Inicio · Finanzas · + · Comercial · Más**. El `+` central abre la hoja de acciones rápidas: nuevo movimiento, nueva cotización, nueva transferencia. Son las tres cosas que se hacen de pie.
+**Móvil:** la misma barra, abajo, con los cinco. Caben: en 375 px son 75 px por
+destino y la etiqueta más larga («Cómo voy») mide menos de 50.
+
+**Esto sustituye a los siete de antes** — «Inicio · Comercial · Catálogos ·
+Finanzas · Pipeline · Análisis · Configuración» — por dos razones distintas:
+
+1. **Las palabras.** De esas siete, ninguna es la que usaría un dueño de
+   negocio hablando de su empresa, y «Pipeline» está en inglés. El producto es
+   para quien no tiene un financiero al lado; si para usarlo hay que aprender
+   primero el vocabulario de uno, el producto no sirve para eso.
+2. **El cajón.** Con siete destinos solo caben tres abajo en un móvil, así que
+   cuatro vivían dentro de un botón «Más». Una sección dentro de un cajón no
+   la encuentra quien no sabe que existe. Con cinco no hay cajón.
+
+Catálogos y Pipeline se fueron dentro de **Ventas**: qué vendes, a cuánto y qué
+hay en juego son la misma pregunta. Las direcciones antiguas reenvían a las
+nuevas, para que recargar con la app abierta en `/finanzas/conciliacion` no
+deje a nadie en Inicio sin explicación.
+
+**Las pestañas de cada sección son un desplegable en el móvil.** Con los
+nombres en castellano llano, las cinco de «Dinero» ocupaban tres filas y 150 px
+antes de empezar la pantalla; y desplazarlas en horizontal, que era lo de
+antes, esconde la última — justo «cuadrar con el banco». Un `<select>` nativo
+es un control en vez de cinco, dice en cuál estás y abre la lista entera.
+
+El `+` central de acciones rápidas sigue pendiente.
 
 **Dos reglas que no se ven hasta que faltan** (escritas el 26/11/2026, después de que las dos se notaran como «se queda pegado en una pantalla en blanco»):
 

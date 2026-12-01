@@ -296,15 +296,15 @@ export default function Cronograma({
     <Tarjeta className="p-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-sm font-semibold">Cronograma de cobro</h2>
-          <p className="mt-1 max-w-xl text-xs text-subtle">
+          <h2 className="font-semibold">Cronograma de cobro</h2>
+          <p className="mt-1 max-w-xl text-sm text-muted">
             Reparte el total aceptado en las fechas en que esperas el dinero. Una cuota
             prevista entra en las trece semanas y <strong>no</strong> en «Por cobrar»:
             es una expectativa, no una factura.
           </p>
         </div>
         {totalVersion && (
-          <p className="text-right text-xs text-subtle">
+          <p className="text-right text-sm text-muted">
             Total de la v{version.data?.version_no}
             <span className="num mt-0.5 block text-base font-semibold text-text">
               {format(totalVersion)}
@@ -323,12 +323,12 @@ export default function Cronograma({
 
       {puedeEditar && (
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="text-xs text-subtle">Repartir en</span>
+          <span className="text-sm text-muted">Repartir en</span>
           {[1, 2, 3].map((n) => (
             <Boton
               key={n}
               variante="secundario"
-              className="min-h-0 px-3 py-2 text-xs"
+              className="px-3 py-2"
               onClick={() => repartirEn(n)}
               disabled={!sinRepartir || sinRepartir.minor <= 0n}
             >
@@ -337,7 +337,7 @@ export default function Cronograma({
           ))}
           <Boton
             variante="sutil"
-            className="min-h-0 px-3 py-2 text-xs"
+            className="px-3 py-2"
             onClick={anadir}
           >
             + Añadir cuota
@@ -346,16 +346,16 @@ export default function Cronograma({
       )}
 
       <div className="mt-4 overflow-x-auto">
-        <table className="w-full min-w-[34rem] text-sm">
+        <table className="w-full min-w-[38rem]">
           <thead>
-            <tr className="border-b border-linea text-left text-xs text-subtle">
-              <th scope="col" className="pb-2 font-normal">Concepto</th>
-              <th scope="col" className="pb-2 font-normal">Vence</th>
-              <th scope="col" className="pb-2 text-right font-normal">Importe</th>
+            <tr className="border-b border-linea text-left text-sm text-muted">
+              <th scope="col" className="w-2/5 min-w-[11rem] pb-2 pr-3 font-normal">Concepto</th>
+              <th scope="col" className="pb-2 pr-3 font-normal">Vence</th>
+              <th scope="col" className="pb-2 pr-3 text-right font-normal">Importe</th>
               {/* Las cuentas de la empresa solo las ve quien escribe dinero: la
                   política de `cash_accounts` no se las enseña al rol comercial,
                   así que la columna tampoco. */}
-              {puedeEditar && <th scope="col" className="pb-2 font-normal">Entra en</th>}
+              {puedeEditar && <th scope="col" className="pb-2 pr-3 font-normal">Entra en</th>}
               <th scope="col" className="pb-2" />
             </tr>
           </thead>
@@ -364,7 +364,7 @@ export default function Cronograma({
               const fija = estaCongelada(f.status);
               return (
                 <tr key={f.id ?? `nueva-${i}`}>
-                  <td className="py-2 pr-2">
+                  <td className="py-2 pr-3">
                     {fija || !puedeEditar ? (
                       <span>{f.label}</span>
                     ) : (
@@ -373,24 +373,24 @@ export default function Cronograma({
                         value={f.label}
                         onChange={(e) => cambiar(i, 'label', e.target.value)}
                         placeholder="Anticipo 50 %"
-                        className="min-h-11 w-full rounded-control border border-linea bg-surface px-2 text-sm"
+                        className="min-h-11 w-full rounded-control border border-linea bg-surface px-2"
                       />
                     )}
                   </td>
-                  <td className="py-2 pr-2">
+                  <td className="py-2 pr-3">
                     {fija || !puedeEditar ? (
-                      <span className="num text-xs">{f.due_date}</span>
+                      <span className="num text-sm">{f.due_date}</span>
                     ) : (
                       <input
                         type="date"
                         aria-label={`Fecha de la cuota ${i + 1}`}
                         value={f.due_date}
                         onChange={(e) => cambiar(i, 'due_date', e.target.value)}
-                        className="num min-h-11 rounded-control border border-linea bg-surface px-2 text-sm"
+                        className="num min-h-11 rounded-control border border-linea bg-surface px-2"
                       />
                     )}
                   </td>
-                  <td className="py-2 pr-2 text-right">
+                  <td className="py-2 pr-3 text-right">
                     {fija || !puedeEditar ? (
                       <span className="num">{importeLegible(f.amount, moneda)}</span>
                     ) : (
@@ -399,14 +399,14 @@ export default function Cronograma({
                         aria-label={`Importe de la cuota ${i + 1}`}
                         value={f.amount}
                         onChange={(e) => cambiar(i, 'amount', e.target.value)}
-                        className="num min-h-11 w-28 rounded-control border border-linea bg-surface px-2 text-right text-sm"
+                        className="num min-h-11 w-28 rounded-control border border-linea bg-surface px-2 text-right"
                       />
                     )}
                   </td>
                   {puedeEditar && (
-                    <td className="py-2 pr-2">
+                    <td className="py-2 pr-3">
                       {fija ? (
-                        <span className="text-xs text-muted">
+                        <span className="text-sm text-muted">
                           {f.cash_account_id ? nombreCuenta(f.cash_account_id) : '—'}
                         </span>
                       ) : (
@@ -414,7 +414,7 @@ export default function Cronograma({
                           aria-label={`Cuenta de destino de la cuota ${i + 1}`}
                           value={f.cash_account_id}
                           onChange={(e) => cambiar(i, 'cash_account_id', e.target.value)}
-                          className="min-h-11 rounded-control border border-linea bg-surface px-2 text-sm"
+                          className="min-h-11 rounded-control border border-linea bg-surface px-2"
                         >
                           <option value="">Sin decidir</option>
                           {(cuentas.data ?? []).map((c) => (
@@ -426,33 +426,33 @@ export default function Cronograma({
                       )}
                     </td>
                   )}
-                  <td className="py-2 text-right">
+                  <td className="whitespace-nowrap py-2 text-right">
                     {f.status === 'settled' ? (
-                      <span className="text-xs text-positive">cobrada</span>
+                      <span className="text-sm text-positive">cobrada</span>
                     ) : f.status === 'documented' ? (
                       puedeEditar && f.id ? (
                         <Boton
                           variante="secundario"
-                          className="min-h-0 px-2 py-1 text-xs"
+                          className="px-2 py-1"
                           onClick={() => abrirCobro(f)}
                         >
                           Cobrar
                         </Boton>
                       ) : (
-                        <span className="text-xs text-subtle">documentada</span>
+                        <span className="text-sm text-muted">documentada</span>
                       )
                     ) : f.status === 'cancelled' ? (
-                      <span className="text-xs text-subtle">cancelada</span>
+                      <span className="text-sm text-muted">cancelada</span>
                     ) : (
                       puedeEditar && (
-                        <div className="flex flex-wrap justify-end gap-1">
+                        <div className="flex justify-end gap-2">
                           {/* Emitir pide que la cuota esté guardada: emitir un
                               documento por una cifra que solo existe en la
                               pantalla sería emitirlo por otra cantidad. */}
                           {f.id && (
                             <Boton
                               variante="secundario"
-                              className="min-h-0 px-2 py-1 text-xs"
+                              className="px-2 py-1"
                               onClick={() => abrirEmision(f)}
                               disabled={borrador !== null}
                               title={
@@ -466,7 +466,7 @@ export default function Cronograma({
                           )}
                           <Boton
                             variante="sutil"
-                            className="min-h-0 px-2 py-1 text-xs"
+                            className="px-2 py-1"
                             onClick={() => quitar(i)}
                           >
                             Quitar
@@ -480,7 +480,7 @@ export default function Cronograma({
             })}
             {filas.length === 0 && (
               <tr>
-                <td colSpan={puedeEditar ? 5 : 4} className="py-4 text-xs text-subtle">
+                <td colSpan={puedeEditar ? 5 : 4} className="py-4 text-sm text-muted">
                   Todavía no hay cuotas. Reparte el total con uno de los botones de arriba.
                 </td>
               </tr>
@@ -500,10 +500,10 @@ export default function Cronograma({
               }}
             >
               <div>
-                <h3 className="text-sm font-semibold">
+                <h3 className="font-semibold">
                   Emitir el documento de «{cuotaDeLaAccion.label}»
                 </h3>
-                <p className="mt-1 max-w-xl text-xs text-subtle">
+                <p className="mt-1 max-w-xl text-sm text-muted">
                   Por {importeLegible(cuotaDeLaAccion.amount, moneda)}, el importe exacto de la
                   cuota. A partir de aquí entra en «Por cobrar» y el cliente te lo debe. El neto y
                   el impuesto los parte la base con la tasa de esta cotización.
@@ -511,12 +511,12 @@ export default function Cronograma({
               </div>
 
               <div className="flex flex-wrap gap-3">
-                <label className="flex flex-col gap-1 text-xs text-subtle">
+                <label className="flex flex-col gap-1 text-sm text-muted">
                   Tipo
                   <select
                     value={tipoDoc}
                     onChange={(e) => setTipoDoc(e.target.value as Enums<'document_type'>)}
-                    className="min-h-11 rounded-control border border-linea bg-surface px-2 text-sm text-text"
+                    className="min-h-11 rounded-control border border-linea bg-surface px-2 text-text"
                   >
                     {TIPOS_DE_VENTA.map((t) => (
                       <option key={t} value={t}>
@@ -526,28 +526,28 @@ export default function Cronograma({
                   </select>
                 </label>
 
-                <label className="flex flex-col gap-1 text-xs text-subtle">
+                <label className="flex flex-col gap-1 text-sm text-muted">
                   Serie y número
                   <input
                     value={serie}
                     onChange={(e) => setSerie(e.target.value)}
                     placeholder="F001-00000123"
-                    className="num min-h-11 rounded-control border border-linea bg-surface px-2 text-sm text-text"
+                    className="num min-h-11 rounded-control border border-linea bg-surface px-2 text-text"
                   />
                 </label>
 
-                <label className="flex flex-col gap-1 text-xs text-subtle">
+                <label className="flex flex-col gap-1 text-sm text-muted">
                   Fecha de emisión
                   <input
                     type="date"
                     value={fechaEmision}
                     onChange={(e) => setFechaEmision(e.target.value)}
-                    className="num min-h-11 rounded-control border border-linea bg-surface px-2 text-sm text-text"
+                    className="num min-h-11 rounded-control border border-linea bg-surface px-2 text-text"
                   />
                 </label>
               </div>
 
-              <p className="max-w-xl text-xs text-subtle">
+              <p className="max-w-xl text-sm text-muted">
                 El número lo copias del comprobante que ya emitiste en tu sistema de facturación.
                 Puede quedar vacío: aquí no se inventa, porque en Perú lo asigna SUNAT y un número
                 inventado en lo que te deben es peor que ninguno.
@@ -574,23 +574,23 @@ export default function Cronograma({
               }}
             >
               <div>
-                <h3 className="text-sm font-semibold">
+                <h3 className="font-semibold">
                   Registrar el cobro de «{cuotaDeLaAccion.label}»
                 </h3>
-                <p className="mt-1 max-w-xl text-xs text-subtle">
+                <p className="mt-1 max-w-xl text-sm text-muted">
                   Esto crea el movimiento en la cuenta y lo ata al documento. Puede ser parcial: si
                   cobras la mitad, el documento queda cobrado a medias y la cuota sigue en cartera.
                 </p>
               </div>
 
               <div className="flex flex-wrap gap-3">
-                <label className="flex flex-col gap-1 text-xs text-subtle">
+                <label className="flex flex-col gap-1 text-sm text-muted">
                   Entra en
                   <select
                     value={cuentaCobro}
                     onChange={(e) => setCuentaCobro(e.target.value)}
                     required
-                    className="min-h-11 rounded-control border border-linea bg-surface px-2 text-sm text-text"
+                    className="min-h-11 rounded-control border border-linea bg-surface px-2 text-text"
                   >
                     <option value="">Elige una cuenta</option>
                     {(cuentas.data ?? []).map((c) => (
@@ -601,34 +601,34 @@ export default function Cronograma({
                   </select>
                 </label>
 
-                <label className="flex flex-col gap-1 text-xs text-subtle">
+                <label className="flex flex-col gap-1 text-sm text-muted">
                   Importe en {moneda}
                   <input
                     inputMode="decimal"
                     value={importeCobro}
                     onChange={(e) => setImporteCobro(e.target.value)}
                     required
-                    className="num min-h-11 w-32 rounded-control border border-linea bg-surface px-2 text-right text-sm text-text"
+                    className="num min-h-11 w-32 rounded-control border border-linea bg-surface px-2 text-right text-text"
                   />
                 </label>
 
-                <label className="flex flex-col gap-1 text-xs text-subtle">
+                <label className="flex flex-col gap-1 text-sm text-muted">
                   Fecha en que entró
                   <input
                     type="date"
                     value={fechaCobro}
                     onChange={(e) => setFechaCobro(e.target.value)}
-                    className="num min-h-11 rounded-control border border-linea bg-surface px-2 text-sm text-text"
+                    className="num min-h-11 rounded-control border border-linea bg-surface px-2 text-text"
                   />
                 </label>
 
-                <label className="flex flex-col gap-1 text-xs text-subtle">
+                <label className="flex flex-col gap-1 text-sm text-muted">
                   Referencia
                   <input
                     value={refCobro}
                     onChange={(e) => setRefCobro(e.target.value)}
                     placeholder="N.º de operación"
-                    className="min-h-11 rounded-control border border-linea bg-surface px-2 text-sm text-text"
+                    className="min-h-11 rounded-control border border-linea bg-surface px-2 text-text"
                   />
                 </label>
               </div>
@@ -649,7 +649,7 @@ export default function Cronograma({
       )}
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-linea pt-4">
-        <p className="text-xs">
+        <p className="text-sm">
           {suma === null ? (
             <span className="text-warning">Hay un importe que no se entiende.</span>
           ) : cuadra ? (

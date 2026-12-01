@@ -424,7 +424,7 @@ export default function Cotizacion() {
             ))}
           </Selector>
 
-          <label className="flex min-h-11 items-center gap-2 text-sm">
+          <label className="flex min-h-11 items-center gap-2">
             <input
               type="checkbox"
               checked={q.tax_included}
@@ -549,14 +549,14 @@ export default function Cotizacion() {
                       </span>
                       <Boton
                         variante="sutil"
-                        className="min-h-0 px-2 py-1 text-xs"
+                        className="px-2 py-1"
                         onClick={() => empezarEdicion(l)}
                       >
                         Editar
                       </Boton>
                       <Boton
                         variante="sutil"
-                        className="min-h-0 px-2 py-1 text-xs"
+                        className="px-2 py-1"
                         disabled={quitarLinea.isPending}
                         onClick={() => quitarLinea.mutate(l.id)}
                       >
@@ -623,7 +623,7 @@ export default function Cotizacion() {
                         {!derivada && (
                           <Boton
                             variante="sutil"
-                            className="min-h-0 px-2 py-1 text-xs"
+                            className="px-2 py-1"
                             disabled={cambiarFee.isPending}
                             onClick={() => cambiarFee.mutate({ lineaId: l.id, fee: 80 })}
                           >
@@ -636,7 +636,7 @@ export default function Cotizacion() {
                         variante="sutil"
                         onClick={() => setAbierta(abierta === l.id ? null : l.id)}
                         aria-expanded={abierta === l.id}
-                        className="min-h-0 px-0 py-1 text-xs"
+                        className="px-0 py-1"
                       >
                         {abierta === l.id ? '▾' : '▸'} {costosDe(l.id).length} conceptos de costo
                       </Boton>
@@ -666,7 +666,7 @@ export default function Cotizacion() {
             lineaDesdeServicio.mutate();
           }}
         >
-          <h3 className="text-sm font-medium">Añadir desde el catálogo</h3>
+          <h3 className="font-medium">Añadir desde el catálogo</h3>
 
           {fichas.length === 0 ? (
             <Aviso tipo="atencion">
@@ -817,7 +817,7 @@ export default function Cotizacion() {
                 <dd>{markup === null ? '—' : `${markup.toFixed(1)} %`}</dd>
               </div>
             </dl>
-            <p className="mt-3 max-w-prose text-xs text-subtle">
+            <p className="mt-3 max-w-prose text-muted">
               El fee que pones es el markup: lo que le sumas al costo. El margen es otra cifra, la
               que de verdad te queda sobre lo que cobras. Con costo 100 y fee 80 %, el precio es
               180, el markup 80 % y el margen 44,4 %.

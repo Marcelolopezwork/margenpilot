@@ -217,7 +217,7 @@ export default function Previstos() {
                   <p className="mt-1 text-xl font-semibold tabular-nums">{format(t.sale)}</p>
                 </div>
               </div>
-              <p className="mt-3 text-xs text-subtle">
+              <p className="mt-3 text-sm text-muted">
                 No se restan entre sí: son dos cifras y cada una pasa en su semana.
               </p>
             </Tarjeta>
@@ -470,7 +470,7 @@ export default function Previstos() {
         </div>
       </Alta>
 
-      <p className="max-w-prose text-xs text-subtle">
+      <p className="max-w-prose text-muted">
         {vivos.length > 0
           ? `Los ${vivos.length === 1 ? 'ese previsto sin saldar ya está' : `${vivos.length} previstos sin saldar ya están`} en la curva de Inicio, cada uno en su semana. Con esto la proyección ve las cuatro cosas que mueven tu caja: los cobros de las cotizaciones, los gastos de todos los meses, las facturas de proveedor y esto.`
           : 'Con esta pantalla las trece semanas ya ven las cuatro cosas que mueven tu caja: los cobros de las cotizaciones, los gastos de todos los meses, las facturas de proveedor y los previstos de una sola vez.'}{' '}

@@ -287,7 +287,7 @@ export default function GastosFijos() {
               </div>
             ))}
           </div>
-          <p className="mt-3 max-w-prose text-xs text-subtle">
+          <p className="mt-3 max-w-prose text-muted">
             Es la suma exacta de los pagos que caen en esas trece semanas, no un promedio
             mensual: un gasto anual dividido entre doce da una cifra que no sale ningún mes.
           </p>

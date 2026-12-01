@@ -19,7 +19,7 @@ export default function OrgEntityPicker() {
   if (!organizacion) return null;
 
   const base =
-    'min-h-9 max-w-[8.5rem] truncate rounded-control border border-linea bg-surface px-2 text-sm text-text sm:max-w-[10rem]';
+    'min-h-11 max-w-[8.5rem] truncate rounded-control border border-linea bg-surface px-2 text-sm text-text sm:max-w-[10rem]';
 
   return (
     <div className="flex items-center gap-2">
