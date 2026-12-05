@@ -1136,6 +1136,32 @@ ninguna fila **no es un error** en PostgREST. Por eso `set_quote_design` lanza
     del navegador. Cualquier `min-h-11 … text-sm` en un control de entrada es
     un error, no una decisión.
 
+30. **Un gráfico sin eje no es un gráfico.** Las barras de `analisis/` se
+    dibujaron contra un «tope» que solo aparecía como una nota al pie: «tope
+    S/ 11,756». Con eso, una barra a media altura no se podía traducir a
+    ninguna cifra sin pasar el ratón por encima, una por una. La regla es que
+    de un gráfico se tiene que poder **leer una magnitud sin tocarlo**: eje
+    con marcas redondas, rejilla por detrás —nunca por delante, que parte la
+    barra en dos—, y las barras medidas contra el tope **del eje** y no
+    contra el máximo real, o la barra más alta toca el techo en vez de su
+    línea y el eje dice una cifra mientras la barra dice otra.
+
+31. **Elegir el tope con un número fijo de marcas desperdicia la caja.** Con
+    cuatro intervalos siempre, un máximo de 10.100 estira el eje hasta 12.000
+    y todas las barras se quedan en tres cuartos del alto. `escalaDeEje`
+    prueba cuatro, cinco y seis y se queda con el tope más ajustado. En el eje
+    que cruza el cero el efecto es peor, porque el paso tiene que servir para
+    los dos lados: con 9.100 arriba y 2.400 abajo, partir el rango en cuatro
+    daba un tope de 12.000 para un pico de 9.100.
+
+32. **El volcado a HTML no tiene React: lo que depende del ratón no se ve.**
+    La técnica de la trampa 22 escribe `container.innerHTML`, que es una foto
+    estática. Pasar el ratón por encima en el navegador no hace nada, así que
+    un globo o un menú abierto **no aparecen**. Se arregla dejando el estado
+    puesto ANTES de volcar: `fireEvent.mouseEnter(...)` sobre el elemento que
+    interesa, y entonces el volcado lo lleva dentro. Sin eso se mira media
+    pantalla y se cree que se ha mirado entera.
+
 ---
 
 ## 8. Dónde seguir leyendo

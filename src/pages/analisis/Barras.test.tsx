@@ -129,8 +129,49 @@ describe('el gráfico mes a mes', () => {
     expect(screen.getByText(/No hay ningún movimiento operativo/)).toBeTruthy();
   });
 
-  it('enseña el tope, que es la escala contra la que se leen las barras', () => {
+  /**
+   * El eje sustituye a la nota al pie que decía «tope S/ 4,000.00». Una cifra
+   * suelta debajo del gráfico obliga a calcular a ojo qué vale una barra a
+   * media altura; cinco marcas escalonadas lo dicen sin calcular nada.
+   */
+  it('dibuja el eje con sus marcas, no una nota con el tope', () => {
     render(<Barras serie={tres} />);
-    expect(screen.getByText(/tope S\/ 4,000.00/)).toBeTruthy();
+    for (const marca of ['S/ 4,000', 'S/ 3,000', 'S/ 2,000', 'S/ 1,000', 'S/ 0']) {
+      expect(screen.getAllByText(marca).length).toBeGreaterThan(0);
+    }
+    expect(screen.queryByText(/tope S\//)).toBeNull();
+  });
+
+  /**
+   * El globo es un extra para quien ve y apunta, y por eso va `aria-hidden`:
+   * lo que lee un lector de pantalla es la frase de estado de abajo, que
+   * sigue ahí y se actualiza igual con el tabulador. Si el globo no estuviera
+   * oculto, cada columna diría sus cifras dos veces.
+   */
+  it('el globo del ratón no le habla dos veces a un lector de pantalla', async () => {
+    const usuario = userEvent.setup();
+    render(<Barras serie={tres} />);
+    await usuario.hover(screen.getByRole('button', { name: /^nov 2026:/ }));
+
+    const estado = screen.getByRole('status');
+    expect(estado.textContent).toContain('nov 2026');
+
+    const globo = document.querySelector('[aria-hidden="true"].absolute.z-10');
+    expect(globo).not.toBeNull();
+    expect(globo!.textContent).toContain('nov 2026');
+  });
+
+  /**
+   * El rótulo del eje va sin decimales. «S/ 4,000.00» cinco veces son quince
+   * caracteres de ceros que no dicen nada, y el eje es lo que hay que leer de
+   * un vistazo. Las cifras de verdad —la tabla, la frase de estado, el
+   * globo— siguen llevando sus dos decimales.
+   */
+  it('el eje va sin céntimos, pero la tabla no', () => {
+    render(<Barras serie={tres} />);
+    // El eje escribe la cifra sin decimales…
+    expect(screen.getAllByText('S/ 4,000').length).toBeGreaterThan(0);
+    // …y la tabla, la misma cifra con los suyos.
+    expect(screen.getByRole('table').textContent).toContain('S/ 4,000.00');
   });
 });

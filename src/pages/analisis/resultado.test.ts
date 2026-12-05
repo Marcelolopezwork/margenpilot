@@ -6,6 +6,8 @@ import {
   gastosPorProveedor,
   ingresosPorCliente,
   alturaDeBarra,
+  escalaConCero,
+  escalaDeEje,
   mesDe,
   mesesEntre,
   nombreMes,
@@ -347,5 +349,163 @@ describe('las piezas del gráfico', () => {
   it('una barra diminuta se ve: un píxel es mejor que nada', () => {
     const pen = (v: string) => ({ minor: BigInt(v), currency: 'PEN' as const });
     expect(alturaDeBarra(pen('1'), pen('1000000'))).toBe(1);
+  });
+});
+
+/* ------------------------------------------------------------------ eje Y */
+
+const soles = (unidades: number | string) => ({
+  minor: BigInt(Math.round(Number(unidades) * 100)),
+  currency: 'PEN' as const,
+});
+const enSoles = (m: { minor: bigint }) => Number(m.minor) / 100;
+
+describe('la escala de un eje que arranca en cero', () => {
+  it('redondea 11.756 a 12.000 y lo marca de tres en tres', () => {
+    const eje = escalaDeEje(soles(11756));
+    expect(enSoles(eje.tope)).toBe(12000);
+    expect(eje.marcas.map(enSoles)).toEqual([12000, 9000, 6000, 3000, 0]);
+  });
+
+  it('las marcas van de arriba abajo, y la última es siempre cero', () => {
+    const eje = escalaDeEje(soles(4200));
+    expect(enSoles(eje.marcas[0]!)).toBe(enSoles(eje.tope));
+    expect(enSoles(eje.marcas[eje.marcas.length - 1]!)).toBe(0);
+  });
+
+  /**
+   * Es la única propiedad que no se puede incumplir: un tope por debajo del
+   * máximo real dibuja una barra más alta que su caja, y lo que se ve es una
+   * barra recortada que miente sobre su valor.
+   */
+  it('el tope nunca queda por debajo del máximo real', () => {
+    for (const v of [1, 37, 99, 100, 101, 999, 1000, 1001, 11756, 49999, 123456, 7654321]) {
+      expect(enSoles(escalaDeEje(soles(v)).tope)).toBeGreaterThanOrEqual(v);
+    }
+  });
+
+  it('con cifras pequeñas no colapsa a cero: S/ 37 da un eje de S/ 40', () => {
+    const eje = escalaDeEje(soles(37));
+    expect(enSoles(eje.tope)).toBe(40);
+    expect(eje.marcas.map(enSoles)).toEqual([40, 30, 20, 10, 0]);
+  });
+
+  it('con céntimos sueltos sigue dando marcas exactas', () => {
+    const eje = escalaDeEje({ minor: 37n, currency: 'PEN' });
+    expect(eje.tope.minor).toBe(40n);
+    expect(eje.marcas.map((m) => m.minor)).toEqual([40n, 30n, 20n, 10n, 0n]);
+  });
+
+  it('con cifras enormes no pasa por coma flotante ni pierde un céntimo', () => {
+    const eje = escalaDeEje({ minor: 9_999_999_999n, currency: 'PEN' });
+    expect(eje.tope.minor).toBe(10_000_000_000n);
+    expect(eje.marcas.map((m) => m.minor)).toEqual([
+      10_000_000_000n,
+      7_500_000_000n,
+      5_000_000_000n,
+      2_500_000_000n,
+      0n,
+    ]);
+  });
+
+  it('un máximo que ya es redondo se queda como está', () => {
+    expect(enSoles(escalaDeEje(soles(12000)).tope)).toBe(12000);
+  });
+
+  /**
+   * Con cuatro intervalos fijos, un máximo de 10.100 estiraba el eje hasta
+   * 12.000 y la barra más alta se quedaba en tres cuartos de la caja. Probar
+   * cuatro, cinco y seis y quedarse con el tope más ajustado es lo que llena
+   * el alto disponible.
+   */
+  it('elige el número de marcas que menos alto desperdicia', () => {
+    // Con cuatro fijos, 10.100 daba 12.000 igual; lo que cambia es que
+    // ahora 2.100 cabe en 2.400 y 5.100 en 6.000 en vez de estirarse a
+    // 3.000 y 7.500.
+    expect(enSoles(escalaDeEje(soles(2100)).tope)).toBe(2400);
+    expect(enSoles(escalaDeEje(soles(5100)).tope)).toBe(6000);
+    expect(enSoles(escalaDeEje(soles(950)).tope)).toBe(1000);
+  });
+
+  it('sin datos no inventa un eje', () => {
+    const eje = escalaDeEje(soles(0));
+    expect(eje.tope.minor).toBe(0n);
+    expect(eje.marcas).toHaveLength(1);
+  });
+
+  it('un máximo negativo se mide por su tamaño, no por su signo', () => {
+    expect(enSoles(escalaDeEje(soles(-11756)).tope)).toBe(12000);
+  });
+
+  /**
+   * El rótulo de un eje va sin decimales, pero solo cuando todas las marcas
+   * son unidades enteras: con un eje de céntimos, quitarlos dejaría cinco
+   * marcas que dicen «S/ 0».
+   */
+  it('avisa de si sus marcas caen en unidades enteras', () => {
+    expect(escalaDeEje(soles(11756)).enteras).toBe(true);
+    expect(escalaDeEje({ minor: 37n, currency: 'PEN' }).enteras).toBe(false);
+  });
+});
+
+describe('la escala de un eje que cruza el cero', () => {
+  it('reparte el alto entre los dos lados según el rango de verdad', () => {
+    const eje = escalaConCero(soles(9000), soles(-3000));
+    expect(enSoles(eje.tope)).toBe(9000);
+    expect(enSoles(eje.piso)).toBe(-3000);
+    expect(eje.marcas.map(enSoles)).toEqual([9000, 6000, 3000, 0, -3000]);
+    expect(Math.round(eje.porcentajeArriba)).toBe(75);
+  });
+
+  /**
+   * Un solo paso para los dos lados. Con pasos distintos, un bache de cien
+   * soles se dibujaría tan hondo como un pico de diez mil y las líneas de
+   * rejilla de arriba no se encontrarían con las de abajo en el cero.
+   */
+  it('usa el mismo paso arriba y abajo', () => {
+    const eje = escalaConCero(soles(10000), soles(-100));
+    const pasos = eje.marcas.slice(1).map((m, i) => eje.marcas[i]!.minor - m.minor);
+    expect(new Set(pasos.map(String)).size).toBe(1);
+  });
+
+  /**
+   * Nueve mil cien arriba y dos mil cuatrocientos abajo: partiendo el rango
+   * en cuatro sale un paso de tres mil y un tope de doce mil, con el pico
+   * real en nueve mil cien. El paso se elige por el alto que sobra.
+   */
+  it('no estira el tope cuando los dos lados son muy desiguales', () => {
+    const eje = escalaConCero(soles(9100), soles(-2400));
+    expect(enSoles(eje.tope)).toBe(10000);
+    expect(enSoles(eje.piso)).toBe(-2500);
+  });
+
+  it('sin nada en rojo, el cero se queda abajo', () => {
+    const eje = escalaConCero(soles(8000), soles(0));
+    expect(enSoles(eje.piso)).toBe(0);
+    expect(eje.porcentajeArriba).toBe(100);
+  });
+
+  it('con todo en rojo, el cero se queda arriba', () => {
+    const eje = escalaConCero(soles(0), soles(-5000));
+    expect(enSoles(eje.tope)).toBe(0);
+    expect(eje.porcentajeArriba).toBe(0);
+  });
+
+  it('ni el tope ni el piso dejan fuera un valor real', () => {
+    for (const [alto, hondo] of [
+      [1, -1],
+      [37, -4],
+      [11756, -2310],
+      [500, -99999],
+    ] as const) {
+      const eje = escalaConCero(soles(alto), soles(hondo));
+      expect(enSoles(eje.tope)).toBeGreaterThanOrEqual(alto);
+      expect(enSoles(eje.piso)).toBeLessThanOrEqual(hondo);
+    }
+  });
+
+  it('sin rango no inventa un eje', () => {
+    const eje = escalaConCero(soles(0), soles(0));
+    expect(eje.marcas).toHaveLength(1);
   });
 });

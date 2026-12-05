@@ -93,6 +93,56 @@ Escala: **12 / 14 / 16 / 20 / 30 / 48**, y una regla por nivel:
 
 La cifra principal no lleva un tamaño fijo sino `clamp(1.75rem, 7.5vw, 3rem)` (clase `.cifra-grande`). A 48 px fijos «S/ 11,307.94» mide 294 px y el hueco dentro de la tarjeta en un teléfono de 375 px mide 293: por un píxel el importe se partía en dos renglones con el «S/» solo arriba, y un importe cortado por la mitad no es un importe.
 
+#### Los gráficos, el 5/12/2026: un eje que se pueda leer
+
+Marcelo mandó un panel de referencia y la comparación dejó el defecto a la
+vista: **los gráficos de este producto no tenían eje**. Ni marcas, ni rejilla,
+ni escala. La única referencia era una nota al pie que decía «tope
+S/ 11,756», así que una barra a media altura no se podía traducir a ninguna
+cifra sin pasar el ratón por encima.
+
+Lo que se añadió, y las reglas que lo gobiernan:
+
+- **El tope lo redondea `escalaDeEje`**, una función pura con pruebas: 11.756
+  se convierte en 12.000 con marcas cada 3.000. El tope **nunca** queda por
+  debajo del máximo real, porque una barra que se sale de su caja se dibuja
+  recortada y miente sobre su valor.
+- **Se prueban cuatro, cinco y seis intervalos y gana el tope más ajustado.**
+  Con cuatro fijos, un máximo de 10.100 estiraba el eje hasta 12.000 y todas
+  las barras se quedaban a tres cuartos del alto.
+- **La rejilla va por detrás de las barras.** Una línea que cruza una barra la
+  parte en dos y lo que se ve son dos barras cortas.
+- **Las barras se miden contra el tope del eje**, no contra el máximo real. Si
+  se midieran contra el máximo, la barra más alta tocaría el techo en vez de
+  su línea de rejilla, y el eje diría una cifra mientras la barra dice otra.
+- **El rótulo del eje va sin decimales** (`format(m, { sinDecimales: true })`,
+  y solo cuando todas las marcas caen en unidades enteras). «S/ 12,000.00»
+  cinco veces son quince caracteres de ceros. Las cifras de verdad —la tabla,
+  la frase de estado, el globo— siguen llevando sus dos decimales.
+- **El eje se queda quieto cuando el gráfico se desplaza.** Con doce meses en
+  un teléfono las barras se van a la derecha; una escala que se va con ellas
+  deja de poder leerse justo cuando hace falta.
+- **El globo del ratón no sustituye a nada.** Va `aria-hidden`, porque lo que
+  lee un lector de pantalla es la frase de estado de debajo, que sigue ahí y
+  se actualiza igual con el tabulador. Si el globo no estuviera oculto, cada
+  columna diría sus cifras dos veces.
+- **En el eje de las trece semanas el cero está en medio**, con un solo paso
+  para los dos lados (`escalaConCero`). Si cada mitad eligiera el suyo, un
+  bache de cien soles se dibujaría tan hondo como un pico de diez mil y las
+  líneas de rejilla no se encontrarían en el cero. La línea del cero va con el
+  color de un borde de control y no con el de una línea decorativa: es la
+  única que cambia el significado de lo que tiene encima y debajo.
+
+**Lo que no se copió de la referencia: el verde y el rojo.** Allí los ingresos
+van en verde y los gastos en rojo. Aquí siguen en azul (`--serie-entra`) y
+ocre (`--serie-sale`), por dos razones. Verde contra rojo da ΔE 5,2 en
+deuteranopia —ocho de cada cien hombres ven dos barras del mismo color
+pegadas— mientras que este azul contra este ocre dan 22,6. Y en este producto
+el rojo **ya significa otra cosa**: es la semana en que la caja cruza a cero.
+Una pantalla llena de barras rojas que solo son gastos normales alarma sin que
+pase nada. Cambiarlo es una línea en `tailwind.config.ts` si se decide que
+pesa más la costumbre.
+
 #### La pasada de tamaños del 1/12/2026, y lo que apareció debajo
 
 Arreglar Inicio no arregló el resto. La medida el 1/12/2026, antes de tocar
