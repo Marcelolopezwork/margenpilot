@@ -10,10 +10,14 @@ import Pestanas from '../../components/Pestanas';
  * no parecerse: un trabajo rentable que se cobra en enero y se paga en marzo
  * deja un enero magnífico y un marzo malo, y ninguno de los dos meses dice
  * nada sobre el trabajo.
+ *
+ * Y «Mis metas» es contra qué se miran las dos: sin una cifra que te
+ * propusiste, un mes de S/ 9,600 no es bueno ni malo, es solo un número.
  */
 const PESTANAS = [
   { ruta: 'el-mes', nombre: 'El mes' },
   { ruta: 'cada-trabajo', nombre: 'Cada trabajo' },
+  { ruta: 'mis-metas', nombre: 'Mis metas' },
 ] as const;
 
 export default function Analisis() {

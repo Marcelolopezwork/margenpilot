@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { format } from '../../lib/money';
+import type { Money } from '../../lib/money';
 import { alturaDeBarra, escalaDeEje, nombreMes, type SeriePorMes } from './resultado';
 
 /**
@@ -69,7 +70,17 @@ function Llave({ color, children }: { color: string; children: React.ReactNode }
   );
 }
 
-export default function Barras({ serie }: { serie: SeriePorMes }) {
+export default function Barras({
+  serie,
+  metas,
+}: {
+  serie: SeriePorMes;
+  /**
+   * La meta de cada mes, por clave (`2026-03`). Opcional: el gráfico existía
+   * antes que las metas y tiene que seguir dibujándose sin ellas.
+   */
+  metas?: ReadonlyMap<string, Money> | undefined;
+}) {
   const [encima, setEncima] = useState<string | null>(null);
 
   const mesesConAlgo = serie.meses.filter((m) => m.hechos > 0).length;
@@ -87,7 +98,14 @@ export default function Barras({ serie }: { serie: SeriePorMes }) {
   }
 
   const detalle = serie.meses.find((m) => m.mes === encima);
-  const escala = escalaDeEje(serie.techo);
+  let techo = serie.techo;
+  if (metas) {
+    for (const m of serie.meses) {
+      const meta = metas.get(m.mes);
+      if (meta && meta.minor > techo.minor) techo = meta;
+    }
+  }
+  const escala = escalaDeEje(techo);
   const ultima = escala.marcas.length - 1;
 
   return (
@@ -95,6 +113,12 @@ export default function Barras({ serie }: { serie: SeriePorMes }) {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <Llave color="bg-serie-entra">Entró</Llave>
         <Llave color="bg-serie-sale">Salió</Llave>
+        {metas && metas.size > 0 && (
+          <span className="inline-flex items-center gap-1.5 text-sm text-muted">
+            <span aria-hidden="true" className="w-4 border-t-2 border-dashed border-meta" />
+            Tu meta
+          </span>
+        )}
         <span className="text-sm text-muted">Netos, sin impuesto</span>
       </div>
 
@@ -167,6 +191,7 @@ export default function Barras({ serie }: { serie: SeriePorMes }) {
                   const activo = encima === m.mes;
                   const esMejor = serie.mejor?.mes === m.mes;
                   const esPeor = serie.peor?.mes === m.mes;
+                  const metaDelMes = metas?.get(m.mes);
                   return (
                     <li key={m.mes} className={`relative ${COLUMNA} h-full`}>
                       <button
@@ -186,11 +211,25 @@ export default function Barras({ serie }: { serie: SeriePorMes }) {
                             : esPeor
                               ? '. Es el mes de menos ingresos'
                               : ''
-                        }`}
+                        }${metaDelMes ? `. Tu meta eran ${format(metaDelMes)}` : ''}`}
                         className={`flex h-full w-full items-end justify-center rounded-control ${
                           activo ? 'bg-surface-2' : ''
                         }`}
                       >
+                        {/*
+                          La meta del mes: un trazo a su altura, no una línea
+                          continua de lado a lado. Continua tendría que cruzar
+                          los meses sin meta, y cruzarlos significaría afirmar
+                          una meta que nadie puso. Cada mes enseña la suya o no
+                          enseña nada.
+                        */}
+                        {metaDelMes && (
+                          <span
+                            aria-hidden="true"
+                            style={{ bottom: `${alturaDeBarra(metaDelMes, escala.tope)}%` }}
+                            className="pointer-events-none absolute inset-x-1 border-t-2 border-dashed border-meta"
+                          />
+                        )}
                         {/*
                           Las dos barras, separadas por 2px de superficie: el
                           hueco es lo que las distingue, no un borde dibujado.

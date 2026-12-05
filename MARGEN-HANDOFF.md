@@ -1136,6 +1136,29 @@ ninguna fila **no es un error** en PostgREST. Por eso `set_quote_design` lanza
     del navegador. Cualquier `min-h-11 … text-sm` en un control de entrada es
     un error, no una decisión.
 
+30. **`metas.ts` y `Metas.tsx` son el mismo archivo en macOS.** El disco del
+    Mac no distingue mayúsculas, pero TypeScript sí, y el error que sale
+    (`differs from already included file name only in casing`) no dice que el
+    problema es el nombre. La convención del proyecto ya lo evitaba sin
+    decirlo: la lógica va en singular y en minúscula (`resultado.ts`,
+    `trabajo.ts`, `cartera.ts`, `meta.ts`) y el componente en plural y con
+    mayúscula (`Resultados.tsx`, `Trabajos.tsx`, `Metas.tsx`).
+
+31. **Un objetivo se compara solo contra los periodos que tienen objetivo.**
+    Si te pusiste meta de enero a marzo y en abril entró el triple, meter abril
+    en el numerador del avance da un porcentaje que sube solo y con el que
+    alguien va a tomar una decisión. `avanceDelAnio` en
+    `src/pages/analisis/meta.ts` suma al real **únicamente** los meses con
+    meta, y hay una prueba que lo afirma con un abril de S/ 30,000 que no
+    mueve el porcentaje.
+
+32. **Una meta por encima de la barra más alta tiene que subir el eje.** La
+    escala salía del máximo de las series; con la raya de la meta encima, una
+    meta más alta que todo lo facturado se dibujaba fuera del cuadro y el mes
+    parecía no tenerla. `Barras.tsx` mete las metas en el techo antes de
+    llamar a `escalaDeEje`. Vale para cualquier marca de referencia que se
+    añada después.
+
 30. **Un gráfico sin eje no es un gráfico.** Las barras de `analisis/` se
     dibujaron contra un «tope» que solo aparecía como una nota al pie: «tope
     S/ 11,756». Con eso, una barra a media altura no se podía traducir a

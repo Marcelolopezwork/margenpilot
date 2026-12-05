@@ -11,6 +11,7 @@ import Onboarding from './pages/Onboarding';
 import Analisis from './pages/analisis/Analisis';
 import Resultados from './pages/analisis/Resultados';
 import Trabajos from './pages/analisis/Trabajos';
+import Metas from './pages/analisis/Metas';
 import Pipeline from './pages/pipeline/Pipeline';
 import Setup from './pages/Setup';
 import SignIn from './pages/SignIn';
@@ -129,6 +130,7 @@ function ConOrganizacion() {
           <Route index element={<Navigate to="el-mes" replace />} />
           <Route path="el-mes" element={<Resultados />} />
           <Route path="cada-trabajo" element={<Trabajos />} />
+          <Route path="mis-metas" element={<Metas />} />
         </Route>
         <Route path="ajustes" element={<Settings />}>
           <Route index element={<Navigate to="empresas" replace />} />

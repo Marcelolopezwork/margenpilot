@@ -1,9 +1,12 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useHechosDelPeriodo } from '../../app/consultas';
 import { useOrg, useOrgElegida, puedeEscribirDinero } from '../../app/org-context';
 import { mensajeDeError } from '../../lib/errors';
 import { formatoFecha } from '../../lib/format';
 import { currencyOf, format, fromRow } from '../../lib/money';
+import type { Money } from '../../lib/money';
+import { requireSupabase } from '../../lib/supabase';
 import { Aviso, Cargando, Etiqueta, Selector, Tarjeta, Vacio } from '../../components/ui';
 import { FiltradoPor, Fila, Lista, Seccion } from '../../components/piezas';
 import Barras from './Barras';
@@ -115,6 +118,31 @@ export default function Resultados() {
     habilitada: conDinero,
   });
 
+  /*
+    Las metas del periodo, para posarlas sobre las barras.
+
+    Solo con una empresa elegida. La meta es de una empresa y va en su moneda
+    (ADR-16): con «todas las empresas» arriba habría que sumar metas de dos
+    contabilidades distintas, y eso es justo lo que el producto no hace.
+
+    Se piden los años que toca la ventana, porque «los últimos doce meses»
+    cruza diciembre y media serie se quedaría sin su raya.
+  */
+  const anios = [...new Set([rango.desde.slice(0, 4), rango.hasta.slice(0, 4)])].map(Number);
+  const metasDelPeriodo = useQuery({
+    queryKey: ['metas-del-periodo', organizacion.id, entidad?.id ?? null, anios.join('-')],
+    enabled: conDinero && Boolean(entidad),
+    queryFn: async () => {
+      const { data, error } = await requireSupabase()
+        .from('revenue_targets')
+        .select('anio, mes, amount, currency_code')
+        .eq('legal_entity_id', entidad!.id)
+        .in('anio', anios);
+      if (error) throw error;
+      return data;
+    },
+  });
+
   // La vista cuelga de las tablas del dinero, así que al rol comercial la base
   // no le devuelve ni una fila. Se lo explica en vez de dejar ceros, que
   // parecerían un negocio parado.
@@ -205,7 +233,13 @@ export default function Resultados() {
             <h3 className="mb-3 text-sm uppercase tracking-widest text-muted">Mes a mes</h3>
             {(() => {
               const serie = series.find((x) => x.moneda === r.moneda);
-              return serie ? <Barras serie={serie} /> : null;
+              if (!serie) return null;
+              const metas = new Map<string, Money>();
+              for (const m of metasDelPeriodo.data ?? []) {
+                if (m.currency_code !== r.moneda) continue;
+                metas.set(`${m.anio}-${String(m.mes).padStart(2, '0')}`, fromRow(m.amount, r.moneda));
+              }
+              return <Barras serie={serie} metas={metas.size > 0 ? metas : undefined} />;
             })()}
           </div>
 

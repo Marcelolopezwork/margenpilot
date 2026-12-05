@@ -18,7 +18,8 @@
      también para el filo de cada tarjeta deja la pantalla llena de rectángulos
      grises: un contenedor no interactivo no tiene mínimo de contraste, y su
      filo solo debe separar, no gritar.
-   - `--serie-entra` / `--serie-sale`, las dos series de los gráficos.
+   - `--serie-entra` / `--serie-sale`, las dos series de los gráficos, y
+     `--meta`, la raya de la meta, que no es una serie sino una referencia.
 
   El azul de marca (#075FFF) no aparece aquí a propósito: el propio manual
   dice que no se use para cobrado/vencido/error. Vive en el logotipo.
@@ -53,6 +54,9 @@
      sigue siendo #ffffff, el mismo blanco contra el que se midieron. */
   --serie-entra: #3a6fb0;
   --serie-sale: #b07c1e;
+  /* La meta no es una serie medida: es la raya que te pusiste tú. Un gris de
+     referencia, para que no compita con las dos que sí son datos. */
+  --meta: #6b7a90;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -83,6 +87,7 @@
        de las dos series contra ella solo sube. */
     --serie-entra: #4e85cc;
     --serie-sale: #b98a2c;
+    --meta: #93a1b5;
   }
 }
 
@@ -110,6 +115,7 @@
 
   --serie-entra: #4e85cc;
   --serie-sale: #b98a2c;
+  --meta: #93a1b5;
 }
 
 html,
