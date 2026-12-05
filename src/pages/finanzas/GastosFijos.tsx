@@ -28,7 +28,7 @@ import type { GastoRecurrente, PagoRegistrado } from './proyeccion';
  * un movimiento**. Es una regla que dice «el día 5 de cada mes salen 200
  * dólares». No toca el saldo de ninguna cuenta hasta que lo pagas de verdad y
  * lo registras, igual que una cuota prevista no es una factura. Lo que hace es
- * aparecer en la proyección, que es donde sirve.
+ * aparecer en las trece semanas, que es donde sirve.
  */
 export default function GastosFijos() {
   const { organizacion, entidad } = useOrgElegida();
@@ -68,7 +68,7 @@ export default function GastosFijos() {
   });
 
   const pagos = useQuery({
-    queryKey: ['pagos-de-gastos', organizacion.id, entidad?.id ?? null],
+    queryKey: ['pagos-de-gastos', 'lista', organizacion.id, entidad?.id ?? null],
     enabled: conDinero,
     queryFn: async () => {
       const { data, error } = await requireSupabase()
@@ -96,7 +96,7 @@ export default function GastosFijos() {
     },
   });
 
-  // El catálogo de costos sirve para no teclear dos veces lo mismo: las once
+  // La lista de costos sirve para no teclear dos veces lo mismo: las once
   // herramientas que ya están cargadas como costo son, casi todas,
   // suscripciones que salen cada mes.
   const fichas = useQuery({
@@ -147,7 +147,7 @@ export default function GastosFijos() {
       setExito(
         editando
           ? `${etiqueta.trim()} queda actualizado. La proyección ya usa el importe nuevo.`
-          : `${etiqueta.trim()} entra en la proyección ${nombreCadencia(cadencia)}. No ha movido ningún saldo: es una regla, no un pago.`,
+          : `${etiqueta.trim()} entra en las trece semanas ${nombreCadencia(cadencia)}. No ha movido ningún saldo: es una regla, no un pago.`,
       );
       limpiar();
       recargar();
@@ -168,11 +168,11 @@ export default function GastosFijos() {
   if (!conDinero) {
     return (
       <Seccion
-        titulo="Gastos fijos"
-        regla="Un gasto fijo es una regla de proyección, no un movimiento: no toca el saldo de ninguna cuenta hasta que lo pagas."
+        titulo="Todos los meses"
+        regla="Un gasto de todos los meses es una regla de proyección, no un movimiento: no toca el saldo de ninguna cuenta hasta que lo pagas."
       >
         <Vacio
-          titulo="Esta sección es de finanzas"
+          titulo="Esto lo ve quien lleva el dinero"
           explicacion="Tu rol en esta organización es comercial. Los gastos de la empresa no te los enseña la base de datos."
           siguiente="Si necesitas verlos, el dueño puede cambiarte el rol a finanzas."
         />
@@ -227,7 +227,7 @@ export default function GastosFijos() {
 
   // El dinero sale de una cuenta concreta de una empresa concreta. Si la
   // empresa elegida no tiene ninguna cuenta en esa moneda, el gasto se puede
-  // guardar —entra en la proyección igual— pero no se podrá pagar. Decirlo
+  // guardar —entra en las trece semanas igual— pero no se podrá pagar. Decirlo
   // ahora es la diferencia entre un aviso y un error una semana después.
   const nombreEntidad = entidades.find((x) => x.id === entidadId)?.legal_name ?? 'Esa empresa';
   const sinCuentaPosible = entidadId !== '' && moneda !== '' && cuentasDeLaEntidad.length === 0;
@@ -267,8 +267,9 @@ export default function GastosFijos() {
 
   return (
     <Seccion
-      titulo="Gastos fijos"
-      regla="Un gasto fijo es una regla, no un movimiento: dice cuánto sale y cada cuánto, y aparece en la proyección de caja. No toca el saldo de ninguna cuenta hasta que lo pagas de verdad y lo registras en el libro."
+      alta={{ texto: 'Añadir un gasto de todos los meses', id: 'alta-gasto-fijo' }}
+      titulo="Todos los meses"
+      regla="Un gasto de todos los meses es una regla, no un movimiento: dice cuánto sale y cada cuánto, y aparece en las trece semanas. No toca el saldo de ninguna cuenta hasta que lo pagas de verdad y lo registras en el libro."
     >
       <FiltradoPor entidad={entidad?.legal_name ?? null} alQuitar={() => elegirEntidad(null)} />
 
@@ -286,22 +287,22 @@ export default function GastosFijos() {
               </div>
             ))}
           </div>
-          <p className="mt-3 max-w-prose text-xs text-subtle">
+          <p className="mt-3 max-w-prose text-muted">
             Es la suma exacta de los pagos que caen en esas trece semanas, no un promedio
             mensual: un gasto anual dividido entre doce da una cifra que no sale ningún mes.
           </p>
         </Tarjeta>
       )}
 
-      {consulta.isPending && <Cargando que="tus gastos fijos" />}
+      {consulta.isPending && <Cargando que="lo de todos los meses" />}
       {consulta.error && <Aviso tipo="error">{mensajeDeError(consulta.error)}</Aviso>}
       {archivar.error && <Aviso tipo="error">{mensajeDeError(archivar.error)}</Aviso>}
 
       {consulta.data?.length === 0 && (
         <Vacio
-          titulo="Todavía no hay ningún gasto fijo"
-          explicacion="Mientras no los cargues, la proyección de caja solo tiene entradas y dice que vas a tener más dinero del que vas a tener."
-          siguiente="Empieza por las suscripciones que ya tienes en el catálogo de costos: el formulario de abajo las ofrece para no teclearlas otra vez."
+          titulo="Todavía no hay gastos de todos los meses"
+          explicacion="Mientras no los cargues, las trece semanas solo tienen entradas y dice que vas a tener más dinero del que vas a tener."
+          siguiente="Empieza por las suscripciones que ya tienes en la lista de costos: el formulario de abajo las ofrece para no teclearlas otra vez."
         />
       )}
 
@@ -392,7 +393,8 @@ export default function GastosFijos() {
       )}
 
       <Alta
-        titulo={editando ? 'Editar el gasto fijo' : 'Añadir un gasto fijo'}
+        id="alta-gasto-fijo"
+        titulo={editando ? 'Editar el gasto' : 'Añadir un gasto de todos los meses'}
         exito={exito}
         onSubmit={() => guardar.mutate()}
       >
@@ -414,7 +416,7 @@ export default function GastosFijos() {
 
         {entidadId && fichasPosibles.length > 0 && !editando && (
           <Selector
-            etiqueta="¿Ya está en el catálogo de costos?"
+            etiqueta="¿Ya está en la lista de costos?"
             ayuda="Elegirlo rellena el nombre, el importe y la moneda. Opcional."
             value={fichaId}
             onChange={(e) => elegirFicha(e.target.value)}
@@ -430,7 +432,7 @@ export default function GastosFijos() {
 
         <Campo
           etiqueta="Concepto"
-          ayuda="Como lo vas a reconocer en el extracto del banco."
+          ayuda="Como lo vas a reconocer en el archivo del banco."
           value={etiqueta}
           onChange={(e) => setEtiqueta(e.target.value)}
           required
@@ -457,7 +459,7 @@ export default function GastosFijos() {
           <Aviso tipo="atencion">
             {nombreEntidad} no tiene ninguna cuenta en {moneda}. Puedes guardarlo y entra en la
             proyección igual, pero no podrás registrar su pago: el dinero sale de una cuenta
-            concreta y no cruza de una empresa a otra. O creas esa cuenta en Configuración →
+            concreta y no cruza de una empresa a otra. O creas esa cuenta en Ajustes →
             Cuentas, o el gasto lo paga la empresa que sí la tiene.
           </Aviso>
         )}
@@ -494,7 +496,7 @@ export default function GastosFijos() {
 
         <Campo
           etiqueta="Desde"
-          ayuda="La primera vez que se cobra. Antes de esta fecha no aparece en la proyección."
+          ayuda="La primera vez que se cobra. Antes de esta fecha no aparece en las trece semanas."
           type="date"
           value={desde}
           onChange={(e) => setDesde(e.target.value)}

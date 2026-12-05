@@ -13,6 +13,8 @@ export default {
         surface: 'var(--surface)',
         'surface-2': 'var(--surface-2)',
         border: 'var(--border)',
+        linea: 'var(--linea)',
+        meta: 'var(--meta)',
         text: 'var(--text)',
         muted: 'var(--muted)',
         subtle: 'var(--subtle)',
@@ -28,6 +30,8 @@ export default {
         'info-bg': 'var(--info-bg)',
         neutral: 'var(--neu)',
         'neutral-bg': 'var(--neu-bg)',
+        'serie-entra': 'var(--serie-entra)',
+        'serie-sale': 'var(--serie-sale)',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],

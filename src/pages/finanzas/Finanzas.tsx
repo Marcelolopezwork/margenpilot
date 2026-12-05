@@ -1,34 +1,26 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { Outlet } from 'react-router-dom';
+import Pestanas from '../../components/Pestanas';
 
-const SUBSECCIONES = [
-  { ruta: 'caja', nombre: 'Caja' },
+/**
+ * Dinero: lo que entra, lo que sale y lo que todavía no ha pasado.
+ *
+ * Las pestañas se llaman como lo diría quien tiene el negocio. «Conciliación»
+ * era la peor de todas: nadie que no venga de contabilidad sabe que ahí se
+ * cuadra el archivo del banco con lo que tú anotaste, y era además la última
+ * de una tira que se desplazaba, o sea invisible dos veces.
+ */
+const PESTANAS = [
+  { ruta: 'entra-y-sale', nombre: 'Entra y sale' },
   { ruta: 'compras', nombre: 'Compras' },
-  { ruta: 'gastos-fijos', nombre: 'Gastos fijos' },
+  { ruta: 'todos-los-meses', nombre: 'Todos los meses' },
+  { ruta: 'lo-que-viene', nombre: 'Lo que viene' },
+  { ruta: 'cuadrar-con-el-banco', nombre: 'Cuadrar con el banco' },
 ] as const;
 
 export default function Finanzas() {
   return (
     <div className="flex flex-col gap-6">
-      <nav aria-label="Finanzas" className="-mx-4 overflow-x-auto px-4">
-        <ul className="flex gap-1">
-          {SUBSECCIONES.map(({ ruta, nombre }) => (
-            <li key={ruta}>
-              <NavLink
-                to={ruta}
-                className={({ isActive }) =>
-                  `inline-flex min-h-11 items-center whitespace-nowrap rounded-control px-3 text-sm ${
-                    isActive
-                      ? 'bg-surface-2 font-medium text-text'
-                      : 'text-muted hover:bg-surface-2 hover:text-text'
-                  }`
-                }
-              >
-                {nombre}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <Pestanas de="Dinero" pestanas={PESTANAS} />
       <Outlet />
     </div>
   );

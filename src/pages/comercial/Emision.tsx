@@ -140,8 +140,8 @@ export default function Emision({
     <Tarjeta className="p-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-sm font-semibold">Emisión</h2>
-          <p className="mt-1 max-w-xl text-xs text-subtle">
+          <h2 className="font-semibold">Emisión</h2>
+          <p className="mt-1 max-w-xl text-sm text-muted">
             Emitir congela la cotización en una versión que ya no cambia. Lo que se edite
             después no toca lo que el cliente recibió: produce la versión siguiente.
           </p>
@@ -167,7 +167,7 @@ export default function Emision({
           <Boton
             key={a}
             variante={a === 'void' ? 'peligro' : 'secundario'}
-            className="min-h-0 px-3 py-2 text-xs"
+            className="px-3 py-2"
             onClick={() => pedir(a)}
             disabled={cambiar.isPending}
           >
@@ -175,20 +175,20 @@ export default function Emision({
           </Boton>
         ))}
         {estado === 'void' && (
-          <p className="text-xs text-subtle">
+          <p className="text-sm text-muted">
             Anulada. Se conservan las versiones, el documento y la bitácora.
           </p>
         )}
       </div>
 
       {!hayLineas && EMITIBLES.includes(estado) && (
-        <p className="mt-2 text-xs text-subtle">
+        <p className="mt-2 text-sm text-muted">
           Añade al menos una línea: una cotización sin líneas no tiene nada que emitir.
         </p>
       )}
 
       {pidiendoMotivo && (
-        <div className="mt-4 flex flex-wrap items-end gap-2 border-t border-border pt-4">
+        <div className="mt-4 flex flex-wrap items-end gap-2 border-t border-linea pt-4">
           <div className="min-w-64 flex-1">
             <Campo
               etiqueta={`Motivo para pasar a «${ESTADOS[pidiendoMotivo]}»`}
@@ -234,11 +234,11 @@ export default function Emision({
       )}
 
       {filas.length > 0 && (
-        <div className="mt-5 border-t border-border pt-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-subtle">
+        <div className="mt-5 border-t border-linea pt-4">
+          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted">
             Versiones emitidas
           </h3>
-          <ul className="mt-2 flex flex-col divide-y divide-border">
+          <ul className="mt-2 flex flex-col divide-y divide-linea">
             {filas.map((v) => {
               const snap = leerSnapshot(v.snapshot);
               const sumas = snap ? leerTotales(v.totals, snap.moneda) : null;
@@ -246,29 +246,29 @@ export default function Emision({
               return (
                 <li key={v.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
                   <span className="num w-10 text-sm font-semibold">v{v.version_no}</span>
-                  <span className="text-xs text-muted">{formatoFecha(v.issued_at)}</span>
+                  <span className="text-sm text-muted">{formatoFecha(v.issued_at)}</span>
                   <span className="num text-sm">{sumas?.totalConCodigo ?? '—'}</span>
                   {margen && (
-                    <span className="text-xs text-muted">
+                    <span className="text-sm text-muted">
                       margen {margen.margin_pct === null ? '—' : `${Number(margen.margin_pct).toFixed(1)} %`}
                     </span>
                   )}
                   <span
-                    className="num text-xs text-subtle"
+                    className="num text-sm text-muted"
                     title={`Huella del contenido: ${v.snapshot_sha256}`}
                   >
                     {v.snapshot_sha256.slice(0, 8)}
                   </span>
                   <span className="ml-auto flex items-center gap-2">
                     <Link
-                      to={`/comercial/cotizaciones/${cotizacion}/propuesta/v/${v.version_no}`}
-                      className="text-xs underline"
+                      to={`/ventas/cotizaciones/${cotizacion}/propuesta/v/${v.version_no}`}
+                      className="text-sm underline"
                     >
                       Ver propuesta
                     </Link>
                     <Boton
                       variante="sutil"
-                      className="min-h-0 px-3 py-1.5 text-xs"
+                      className="px-3 py-1.5"
                       onClick={() => descargar(v)}
                       disabled={!snap}
                     >
@@ -276,7 +276,7 @@ export default function Emision({
                     </Boton>
                   </span>
                   {!snap && (
-                    <span className="w-full text-xs text-warning">
+                    <span className="w-full text-sm text-warning">
                       Esta versión no se puede leer. Se conserva tal cual; no se reescribe.
                     </span>
                   )}
@@ -288,13 +288,13 @@ export default function Emision({
       )}
 
       {(bitacora.data ?? []).length > 0 && (
-        <details className="mt-4 border-t border-border pt-4">
+        <details className="mt-4 border-t border-linea pt-4">
           <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-subtle">
             Bitácora
           </summary>
           <ul className="mt-2 flex flex-col gap-1.5">
             {(bitacora.data ?? []).map((e) => (
-              <li key={e.id} className="text-xs text-muted">
+              <li key={e.id} className="text-sm text-muted">
                 <span className="num text-subtle">{formatoFecha(e.at)}</span>{' '}
                 {e.action === 'issue' ? 'emitida' : 'estado'}
                 {e.from_status && e.to_status && e.from_status !== e.to_status && (

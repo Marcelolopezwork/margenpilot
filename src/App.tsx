@@ -9,10 +9,12 @@ import { isConfigured } from './lib/supabase';
 import Home from './pages/Home';
 import Onboarding from './pages/Onboarding';
 import Analisis from './pages/analisis/Analisis';
+import Resultados from './pages/analisis/Resultados';
+import Trabajos from './pages/analisis/Trabajos';
+import Metas from './pages/analisis/Metas';
 import Pipeline from './pages/pipeline/Pipeline';
 import Setup from './pages/Setup';
 import SignIn from './pages/SignIn';
-import Catalogo from './pages/catalogo/Catalogo';
 import Clientes from './pages/comercial/Clientes';
 import Comercial from './pages/comercial/Comercial';
 import Cotizacion from './pages/comercial/Cotizacion';
@@ -21,6 +23,8 @@ import Finanzas from './pages/finanzas/Finanzas';
 import Caja from './pages/finanzas/Caja';
 import Compras from './pages/finanzas/Compras';
 import GastosFijos from './pages/finanzas/GastosFijos';
+import Previstos from './pages/finanzas/Previstos';
+import Conciliacion from './pages/finanzas/Conciliacion';
 import Propuesta from './pages/comercial/Propuesta';
 import PropuestaEmitida from './pages/comercial/PropuestaEmitida';
 import CategoriasServicio from './pages/catalogo/CategoriasServicio';
@@ -105,46 +109,63 @@ function ConOrganizacion() {
     <Routes>
       <Route element={<AppShell />}>
         <Route index element={<Home />} />
-        <Route path="comercial" element={<Comercial />}>
+        <Route path="ventas" element={<Comercial />}>
           <Route index element={<Navigate to="cotizaciones" replace />} />
           <Route path="cotizaciones" element={<Cotizaciones />} />
           <Route path="cotizaciones/:id" element={<Cotizacion />} />
+          <Route path="en-juego" element={<Pipeline />} />
           <Route path="clientes" element={<Clientes />} />
-        </Route>
-        <Route path="catalogos" element={<Catalogo />}>
-          <Route index element={<Navigate to="servicios" replace />} />
-          <Route path="servicios" element={<Servicios />} />
+          <Route path="precios" element={<Servicios />} />
           <Route path="costos" element={<Costos />} />
-          <Route path="categorias" element={<CategoriasServicio />} />
         </Route>
-        <Route path="finanzas" element={<Finanzas />}>
-          <Route index element={<Navigate to="caja" replace />} />
-          <Route path="caja" element={<Caja />} />
+        <Route path="dinero" element={<Finanzas />}>
+          <Route index element={<Navigate to="entra-y-sale" replace />} />
+          <Route path="entra-y-sale" element={<Caja />} />
           <Route path="compras" element={<Compras />} />
-          <Route path="gastos-fijos" element={<GastosFijos />} />
+          <Route path="todos-los-meses" element={<GastosFijos />} />
+          <Route path="lo-que-viene" element={<Previstos />} />
+          <Route path="cuadrar-con-el-banco" element={<Conciliacion />} />
         </Route>
-        <Route path="pipeline" element={<Pipeline />} />
-        <Route path="analisis" element={<Analisis />} />
-        <Route path="configuracion" element={<Settings />}>
-          <Route index element={<Navigate to="entidades" replace />} />
-          <Route path="entidades" element={<Entidades />} />
+        <Route path="como-voy" element={<Analisis />}>
+          <Route index element={<Navigate to="el-mes" replace />} />
+          <Route path="el-mes" element={<Resultados />} />
+          <Route path="cada-trabajo" element={<Trabajos />} />
+          <Route path="mis-metas" element={<Metas />} />
+        </Route>
+        <Route path="ajustes" element={<Settings />}>
+          <Route index element={<Navigate to="empresas" replace />} />
+          <Route path="empresas" element={<Entidades />} />
           <Route path="marcas" element={<Marcas />} />
           <Route path="monedas" element={<Monedas />} />
           <Route path="impuestos" element={<Impuestos />} />
           <Route path="cuentas" element={<Cuentas />} />
-          <Route path="categorias" element={<Categorias />} />
-          <Route path="tipos-de-cambio" element={<TiposDeCambio />} />
+          <Route path="categorias-de-gasto" element={<Categorias />} />
+          <Route path="categorias-de-servicio" element={<CategoriasServicio />} />
+          <Route path="tipo-de-cambio" element={<TiposDeCambio />} />
         </Route>
       </Route>
       {/*
         La propuesta va fuera del armazón: ocupa la pantalla entera y se
         imprime tal cual, sin menú lateral ni cabecera que estorben en el PDF.
       */}
-      <Route path="comercial/cotizaciones/:id/propuesta" element={<Propuesta />} />
+      <Route path="ventas/cotizaciones/:id/propuesta" element={<Propuesta />} />
       <Route
-        path="comercial/cotizaciones/:id/propuesta/v/:version"
+        path="ventas/cotizaciones/:id/propuesta/v/:version"
         element={<PropuestaEmitida />}
       />
+      {/*
+        Las direcciones de antes siguen llevando a donde se fue cada sección.
+        Sin esto, quien tuviera la app abierta en /finanzas/conciliacion y
+        recargara caería en Inicio sin entender por qué, y lo mismo cualquier
+        marcador guardado. Son seis líneas y evitan una pantalla equivocada.
+      */}
+      <Route path="comercial/*" element={<Navigate to="/ventas" replace />} />
+      <Route path="catalogos/*" element={<Navigate to="/ventas/precios" replace />} />
+      <Route path="pipeline" element={<Navigate to="/ventas/en-juego" replace />} />
+      <Route path="finanzas/*" element={<Navigate to="/dinero" replace />} />
+      <Route path="analisis/*" element={<Navigate to="/como-voy" replace />} />
+      <Route path="configuracion/*" element={<Navigate to="/ajustes" replace />} />
+
       {/* Con sesión, /entrar no tiene sentido. */}
       <Route path="/entrar" element={<Navigate to="/" replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />

@@ -169,7 +169,7 @@ describe('el panel de emisión', () => {
     expect(screen.getByText(/3,776.00/)).toBeTruthy();
     expect(screen.getByText('f75ebe77')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Ver propuesta' }).getAttribute('href')).toBe(
-      '/comercial/cotizaciones/c-1/propuesta/v/1',
+      '/ventas/cotizaciones/c-1/propuesta/v/1',
     );
     // Con versiones, el botón pasa a ofrecer la siguiente.
     expect(screen.getByRole('button', { name: 'Reemitir como v2' })).toBeTruthy();

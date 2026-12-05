@@ -67,8 +67,9 @@ export default function Marcas() {
 
   return (
     <Seccion
+      alta={{ texto: 'Nueva marca', id: 'alta-marca' }}
       titulo="Marcas"
-      regla="La marca es el nombre comercial con el que sale la cotización, y pertenece a una entidad. Se pueden crear tantas como quieras: no cuentan para ningún límite de plan. Lo que una marca no tiene es caja ni documentos propios, porque el dinero y los impuestos son de la entidad, no del nombre comercial."
+      regla="La marca es el nombre comercial con el que sale la cotización, y pertenece a una empresa. Se pueden crear tantas como quieras: no cuentan para ningún límite de plan. Lo que una marca no tiene es caja ni documentos propios, porque el dinero y los impuestos son de la empresa, no del nombre comercial."
     >
       <FiltradoPor entidad={entidad?.legal_name ?? null} alQuitar={() => elegirEntidad(null)} />
 
@@ -77,9 +78,9 @@ export default function Marcas() {
 
       {entidades.length === 0 && (
         <Vacio
-          titulo="Antes hace falta una entidad"
-          explicacion="Una marca cuelga de una entidad legal, porque es esa entidad la que factura y la que paga los impuestos."
-          siguiente="Crea primero una entidad en la pestaña Entidades."
+          titulo="Antes hace falta una empresa"
+          explicacion="Una marca cuelga de una empresa, porque es esa empresa la que factura y la que paga los impuestos."
+          siguiente="Crea primero una empresa en la pestaña «Tus empresas»."
         />
       )}
 
@@ -134,7 +135,7 @@ export default function Marcas() {
       {alternar.error && <Aviso tipo="error">{mensajeDeError(alternar.error)}</Aviso>}
 
       {entidades.length > 0 && (
-        <Alta titulo="Nueva marca" exito={exito} onSubmit={() => crear.mutate()}>
+        <Alta id="alta-marca" titulo="Nueva marca" exito={exito} onSubmit={() => crear.mutate()}>
           <Campo
             etiqueta="Nombre comercial"
             value={nombre}
@@ -145,13 +146,13 @@ export default function Marcas() {
           />
 
           <Selector
-            etiqueta="Entidad que factura"
+            etiqueta="Empresa que factura"
             value={entidadId}
             onChange={(e) => setEntidadId(e.target.value)}
             required
             ayuda="Determina la moneda y el impuesto de lo que se cotice con esta marca."
           >
-            <option value="">Elige una entidad</option>
+            <option value="">Elige una empresa</option>
             {entidades
               .filter((e) => e.is_active)
               .map((e) => (

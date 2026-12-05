@@ -153,11 +153,11 @@ async function montar() {
 
   render(
     <QueryClientProvider client={cliente}>
-      <MemoryRouter initialEntries={['/comercial/cotizaciones/c-1/propuesta']}>
+      <MemoryRouter initialEntries={['/ventas/cotizaciones/c-1/propuesta']}>
         <SesionContext.Provider value={sesion}>
           <OrgContext.Provider value={org}>
             <Routes>
-              <Route path="comercial/cotizaciones/:id/propuesta" element={<Propuesta />} />
+              <Route path="ventas/cotizaciones/:id/propuesta" element={<Propuesta />} />
             </Routes>
           </OrgContext.Provider>
         </SesionContext.Provider>

@@ -10,7 +10,7 @@ import type { Enums } from '../../types/database';
 
 /**
  * Lo que esta pantalla tiene que dejar claro es que un gasto fijo **no mueve
- * dinero**: es una regla que alimenta la proyección. Y lo que tiene que
+ * dinero**: es una regla que alimenta las trece semanas. Y lo que tiene que
  * calcular bien es cuánto sale de verdad en las próximas trece semanas, que no
  * es un promedio mensual.
  */
@@ -114,13 +114,13 @@ afterEach(() => {
 describe('Gastos fijos', () => {
   it('al rol comercial le dice que no son suyos', async () => {
     await montar('commercial');
-    expect(await screen.findByText('Esta sección es de finanzas')).toBeTruthy();
+    expect(await screen.findByText('Esto lo ve quien lleva el dinero')).toBeTruthy();
   });
 
   it('el estado vacío explica qué se rompe si no los cargas', async () => {
     await montar();
-    expect(await screen.findByText('Todavía no hay ningún gasto fijo')).toBeTruthy();
-    expect(screen.getByText(/solo tiene entradas y dice que vas a tener más dinero/)).toBeTruthy();
+    expect(await screen.findByText('Todavía no hay gastos de todos los meses')).toBeTruthy();
+    expect(screen.getByText(/solo tienen entradas y dice que vas a tener más dinero/)).toBeTruthy();
   });
 
   it('enseña la cadencia y cuándo toca el próximo', async () => {
@@ -154,17 +154,17 @@ describe('Gastos fijos', () => {
     expect(screen.getByRole('button', { name: 'Reactivar' })).toBeTruthy();
   });
 
-  it('elegir una ficha del catálogo rellena el nombre, el importe y la moneda', async () => {
+  it('elegir una ficha de la lista rellena el nombre, el importe y la moneda', async () => {
     const usuario = userEvent.setup();
     COSTOS.push({
       id: 'c-1', name: 'TLDV · grabador de llamadas', unit: 'mes', unit_cost: '29.0000',
       currency_code: 'USD', kind: 'tool', legal_entity_id: null,
     });
     await montar();
-    await screen.findByText('Todavía no hay ningún gasto fijo');
+    await screen.findByText('Todavía no hay gastos de todos los meses');
 
     await usuario.selectOptions(screen.getByLabelText('Empresa que lo paga'), 'e-2');
-    await usuario.selectOptions(screen.getByLabelText(/¿Ya está en el catálogo/), 'c-1');
+    await usuario.selectOptions(screen.getByLabelText(/¿Ya está en la lista de costos/), 'c-1');
 
     expect((screen.getByLabelText('Concepto') as HTMLInputElement).value).toBe(
       'TLDV · grabador de llamadas',
@@ -176,7 +176,7 @@ describe('Gastos fijos', () => {
   it('al guardar manda la empresa, la cadencia y nada de dinero movido', async () => {
     const usuario = userEvent.setup();
     await montar();
-    await screen.findByText('Todavía no hay ningún gasto fijo');
+    await screen.findByText('Todavía no hay gastos de todos los meses');
 
     await usuario.selectOptions(screen.getByLabelText('Empresa que lo paga'), 'e-2');
     await usuario.type(screen.getByLabelText('Concepto'), 'ChatGPT');
@@ -245,7 +245,7 @@ describe('Gastos fijos', () => {
       id: 'cta-1', name: 'BCP soles', currency_code: 'PEN', legal_entity_id: 'e-1',
     });
     await montar();
-    await screen.findByText('Todavía no hay ningún gasto fijo');
+    await screen.findByText('Todavía no hay gastos de todos los meses');
 
     await usuario.selectOptions(screen.getByLabelText('Empresa que lo paga'), 'e-1');
     await usuario.selectOptions(screen.getByLabelText('Moneda'), 'PEN');

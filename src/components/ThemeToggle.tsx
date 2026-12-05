@@ -20,7 +20,7 @@ export default function ThemeToggle() {
   const { tema, cambiar } = useTema();
 
   return (
-    <fieldset className="flex rounded-control border border-border p-0.5">
+    <fieldset className="flex rounded-control border border-linea p-0.5">
       <legend className="sr-only">Tema de la interfaz</legend>
       {OPCIONES.map(({ valor, nombre, Icono }) => {
         const activo = tema === valor;

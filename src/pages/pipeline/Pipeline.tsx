@@ -175,7 +175,7 @@ export default function Pipeline() {
 
   return (
     <Seccion
-      titulo="Pipeline"
+      titulo="En juego"
       regla="El tablero es lo que está en juego: cotizaciones enviadas y en negociación. Un borrador no ha salido y una aprobada ya está ganada, así que ninguna de las dos entra en la cifra de arriba. La cifra es el neto de la última versión emitida, que es la que el cliente tiene en la mano."
     >
       <FiltradoPor entidad={entidad?.legal_name ?? null} alQuitar={() => elegirEntidad(null)} />
@@ -194,9 +194,9 @@ export default function Pipeline() {
               </div>
             ))}
           </div>
-          <p className="mt-3 max-w-prose text-xs text-subtle">
+          <p className="mt-3 max-w-prose text-muted">
             Sin los borradores, que el cliente no ha visto, y sin las aprobadas, que ya no están
-            en juego: esas se facturan y se cobran, y viven en Finanzas → Caja.
+            en juego: esas se facturan y se cobran, y viven en Dinero → Entra y sale.
           </p>
         </Tarjeta>
       )}
@@ -232,9 +232,9 @@ export default function Pipeline() {
         <Vacio
           titulo="Todavía no hay ninguna cotización"
           explicacion="El tablero reparte por estado lo que existe. Sin cotizaciones no hay nada que repartir."
-          siguiente="Crea la primera en Comercial; en cuanto la emitas aparecerá aquí, en la columna «Enviada»."
+          siguiente="Crea la primera en Ventas; en cuanto la emitas aparecerá aquí, en la columna «Enviada»."
           accion={
-            <Link to="/comercial/cotizaciones">
+            <Link to="/ventas/cotizaciones">
               <Boton variante="primario">Ir a Comercial</Boton>
             </Link>
           }
@@ -273,7 +273,7 @@ export default function Pipeline() {
                           )}
                         </p>
                       ))}
-                      <p className="mt-1 text-xs text-subtle">{PARA_QUE[estado]}</p>
+                      <p className="mt-1 text-sm text-muted">{PARA_QUE[estado]}</p>
                     </header>
 
                     {deLaColumna.map((t) => {
@@ -285,7 +285,7 @@ export default function Pipeline() {
                       return (
                         <Tarjeta key={t.id} className="flex flex-col gap-2 p-4">
                           <div className="flex items-start justify-between gap-2">
-                            <Link to={`/comercial/cotizaciones/${t.id}`} className="font-medium underline">
+                            <Link to={`/ventas/cotizaciones/${t.id}`} className="font-medium underline">
                               {t.number}
                             </Link>
                             <Etiqueta tono={TONOS[t.status]}>{ESTADOS[t.status]}</Etiqueta>
@@ -303,14 +303,14 @@ export default function Pipeline() {
                               </>
                             )}
                           </p>
-                          <p className="text-xs text-subtle">
+                          <p className="text-sm text-muted">
                             {dias === 0
                               ? 'Se movió hoy'
                               : `Quieta ${dias} ${dias === 1 ? 'día' : 'días'}`}
                             {t.valid_until ? ` · plazo ${formatoFecha(t.valid_until)}` : ''}
                           </p>
                           {(quieta || caducada) && (
-                            <p className="text-xs text-warning">
+                            <p className="text-sm text-warning">
                               {caducada
                                 ? 'Su plazo ya pasó y sigue abierta.'
                                 : 'Nadie la ha tocado en más de dos semanas.'}
@@ -347,7 +347,7 @@ export default function Pipeline() {
                               )}
 
                               {elegido === 'approved' && (
-                                <p className="text-xs text-subtle">
+                                <p className="text-sm text-muted">
                                   Aprobarla crea el cronograma de cobro de la versión aceptada. Se
                                   ajusta al abrir la cotización.
                                 </p>
@@ -375,7 +375,7 @@ export default function Pipeline() {
             </div>
           </div>
 
-          <p className="max-w-prose text-xs text-subtle">
+          <p className="max-w-prose text-muted">
             A «Enviada» no se llega moviendo una tarjeta: se llega emitiendo, que es lo que produce
             el documento que recibe el cliente. Por eso el borrador solo ofrece anularse; para que
             salga, hay que abrirla y emitirla.

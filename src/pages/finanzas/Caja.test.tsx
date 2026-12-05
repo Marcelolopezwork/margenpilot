@@ -11,7 +11,7 @@ import type { Enums } from '../../types/database';
 /**
  * Lo que esta pantalla tiene que cumplir:
  *
- *  · el saldo que enseña es el del libro de caja y nada más (INV-1);
+ *  · el saldo que enseña es el del registro de entradas y salidas y nada más (INV-1);
  *  · dos monedas son dos cifras, nunca una suma (INV-10);
  *  · y al rol comercial, al que la base no le enseña ni una fila, se lo
  *    explica en vez de dejarle una pantalla vacía que parece estropeada.
@@ -23,6 +23,7 @@ const DOCUMENTOS: Record<string, unknown>[] = [];
 const ASIGNACIONES: Record<string, unknown>[] = [];
 const MOVIMIENTOS: Record<string, unknown>[] = [];
 const GASTOS: Record<string, unknown>[] = [];
+const TRABAJOS: Record<string, unknown>[] = [];
 const CLIENTES = [{ id: 'cli-1', name: 'EJ Deportes' }];
 const llamadas: { nombre: string; args: Record<string, unknown> }[] = [];
 
@@ -34,6 +35,7 @@ vi.mock('../../lib/supabase', () => {
     if (nombre === 'payment_allocations') return ASIGNACIONES;
     if (nombre === 'cash_movements') return MOVIMIENTOS;
     if (nombre === 'recurring_expenses') return GASTOS;
+    if (nombre === 'jobs') return TRABAJOS;
     if (nombre === 'clients') return CLIENTES;
     return [];
   };
@@ -111,7 +113,9 @@ async function montar(rol: Enums<'membership_role'> = 'owner') {
 }
 
 beforeEach(() => {
-  for (const a of [CUENTAS, SALDOS, DOCUMENTOS, ASIGNACIONES, MOVIMIENTOS, GASTOS, llamadas])
+  for (const a of [
+    CUENTAS, SALDOS, DOCUMENTOS, ASIGNACIONES, MOVIMIENTOS, GASTOS, TRABAJOS, llamadas,
+  ])
     a.length = 0;
 });
 
@@ -120,7 +124,7 @@ afterEach(cleanup);
 describe('Finanzas · Caja', () => {
   it('al rol comercial le explica que la base no se lo enseña', async () => {
     await montar('commercial');
-    expect(await screen.findByText('Esta sección es de finanzas')).toBeTruthy();
+    expect(await screen.findByText('Esto lo ve quien lleva el dinero')).toBeTruthy();
     expect(screen.getByText(/no es que la pantalla los esconda/)).toBeTruthy();
   });
 
@@ -184,10 +188,53 @@ describe('Finanzas · Caja', () => {
     await screen.findByText(/F001-00000123/);
 
     expect(screen.getAllByText('S/ 6,307.94').length).toBeGreaterThan(0);
-    expect(screen.getByRole('heading', { name: 'Por cobrar' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Lo que te deben' })).toBeTruthy();
     // Y el movimiento anulado sigue en el libro, con su motivo.
     expect(screen.getByText(/se registró dos veces/)).toBeTruthy();
     expect(screen.getByText('anulado')).toBeTruthy();
+  });
+
+  it('un gasto puede decir de qué trabajo es, y entonces lo manda', async () => {
+    const usuario = userEvent.setup();
+    CUENTAS.push({
+      id: 'cta-1', name: 'BCP soles', bank_name: 'BCP', currency_code: 'PEN',
+      legal_entity_id: 'e-1', is_active: true,
+    });
+    TRABAJOS.push({
+      id: 'j-1', name: 'Campaña de lanzamiento', status: 'open',
+      legal_entity_id: 'e-1', currency_code: 'PEN',
+    });
+    await montar();
+    await screen.findByText('BCP soles');
+
+    await usuario.selectOptions(screen.getByLabelText('Cuenta'), 'cta-1');
+    await usuario.type(screen.getByLabelText(/Importe en PEN/), '118');
+    await usuario.type(screen.getByLabelText('Concepto'), 'Fotos de stock');
+    await usuario.selectOptions(
+      await screen.findByLabelText('¿Es costo de algún trabajo?'),
+      'j-1',
+    );
+    await usuario.click(screen.getByRole('button', { name: 'Anotar movimiento' }));
+
+    await waitFor(() => expect(llamadas).toHaveLength(1));
+    expect(llamadas[0]?.args).toMatchObject({ p_direction: 'out', p_job: 'j-1' });
+  });
+
+  it('un trabajo de otra empresa no se ofrece para una cuenta de esta', async () => {
+    const usuario = userEvent.setup();
+    CUENTAS.push({
+      id: 'cta-1', name: 'BCP soles', bank_name: 'BCP', currency_code: 'PEN',
+      legal_entity_id: 'e-1', is_active: true,
+    });
+    TRABAJOS.push({
+      id: 'j-otro', name: 'Trabajo de la otra', status: 'open',
+      legal_entity_id: 'e-2', currency_code: 'PEN',
+    });
+    await montar();
+    await screen.findByText('BCP soles');
+
+    await usuario.selectOptions(screen.getByLabelText('Cuenta'), 'cta-1');
+    expect(screen.queryByLabelText('¿Es costo de algún trabajo?')).toBeNull();
   });
 
   it('anotar un movimiento manda el importe en positivo y su dirección', async () => {
@@ -235,7 +282,7 @@ describe('Finanzas · Caja', () => {
    * compuesta lo rechazó con un «falta un dato relacionado». El desplegable no
    * tenía que haberlo ofrecido.
    */
-  it('solo ofrece los gastos fijos que esa cuenta puede pagar', async () => {
+  it('solo ofrece los gastos de todos los meses que esa cuenta puede pagar', async () => {
     const usuario = userEvent.setup();
     CUENTAS.push(
       { id: 'cta-1', name: 'BCP soles', bank_name: 'BCP', currency_code: 'PEN', legal_entity_id: 'e-1', is_active: true },
@@ -249,11 +296,11 @@ describe('Finanzas · Caja', () => {
     await screen.findByText('BCP soles');
 
     // Sin cuenta elegida no se ofrece ninguno: se pide la cuenta primero.
-    expect(screen.queryByLabelText(/¿Paga un gasto fijo\?/)).toBeNull();
+    expect(screen.queryByLabelText(/¿Paga algo de todos los meses\?/)).toBeNull();
     expect(screen.getByText(/Elige primero la cuenta/)).toBeTruthy();
 
     await usuario.selectOptions(screen.getByLabelText('Cuenta'), 'cta-1');
-    const soles = screen.getByLabelText(/¿Paga un gasto fijo\?/) as HTMLSelectElement;
+    const soles = screen.getByLabelText(/¿Paga algo de todos los meses\?/) as HTMLSelectElement;
     expect([...soles.options].map((o) => o.textContent)).toEqual([
       'No, es un gasto suelto',
       'Hosting · 90.00 PEN',
@@ -261,7 +308,7 @@ describe('Finanzas · Caja', () => {
     expect(screen.getByText(/no sale de esta cuenta/)).toBeTruthy();
 
     await usuario.selectOptions(screen.getByLabelText('Cuenta'), 'cta-2');
-    const dolares = screen.getByLabelText(/¿Paga un gasto fijo\?/) as HTMLSelectElement;
+    const dolares = screen.getByLabelText(/¿Paga algo de todos los meses\?/) as HTMLSelectElement;
     expect([...dolares.options].map((o) => o.textContent)).toEqual([
       'No, es un gasto suelto',
       'Claude Code · 200.00 USD',
@@ -282,7 +329,7 @@ describe('Finanzas · Caja', () => {
     await screen.findByText('Mercury');
 
     await usuario.selectOptions(screen.getByLabelText('Cuenta'), 'cta-2');
-    await usuario.selectOptions(screen.getByLabelText(/¿Paga un gasto fijo\?/), 'g-1');
+    await usuario.selectOptions(screen.getByLabelText(/¿Paga algo de todos los meses\?/), 'g-1');
     // Rellena el concepto y el importe desde el gasto, para no teclearlo.
     expect((screen.getByLabelText('Concepto') as HTMLInputElement).value).toBe('Claude Code');
     expect((screen.getByLabelText(/Importe en USD/) as HTMLInputElement).value).toBe('200.00');
@@ -308,7 +355,7 @@ describe('Finanzas · Caja', () => {
     await screen.findByText('Mercury');
 
     await usuario.selectOptions(screen.getByLabelText('Cuenta'), 'cta-2');
-    await usuario.selectOptions(screen.getByLabelText(/¿Paga un gasto fijo\?/), 'g-1');
+    await usuario.selectOptions(screen.getByLabelText(/¿Paga algo de todos los meses\?/), 'g-1');
     await usuario.click(screen.getByRole('button', { name: 'Anotar movimiento' }));
 
     await waitFor(() => expect(llamadas).toHaveLength(1));
@@ -334,10 +381,10 @@ describe('Finanzas · Caja', () => {
     await screen.findByText('Mercury');
 
     await usuario.selectOptions(screen.getByLabelText('Cuenta'), 'cta-2');
-    expect(screen.getByLabelText(/¿Paga un gasto fijo\?/)).toBeTruthy();
+    expect(screen.getByLabelText(/¿Paga algo de todos los meses\?/)).toBeTruthy();
 
     await usuario.selectOptions(screen.getByLabelText('Dirección'), 'in');
-    expect(screen.queryByLabelText(/¿Paga un gasto fijo\?/)).toBeNull();
+    expect(screen.queryByLabelText(/¿Paga algo de todos los meses\?/)).toBeNull();
   });
   /**
    * F3-4. Una transferencia entre cuentas propias no es un ingreso ni un
