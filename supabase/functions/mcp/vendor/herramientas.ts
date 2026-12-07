@@ -119,6 +119,20 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
     },
   },
   {
+    nombre: 'ver_cotizacion',
+    ambito: 'leer',
+    descripcion:
+      'Lee una cotización: su estado, sus líneas, sus totales, su margen, su cronograma y las condiciones de la empresa. **Los totales no los calcules tú.** El impuesto va línea a línea sobre el neto de cada línea ya redondeado y recién después se suma; sumar primero y aplicar el impuesto al total da otro céntimo, y ese céntimo es el que no cuadra delante del cliente. Aquí vienen tal como los congeló la base al emitir. Si «totales» llega en nulo es que la cotización no tiene ninguna versión emitida, no que valga cero. El margen solo viene si quien creó esta llave puede ver costos.',
+    esquema: {
+      type: 'object',
+      properties: {
+        cotizacion: { type: 'string', description: 'Identificador de la cotización.' },
+      },
+      required: ['cotizacion'],
+      additionalProperties: false,
+    },
+  },
+  {
     nombre: 'anotar_movimiento',
     ambito: 'escribir',
     descripcion:
@@ -301,7 +315,7 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
     nombre: 'crear_cotizacion',
     ambito: 'escribir',
     descripcion:
-      'Abre una cotización en borrador. El número lo pone la base con un candado, no tú: dos cotizaciones a la vez con el mismo número es un problema que no se ve hasta que las dos están firmadas. La moneda y el impuesto salen de la empresa. Nace vacía y sin valor: hay que ponerle líneas con «agregar_linea» y emitirla con «emitir_cotizacion».',
+      'Abre una cotización en borrador. El número lo pone la base con un candado, no tú: dos cotizaciones a la vez con el mismo número es un problema que no se ve hasta que las dos están firmadas. La moneda, el impuesto y las condiciones de pago salen de la empresa, de lo que esté escrito en su ficha: si ahí no hay condiciones, la propuesta sale sin ellas. Nace vacía y sin valor: hay que ponerle líneas con «agregar_linea» y emitirla con «emitir_cotizacion», y hasta que se emita no tiene total oficial.',
     esquema: {
       type: 'object',
       properties: {
@@ -335,7 +349,7 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
     nombre: 'emitir_cotizacion',
     ambito: 'escribir',
     descripcion:
-      'Congela la cotización en una versión con su huella sha256 y la deja lista para enviar. Lo que se cotizó ya no cambia aunque después cambien los precios del catálogo: es lo que permite comparar, meses más tarde, lo que se prometió contra lo que costó. No manda ningún correo.',
+      'Congela la cotización en una versión con su huella sha256 y la deja lista para enviar. Lo que se cotizó ya no cambia aunque después cambien los precios del catálogo: es lo que permite comparar, meses más tarde, lo que se prometió contra lo que costó. **No manda ningún correo**, y aun así el estado pasa a «enviada»: así funciona el botón de la pantalla, y la API hace lo mismo a propósito para que las dos cuenten la misma historia del documento. Enviar es otra cosa: «escribirle_al_cliente», y solo si está encendido. El total oficial de la versión sale con «ver_cotizacion».',
     esquema: {
       type: 'object',
       properties: {
@@ -369,7 +383,7 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
     nombre: 'poner_cronograma',
     ambito: 'escribir',
     descripcion:
-      'Define en cuántas cuotas y en qué fechas se cobra una cotización ya aprobada. La suma de las cuotas tiene que dar exactamente el total de la versión emitida, o la base lo rechaza. Una cuota ya documentada no se toca. De cada cuota sale después un documento con «emitir_documento».',
+      'Define en cuántas cuotas y en qué fechas se cobra una cotización ya aprobada. El orden es obligatorio y la base lo exige: «emitir_cotizacion», después «mover_cotizacion» a «approved», y recién entonces esto; antes de aprobar devuelve «cotizacion_no_aprobada», porque un cronograma es dinero previsto y no se prevé lo que el cliente no aceptó. La suma de las cuotas tiene que dar exactamente el total de la versión emitida —el que devuelve «ver_cotizacion», no uno sumado por ti— o la base lo rechaza. Una cuota ya documentada no se toca. De cada cuota sale después un documento con «emitir_documento».',
     esquema: {
       type: 'object',
       properties: {

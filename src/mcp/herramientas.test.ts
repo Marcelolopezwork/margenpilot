@@ -107,11 +107,28 @@ describe('el catálogo de herramientas', () => {
     }
   });
 
-  it('escribe lo que cubre el ciclo, y una sola herramienta manda correos', () => {
+  it('cubre el ciclo entero, lo lee, y una sola herramienta manda correos', () => {
     // Esta lista es la frontera del ámbito «escribir», escrita a mano a
     // propósito: añadir una herramienta que escribe tiene que obligar a tocar
     // este archivo, para que ninguna entre sin que alguien la haya mirado.
     const porAmbito = (a: string) => HERRAMIENTAS.filter((h) => h.ambito === a).map((h) => h.nombre);
+
+    // Las de lectura también van a mano, y por un motivo que costó aprender:
+    // faltaba una —leer una cotización— y nadie lo notó hasta que un agente,
+    // sin forma de preguntar cuánto sumaba lo que acababa de armar, rehízo la
+    // aritmética por su cuenta. Un hueco de lectura no da error: da un número
+    // inventado que se parece al bueno.
+    expect(porAmbito('leer')).toEqual([
+      'cuanto_tengo',
+      'cuanto_me_deben',
+      'cuanto_debo',
+      'me_alcanza',
+      'como_voy',
+      'cuanto_deja_cada_trabajo',
+      'buscar_cliente',
+      'mi_catalogo',
+      'ver_cotizacion',
+    ]);
     expect(porAmbito('escribir')).toEqual([
       'anotar_movimiento',
       'anotar_compra',

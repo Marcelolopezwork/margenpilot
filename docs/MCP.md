@@ -103,6 +103,22 @@ no aparecen, para que el agente no lo intente.
 | `cuanto_deja_cada_trabajo` | Margen cotizado contra real, y lo que deja la hora |
 | `buscar_cliente` | El identificador de un cliente por nombre o RUC |
 | `mi_catalogo` | **Todos** los identificadores del negocio, en una llamada |
+| `ver_cotizacion` | Una cotización entera: líneas, totales, margen y cronograma |
+
+`ver_cotizacion` existe por un motivo concreto. Un agente armó una cotización
+completa por MCP y después, para decir cuánto sumaba, **rehízo la aritmética
+por su cuenta**: no había herramienta que devolviera lo ya escrito. Le salió
+bien de milagro. El impuesto se calcula línea a línea, sobre el neto de cada
+línea ya redondeado, y recién entonces se suma; sumar primero y aplicar el
+impuesto al total da otro céntimo, y ese céntimo es el que no cuadra delante
+del cliente. Esta herramienta devuelve lo que guardó la base al emitir
+—`quote_versions.totals` y `quote_version_costs`— y **no calcula nada**. Si
+`totales` viene en nulo es que la cotización no tiene versión emitida: en este
+CRM el total oficial nace al emitirla, igual que en la pantalla.
+
+El margen no lo filtra la función: lo esconde la política
+`quote_version_costs_select`, que es `app.can_see_costs`. A un rol comercial la
+fila no le llega y `costos` vuelve en nulo sin que nadie lo compruebe aquí.
 
 `mi_catalogo` es la que hace usables a las demás. Toda herramienta de escritura
 pide identificadores, y antes de que existiera esta no había de dónde sacarlos:
@@ -148,6 +164,24 @@ periodo el mismo que el lente «El mes», y los dos márgenes el mismo que
 | `poner_cronograma` | En cuántas cuotas se cobra. La suma tiene que dar el total |
 | `emitir_documento` | La factura o boleta de una cuota |
 
+**Emitir no es enviar.** `emitir_cotizacion` congela la versión y deja el
+estado en «enviada» sin que salga ningún correo. Confunde, y se sabe: a un
+agente le pareció un error. No lo es, es el CRM: la pantalla llama a la misma
+función `public.emitir_cotizacion`, que pone `status = 'sent'` ella sola. Si
+por MCP se comportara distinto, la API y la pantalla contarían dos historias
+del mismo documento, que es peor que el nombre del estado. Separar «emitida» de
+«enviada» es una decisión de producto —su enum, su tablero, su pantalla—, no
+algo que se cuele por la API.
+
+**El cronograma va después de aprobar.** `guardar_cronograma` exige
+`status = 'approved'` y una versión emitida, y además rol de finanzas: el
+comercial aprueba, pero no arma el dinero previsto. El orden es emitir, mover a
+aprobada, poner cronograma. Antes de eso el error es `cotizacion_no_aprobada`.
+
+**Las condiciones de pago salen de la ficha de la empresa**
+(`legal_entities.quote_terms`), y viajan dentro de la versión congelada. Si en
+la propuesta no aparecen, es que ese campo está vacío.
+
 **Trabajos**
 
 | Herramienta | Qué hace |
@@ -177,8 +211,12 @@ del dueño o un traslado entre cuentas propias se anotan a mano, porque cambian
 lo que significa el resultado del mes.
 
 Lo que un agente **no puede hacer** por aquí: pagar una factura de proveedor,
-emitir un documento de venta, aprobar una cotización, anular nada, tocar el
-catálogo, los precios o la configuración.
+anular nada, borrar nada, emitir una nota de crédito, mover dinero entre
+cuentas propias, cambiar el precio o el costo esperado de un trabajo, tocar los
+interruptores del MCP, y crear o revocar llaves. Tampoco generar la propuesta
+ni el PDF: la propuesta la dibuja la pantalla y el PDF sale de imprimirla, así
+que un segundo dibujo por API acabaría enseñando otra cosa. Lo que sí da
+`ver_cotizacion` es la ruta de la propuesta, para pasársela a una persona.
 
 ### Ámbito `enviar_correo`
 
