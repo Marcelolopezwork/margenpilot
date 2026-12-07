@@ -180,8 +180,13 @@ export default function Agentes() {
       });
       if (error) throw error;
     },
-    onSuccess: () => {
-      void ajustes.refetch();
+    // Se espera la relectura a propósito: en react-query el estado pasa a
+    // «success» cuando esta función termina, así que al esperarla el aviso de
+    // abajo enseña lo que contestó la base y no lo que había en pantalla
+    // antes de guardar. Un aviso que repite el valor viejo es peor que
+    // ninguno, porque confirma algo que no pasó.
+    onSuccess: async () => {
+      await ajustes.refetch();
       recargar();
     },
   });
@@ -297,6 +302,11 @@ export default function Agentes() {
             onSubmit={(e) => {
               e.preventDefault();
               const datos = new FormData(e.currentTarget);
+              // Se borra el aviso anterior antes de volver a guardar. Sin
+              // esto, guardar dos veces lo mismo no cambia un píxel de la
+              // pantalla —los campos ya tenían esos valores— y el botón
+              // parece muerto aunque haya funcionado.
+              guardarAjustes.reset();
               guardarAjustes.mutate({
                 remitente: String(datos.get('remitente') ?? ''),
                 remitenteNombre: String(datos.get('remitenteNombre') ?? ''),
@@ -339,6 +349,29 @@ export default function Agentes() {
           </form>
         </div>
 
+        {/*
+          Guardar algo y no decirlo es lo mismo que no guardarlo: quien pulsa
+          no tiene forma de saber si pasó. Y aquí es peor que en otras
+          pantallas, porque los campos ya enseñan lo que se acaba de guardar,
+          así que la pantalla queda idéntica. El aviso repite el remitente que
+          quedó puesto, que es el dato que de verdad hay que confirmar.
+
+          Solo para el formulario: los dos interruptores usan esta misma
+          mutación y ahí la etiqueta ya cambia de «apagado» a «encendido» a la
+          vista, así que un aviso hablando del remitente sobraría. Se
+          distinguen por los argumentos, que es lo que de verdad se mandó.
+        */}
+        {guardarAjustes.isSuccess && guardarAjustes.variables?.remitente !== undefined && (
+          <Aviso tipo="exito">
+            {ajustes.data?.remitente
+              ? `Guardado. Los avisos saldrán de ${ajustes.data.remitente}${
+                  ajustes.data.remitente_nombre
+                    ? `, firmados como «${ajustes.data.remitente_nombre}»`
+                    : ''
+                }, con un tope de ${porDia} al día.`
+              : 'Guardado, pero sin remitente: hasta que pongas uno aquí, el servidor no puede mandar ningún correo.'}
+          </Aviso>
+        )}
         {guardarAjustes.error && <Aviso tipo="error">{mensajeDeError(guardarAjustes.error)}</Aviso>}
       </Tarjeta>
 
