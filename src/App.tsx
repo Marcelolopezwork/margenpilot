@@ -38,6 +38,7 @@ import Marcas from './pages/settings/Marcas';
 import Monedas from './pages/settings/Monedas';
 import Settings from './pages/settings/Settings';
 import TiposDeCambio from './pages/settings/TiposDeCambio';
+import Agentes from './pages/settings/Agentes';
 
 /** Pantalla de espera sobria: ni logotipo animado ni barra falsa de progreso. */
 function Esperando({ que }: { que: string }) {
@@ -142,6 +143,7 @@ function ConOrganizacion() {
           <Route path="categorias-de-gasto" element={<Categorias />} />
           <Route path="categorias-de-servicio" element={<CategoriasServicio />} />
           <Route path="tipo-de-cambio" element={<TiposDeCambio />} />
+          <Route path="agentes" element={<Agentes />} />
         </Route>
       </Route>
       {/*

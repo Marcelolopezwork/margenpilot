@@ -20,6 +20,70 @@ export type Database = {
   };
   public: {
     Tables: {
+      api_token_calls: {
+        Row: {
+          api_token_id: string;
+          argumentos: Json;
+          created_at: string;
+          error_code: string | null;
+          herramienta: string;
+          id: string;
+          organization_id: string;
+          resultado: string;
+        };
+        ComputedFields: never;
+        Insert: never;
+        Update: never;
+        Relationships: [
+          {
+            foreignKeyName: "api_token_calls_api_token_id_fkey";
+            columns: ["api_token_id"];
+            isOneToOne: false;
+            referencedRelation: "api_tokens";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "api_token_calls_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      api_tokens: {
+        // `token_sha256` NO está en esta fila, y no es un olvido: el `grant`
+        // de la tabla es por columnas y `authenticated` no la puede leer. Si
+        // estuviera aquí, el tipo invitaría a pedirla y la base contestaría
+        // «permission denied» en ejecución.
+        Row: {
+          created_at: string;
+          created_by: string;
+          expires_at: string;
+          id: string;
+          is_revoked: boolean;
+          last_used_at: string | null;
+          name: string;
+          organization_id: string;
+          prefix: string;
+          revoke_reason: string | null;
+          revoked_at: string | null;
+          revoked_by: string | null;
+          scopes: Database["public"]["Enums"]["api_scope"][];
+        };
+        ComputedFields: never;
+        Insert: never;
+        Update: never;
+        Relationships: [
+          {
+            foreignKeyName: "api_tokens_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       audit_log: {
         Row: {
           action: string;
@@ -965,6 +1029,49 @@ export type Database = {
         };
         Relationships: [];
       };
+      email_sends: {
+        Row: {
+          api_token_id: string | null;
+          asunto: string | null;
+          billing_document_id: string;
+          client_id: string;
+          created_at: string;
+          destinatario: string;
+          error: string | null;
+          estado: Database["public"]["Enums"]["email_estado"];
+          id: string;
+          organization_id: string;
+          plantilla: Database["public"]["Enums"]["email_template"];
+          resend_id: string | null;
+          sent_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: never;
+        Update: never;
+        Relationships: [
+          {
+            foreignKeyName: "email_sends_api_token_id_fkey";
+            columns: ["api_token_id"];
+            isOneToOne: false;
+            referencedRelation: "api_tokens";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "email_sends_billing_document_id_organization_id_fkey";
+            columns: ["billing_document_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "billing_documents";
+            referencedColumns: ["id", "organization_id"];
+          },
+          {
+            foreignKeyName: "email_sends_client_id_organization_id_fkey";
+            columns: ["client_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "clients";
+            referencedColumns: ["id", "organization_id"];
+          },
+        ];
+      };
       financial_categories: {
         Row: {
           created_at: string;
@@ -1311,6 +1418,30 @@ export type Database = {
             foreignKeyName: "legal_entities_organization_id_fkey";
             columns: ["organization_id"];
             isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      mcp_settings: {
+        Row: {
+          correo_habilitado: boolean;
+          correos_por_dia: number;
+          escritura_habilitada: boolean;
+          organization_id: string;
+          remitente: string | null;
+          remitente_nombre: string | null;
+          updated_at: string;
+          updated_by: string;
+        };
+        ComputedFields: never;
+        Insert: never;
+        Update: never;
+        Relationships: [
+          {
+            foreignKeyName: "mcp_settings_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: true;
             referencedRelation: "organizations";
             referencedColumns: ["id"];
           },
@@ -3377,6 +3508,21 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      crear_api_token: {
+        Args: {
+          p_dias?: number;
+          p_nombre: string;
+          p_org: string;
+          p_scopes: Database["public"]["Enums"]["api_scope"][];
+        };
+        Returns: {
+          caduca: string;
+          id: string;
+          prefijo: string;
+          /** En claro y una sola vez. No se puede volver a pedir. */
+          token: string;
+        }[];
+      };
       create_organization: {
         Args: { p_currency?: string; p_name: string };
         Returns: string;
@@ -3446,6 +3592,32 @@ export type Database = {
         SetofOptions: {
           from: "*";
           to: "bank_line_matches";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      guardar_ajustes_mcp: {
+        Args: {
+          p_correo?: boolean;
+          p_correos_por_dia?: number;
+          p_escritura?: boolean;
+          p_org: string;
+          p_remitente?: string;
+          p_remitente_nombre?: string;
+        };
+        Returns: {
+          correo_habilitado: boolean;
+          correos_por_dia: number;
+          escritura_habilitada: boolean;
+          organization_id: string;
+          remitente: string | null;
+          remitente_nombre: string | null;
+          updated_at: string;
+          updated_by: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "mcp_settings";
           isOneToOne: false;
           isSetofReturn: true;
         };
@@ -3869,6 +4041,24 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      revocar_api_token: {
+        Args: { p_id: string; p_motivo?: string };
+        Returns: {
+          created_at: string;
+          created_by: string;
+          expires_at: string;
+          id: string;
+          is_revoked: boolean;
+          last_used_at: string | null;
+          name: string;
+          organization_id: string;
+          prefix: string;
+          revoke_reason: string | null;
+          revoked_at: string | null;
+          revoked_by: string | null;
+          scopes: Database["public"]["Enums"]["api_scope"][];
+        }[];
+      };
       saldar_previsto: {
         Args: {
           p_account: string;
@@ -3921,6 +4111,7 @@ export type Database = {
     };
     Enums: {
       account_kind: "bank" | "cash" | "wallet" | "card";
+      api_scope: "leer" | "escribir" | "enviar_correo";
       cash_direction: "in" | "out";
       cash_kind:
         | "operating"
@@ -3939,6 +4130,8 @@ export type Database = {
       document_status: "draft" | "open" | "partially_paid" | "paid" | "void";
       document_type:
         "invoice" | "boleta" | "receipt" | "note" | "credit_note" | "other";
+      email_estado: "preparado" | "enviado" | "fallo";
+      email_template: "factura_vencida" | "cuota_proxima" | "gracias_por_el_pago";
       flow_class:
         "operating" | "non_operating" | "internal_transfer" | "opening";
       fx_rate_kind: "closing" | "official" | "manual";
@@ -4084,6 +4277,7 @@ export const Constants = {
   public: {
     Enums: {
       account_kind: ["bank", "cash", "wallet", "card"],
+      api_scope: ["leer", "escribir", "enviar_correo"],
       cash_direction: ["in", "out"],
       cash_kind: [
         "operating",
@@ -4108,6 +4302,12 @@ export const Constants = {
         "note",
         "credit_note",
         "other",
+      ],
+      email_estado: ["preparado", "enviado", "fallo"],
+      email_template: [
+        "factura_vencida",
+        "cuota_proxima",
+        "gracias_por_el_pago",
       ],
       flow_class: [
         "operating",

@@ -1,0 +1,15 @@
+# Lo mínimo que necesita el CLI de Supabase para desplegar la función `mcp`.
+#
+# `verify_jwt = false` es imprescindible y conviene entender por qué: por
+# omisión, una Edge Function exige un JWT de Supabase en el encabezado
+# `Authorization`. Aquí ese encabezado lleva el token del agente
+# (`mp_live_…`), que no es un JWT, así que con la comprobación puesta todas
+# las peticiones se rechazarían antes de llegar al código.
+#
+# Eso NO deja la función abierta: lo primero que hace es resolver el token
+# contra `api_tokens`, y sin token válido no contesta nada. La autenticación
+# es nuestra, no la de la pasarela.
+project_id = "veocqvmywodeizuvnssn"
+
+[functions.mcp]
+verify_jwt = false

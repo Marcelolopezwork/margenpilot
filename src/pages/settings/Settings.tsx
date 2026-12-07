@@ -23,6 +23,7 @@ const PESTANAS = [
   { ruta: 'categorias-de-gasto', nombre: 'Categorías de gasto' },
   { ruta: 'categorias-de-servicio', nombre: 'Categorías de servicio' },
   { ruta: 'tipo-de-cambio', nombre: 'Tipo de cambio' },
+  { ruta: 'agentes', nombre: 'Agentes' },
 ] as const;
 
 export default function Settings() {

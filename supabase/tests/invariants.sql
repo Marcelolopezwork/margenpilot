@@ -2561,6 +2561,615 @@ begin
     'un trabajo sin una sola hora anotada no tiene fila: «no se sabe» no es «cero»');
 end $$;
 
+-- ---------------------------------------------------------------------------
+-- F5-6 y F5-7 · Los agentes entran por una puerta
+-- ---------------------------------------------------------------------------
+--
+-- Lo que se vigila aquí no es que las herramientas funcionen: es que **no
+-- funcionen cuando no deben**. Un token caducado, uno revocado, uno al que le
+-- falta el ámbito, uno de la otra organización y un interruptor apagado son
+-- los cinco casos en los que un agente con la credencial en la mano tiene que
+-- chocar con una pared, y los cinco se comprueban con el token de verdad y
+-- pasando por la puerta de verdad.
+
+set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+
+-- -------------------------------------------------------- lo estructural
+do $$
+declare v_tabla text;
+begin
+  foreach v_tabla in array array['api_tokens', 'api_token_calls', 'mcp_settings', 'email_sends'] loop
+    perform assert_true(
+      (select relrowsecurity and relforcerowsecurity from pg_class where oid = v_tabla::regclass),
+      format('%s lleva RLS, y forzada también para el dueño', v_tabla));
+
+    perform assert_true(
+      not has_table_privilege('authenticated', v_tabla, 'insert')
+      and not has_table_privilege('authenticated', v_tabla, 'update')
+      and not has_table_privilege('authenticated', v_tabla, 'delete'),
+      format('en %s se lee, no se escribe: toda escritura pasa por su puerta', v_tabla));
+
+    perform assert_true(
+      not has_table_privilege('anon', v_tabla, 'select'),
+      format('y anon no tiene nada en %s', v_tabla));
+  end loop;
+
+  -- El freno 1, medido: el hash no se puede leer ni con una consulta a medida,
+  -- porque el privilegio es por columnas.
+  perform assert_true(
+    not has_column_privilege('authenticated', 'api_tokens', 'token_sha256', 'select'),
+    'el hash del token no se puede leer desde el cliente ni pidiéndolo por su nombre');
+
+  perform assert_true(
+    has_column_privilege('authenticated', 'api_tokens', 'prefix', 'select')
+    and has_column_privilege('authenticated', 'api_tokens', 'scopes', 'select'),
+    'el prefijo y los ámbitos sí: son lo que permite reconocer una llave en la lista');
+
+  -- Y el freno 7: `mcp_llamar` se hace pasar por el dueño del token, así que
+  -- un usuario con sesión no puede llamarla.
+  perform assert_true(
+    not has_function_privilege('authenticated', 'mcp_llamar(text, text, jsonb)', 'execute')
+    and not has_function_privilege('anon', 'mcp_llamar(text, text, jsonb)', 'execute'),
+    'mcp_llamar no es ejecutable por quien tiene sesión: suplantaría al dueño de cualquier token');
+
+  perform assert_true(
+    has_function_privilege('service_role', 'mcp_llamar(text, text, jsonb)', 'execute'),
+    'la ejecuta la Edge Function y nadie más');
+end $$;
+
+-- ---------------------------------------------------- el token y su hash
+do $$
+declare
+  v_org    uuid;
+  v_tok    record;
+  v_otro   record;
+  v_res    jsonb;
+  v_hash   text;
+  v_cuenta uuid;
+  v_llamadas int;
+begin
+  select id into v_org from organizations where slug = 'org-a';
+  select id into v_cuenta from cash_accounts
+   where organization_id = v_org and name = 'BCP Soles';
+
+  select * into v_tok from crear_api_token(v_org, 'Agente lector', array['leer']::api_scope[], 30);
+  v_hash := encode(sha256(convert_to(v_tok.token, 'UTF8')), 'hex');
+
+  perform assert_true(
+    v_tok.token like 'mp_live_%' and length(v_tok.token) = 72,
+    'el token sale con su prefijo visible y 64 hexadecimales de azar detrás');
+
+  perform assert_true(
+    v_tok.prefijo = left(v_tok.token, 16)
+    and (select prefix from api_tokens where id = v_tok.id) = v_tok.prefijo,
+    'el prefijo guardado son los ocho primeros caracteres del secreto: identifica sin revelar');
+
+  perform assert_true(
+    (select token_sha256 from api_tokens where id = v_tok.id) = v_hash,
+    'lo guardado es el sha256 del token, y se puede recomprobar');
+
+  perform assert_true(
+    not exists (select 1 from api_tokens t
+                 where t.token_sha256 = v_tok.token or t.prefix = v_tok.token),
+    'el token en claro no está en ninguna columna de la tabla');
+
+  perform assert_true(
+    (select expires_at <= created_at + interval '1 year' and expires_at > now()
+       from api_tokens where id = v_tok.id),
+    'y caduca, como mucho dentro de un año');
+
+  -- ---------------------------------------------------------- lo que no vale
+  perform assert_raises(
+    format('select crear_api_token(%L, ''Eterna'', array[''leer'']::api_scope[], 400)', v_org),
+    'caducidad_invalida',
+    'un token para siempre no se puede crear: la caducidad es obligatoria y de un año como máximo');
+
+  perform assert_raises(
+    format('select crear_api_token(%L, ''Instantánea'', array[''leer'']::api_scope[], 0)', v_org),
+    'caducidad_invalida',
+    'ni uno que caduque antes de nacer');
+
+  perform assert_raises(
+    format('select crear_api_token(%L, ''Sin nada'', array[]::api_scope[], 30)', v_org),
+    'ambitos_obligatorios',
+    'ni uno sin ámbitos, que no podría hacer nada y parecería estropeado');
+
+  perform assert_raises(
+    format('select crear_api_token(%L, ''   '', array[''leer'']::api_scope[], 30)', v_org),
+    'nombre_obligatorio',
+    'ni uno sin nombre: el nombre es lo único que dice cuál revocar');
+
+  perform assert_raises(
+    format('select crear_api_token(%L, ''agente LECTOR'', array[''leer'']::api_scope[], 30)', v_org),
+    'api_tokens_nombre_vivo_idx',
+    'ni dos llaves vivas con el mismo nombre, aunque se escriba con otras mayúsculas');
+
+  -- ------------------------------------------------------------ leer de verdad
+  v_res := mcp_llamar(v_hash, 'cuanto_tengo', '{}'::jsonb);
+
+  perform assert_true(
+    (v_res ->> 'ok')::boolean
+    and jsonb_array_length(v_res -> 'datos' -> 'cuentas') >= 1,
+    'con el ámbito «leer», «cuanto_tengo» contesta con las cuentas de la organización del token');
+
+  perform assert_true(
+    (select count(*) from jsonb_array_elements(v_res -> 'datos' -> 'cuentas') c
+      where jsonb_typeof(c.value -> 'saldo') = 'string') =
+    jsonb_array_length(v_res -> 'datos' -> 'cuentas'),
+    'y todo importe sale como texto: un numeric dentro del JSON se vuelve coma flotante al otro lado (INV-11)');
+
+  -- Por existencia y no por «la última»: dentro de una transacción `now()`
+  -- está congelado, así que todas estas filas comparten `created_at` y
+  -- ordenarlas por fecha no distingue ninguna.
+  perform assert_true(
+    exists (select 1 from api_token_calls
+             where api_token_id = v_tok.id and resultado = 'ok'
+               and herramienta = 'cuanto_tengo'),
+    'y la llamada queda registrada: sin rastro no hay forma de saber qué hizo un agente');
+
+  perform assert_true(
+    (select last_used_at is not null from api_tokens where id = v_tok.id),
+    'el último uso queda anotado en la propia llave');
+
+  -- --------------------------------------------------- el ámbito que no alcanza
+  v_res := mcp_llamar(v_hash, 'anotar_movimiento',
+    jsonb_build_object('cuenta', v_cuenta, 'direccion', 'in', 'importe', '100.00',
+                       'concepto', 'Lo que no debería entrar'));
+
+  perform assert_true(
+    not (v_res ->> 'ok')::boolean and v_res ->> 'error' = 'ambito_insuficiente',
+    'una llave de solo lectura no escribe aunque el agente lo intente');
+
+  perform assert_true(
+    exists (select 1 from api_token_calls
+             where api_token_id = v_tok.id and resultado = 'error'
+               and error_code = 'ambito_insuficiente'
+               and herramienta = 'anotar_movimiento'),
+    'y el intento también queda registrado, que es justo el que hay que poder ver');
+
+  perform assert_true(
+    not exists (select 1 from cash_movements
+                 where description = 'Lo que no debería entrar'),
+    'y no quedó ningún movimiento de ese intento');
+
+  -- -------------------------------------------------- una herramienta inventada
+  v_res := mcp_llamar(v_hash, 'borrar_todo', '{}'::jsonb);
+  perform assert_true(
+    v_res ->> 'error' = 'herramienta_desconocida',
+    'una herramienta que no existe se contesta con su nombre, no con un 500');
+
+  -- --------------------------------------------------------- un token que no es
+  select count(*) into v_llamadas from api_token_calls;
+  v_res := mcp_llamar(encode(sha256(convert_to('mp_live_inventado', 'UTF8')), 'hex'),
+                      'cuanto_tengo', '{}'::jsonb);
+
+  perform assert_true(
+    v_res ->> 'error' = 'token_invalido',
+    'un token que no existe no abre nada');
+
+  perform assert_true(
+    (select count(*) from api_token_calls) = v_llamadas,
+    'y no escribe ninguna fila: no hay organización a la que atribuirla, y sería un grifo abierto desde fuera');
+
+  -- ------------------------------------------------------------------ revocar
+  perform revocar_api_token(v_tok.id, 'se acabó la prueba');
+
+  v_res := mcp_llamar(v_hash, 'cuanto_tengo', '{}'::jsonb);
+  perform assert_true(
+    v_res ->> 'error' = 'token_revocado',
+    'revocar surte efecto en la llamada siguiente: no hay nada cacheado en medio');
+
+  perform assert_true(
+    (select is_revoked and revoked_at is not null and revoked_by is not null
+       from api_tokens where id = v_tok.id),
+    'y la fila sigue ahí, marcada y con quién la revocó');
+
+  perform assert_true(
+    (select count(*) from api_token_calls where api_token_id = v_tok.id) >= 4,
+    'con su rastro entero: hay que poder auditar qué hizo un token que se revocó (INV-7)');
+
+  -- ----------------------------------------------------------------- caducar
+  -- Un token caducado no se puede crear por la puerta, así que se escribe la
+  -- fila que el tiempo habría escrito: creada hace cien días y vencida ayer.
+  v_hash := encode(sha256(convert_to('mp_live_la_que_caduco', 'UTF8')), 'hex');
+  insert into api_tokens (organization_id, name, token_sha256, prefix, scopes,
+                          created_at, expires_at, created_by)
+  values (v_org, 'Llave caducada', v_hash, 'mp_live_0123abcd', array['leer']::api_scope[],
+          now() - interval '100 days', now() - interval '1 day',
+          '11111111-1111-1111-1111-111111111111');
+
+  v_res := mcp_llamar(v_hash, 'cuanto_tengo', '{}'::jsonb);
+  perform assert_true(
+    v_res ->> 'error' = 'token_caducado',
+    'un token caducado tampoco abre, y el mensaje dice cuándo caducó');
+
+  -- -------------------------------------------- el dueño deja la organización
+  -- El token vale lo que valga su dueño: no tiene permisos propios.
+  select * into v_otro from crear_api_token(v_org, 'Agente huérfano', array['leer']::api_scope[], 30);
+  v_hash := encode(sha256(convert_to(v_otro.token, 'UTF8')), 'hex');
+
+  perform assert_true(
+    (mcp_llamar(v_hash, 'cuanto_tengo', '{}'::jsonb) ->> 'ok')::boolean,
+    'precondición: con su dueño dentro de la organización, esa llave sí abre');
+
+  update memberships set status = 'suspended'
+   where organization_id = v_org and user_id = '11111111-1111-1111-1111-111111111111';
+
+  perform assert_true(
+    mcp_llamar(v_hash, 'cuanto_tengo', '{}'::jsonb) ->> 'error' = 'token_sin_dueno',
+    'suspendida la membresía del dueño, la llave deja de abrir sin que nadie la haya revocado');
+
+  update memberships set status = 'active'
+   where organization_id = v_org and user_id = '11111111-1111-1111-1111-111111111111';
+
+  perform revocar_api_token(v_otro.id, 'fin de la prueba');
+end $$;
+
+-- ------------------------------------------- la escritura y su interruptor
+set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+
+do $$
+declare
+  v_org    uuid;
+  v_orgb   uuid;
+  v_tok    record;
+  v_hash   text;
+  v_res    jsonb;
+  v_cuenta uuid;
+  v_usd    uuid;
+  v_gasto  uuid;
+  v_cat_b  uuid;
+  v_mov    uuid;
+begin
+  select id into v_org  from organizations where slug = 'org-a';
+  select id into v_orgb from organizations where slug = 'org-b';
+  select id into v_cuenta from cash_accounts
+   where organization_id = v_org and name = 'BCP Soles';
+  select id into v_usd from cash_accounts
+   where organization_id = v_org and name = 'Mercury USD';
+  select id into v_gasto from recurring_expenses
+   where organization_id = v_org and label = 'Suscripción en dólares';
+  select id into v_cat_b from financial_categories
+   where organization_id = v_orgb limit 1;
+
+  select * into v_tok from crear_api_token(
+    v_org, 'Agente que escribe', array['leer', 'escribir']::api_scope[], 30);
+  v_hash := encode(sha256(convert_to(v_tok.token, 'UTF8')), 'hex');
+
+  -- El interruptor nace apagado, y una organización que nunca abrió la
+  -- pantalla no tiene ni fila.
+  perform assert_true(
+    not exists (select 1 from mcp_settings where organization_id = v_org),
+    'precondición: sin fila de ajustes, y la ausencia significa todo apagado');
+
+  v_res := mcp_llamar(v_hash, 'anotar_movimiento',
+    jsonb_build_object('cuenta', v_cuenta, 'direccion', 'in', 'importe', '100.00',
+                       'concepto', 'Con el interruptor apagado'));
+
+  perform assert_true(
+    v_res ->> 'error' = 'escritura_apagada',
+    'con el ámbito concedido y el interruptor apagado, tampoco escribe: son dos llaves y hacen falta las dos');
+
+  perform guardar_ajustes_mcp(v_org, true, false, 20);
+
+  v_res := mcp_llamar(v_hash, 'anotar_movimiento',
+    jsonb_build_object('cuenta', v_cuenta, 'direccion', 'in', 'importe', '100.00',
+                       'concepto', 'Lo que anotó el agente'));
+
+  perform assert_true(
+    (v_res ->> 'ok')::boolean,
+    'encendido el interruptor, el agente anota');
+
+  v_mov := (v_res -> 'datos' ->> 'movimiento_id')::uuid;
+
+  perform assert_true(
+    (select created_by = '11111111-1111-1111-1111-111111111111'
+       from cash_movements where id = v_mov),
+    'y el movimiento queda a nombre de la persona que creó la llave, no de un programa (freno 7)');
+
+  perform assert_true
+    ((select count(*) from audit_log
+       where entity_table = 'cash_movements' and entity_id = v_mov
+         and actor_id = '11111111-1111-1111-1111-111111111111') = 1,
+    'con su fila en la bitácora y su actor, igual que si lo hubiera anotado la pantalla');
+
+  -- ------------------------------------- las reglas de negocio también le aplican
+  v_res := mcp_llamar(v_hash, 'anotar_movimiento',
+    jsonb_build_object('cuenta', v_cuenta, 'direccion', 'in', 'importe', '0',
+                       'concepto', 'Cero'));
+  perform assert_true(
+    v_res ->> 'error' = 'importe_invalido',
+    'la validación que vive dentro de la puerta le dice no al agente igual que a la pantalla');
+
+  v_res := mcp_llamar(v_hash, 'anotar_movimiento',
+    jsonb_build_object('cuenta', v_cuenta, 'direccion', 'out', 'importe', '200.00',
+                       'concepto', 'Suscripción', 'gasto_fijo', v_gasto));
+  -- Cuál de las dos comprobaciones del gate salta —la moneda o la empresa—
+  -- depende de cómo haya quedado el gasto en aserciones anteriores, y da
+  -- igual: lo que se vigila es que contesta el gate, con los nombres propios
+  -- dentro, y no la clave ajena con su 23503.
+  perform assert_true(
+    v_res ->> 'mensaje' like '%«Suscripción en dólares»%'
+    and v_res ->> 'error' like 'gasto_%',
+    'y le llega el mensaje del gate con los nombres dentro, no un código de Postgres (trampa #15)');
+
+  v_res := mcp_llamar(v_hash, 'anotar_movimiento',
+    jsonb_build_object('cuenta', v_cuenta, 'direccion', 'in', 'importe', '100.00',
+                       'concepto', 'Apertura a mano', 'tipo', 'opening'));
+  perform assert_true(
+    v_res ->> 'error' = 'tipo_no_permitido',
+    'un agente anota hechos operativos: una apertura o un retiro del dueño cambian lo que significa el resultado del mes');
+
+  -- ------------------------------------------------- el identificador ajeno
+  v_res := mcp_llamar(v_hash, 'anotar_movimiento',
+    jsonb_build_object('cuenta', v_cuenta, 'direccion', 'in', 'importe', '100.00',
+                       'concepto', 'Con categoría de la otra organización',
+                       'categoria', v_cat_b));
+
+  perform assert_true(
+    v_res ->> 'error' = 'no_es_de_tu_organizacion',
+    'un identificador de otra organización se rechaza antes de llegar a la puerta (freno 2)');
+
+  perform assert_true(
+    not exists (select 1 from cash_movements
+                 where description = 'Con categoría de la otra organización'),
+    'y no quedó nada escrito de ese intento');
+
+  v_res := mcp_llamar(v_hash, 'me_alcanza',
+    jsonb_build_object('empresa', (select id from legal_entities
+                                    where organization_id = v_orgb limit 1)));
+  perform assert_true(
+    v_res ->> 'error' is not null,
+    'tampoco se puede pedir «lo mismo pero de la empresa de la otra organización»');
+
+  -- -------------------------------------------- las trece semanas y el resto
+  v_res := mcp_llamar(v_hash, 'me_alcanza', '{}'::jsonb);
+  perform assert_true(
+    (v_res ->> 'ok')::boolean
+    and v_res -> 'datos' ? 'cuotas' and v_res -> 'datos' ? 'gastos'
+    and v_res -> 'datos' ? 'compras' and v_res -> 'datos' ? 'saldos'
+    and v_res -> 'datos' ? 'pagos_de_gastos',
+    'y «me_alcanza» devuelve los insumos de la proyección: las semanas las reparte el mismo TypeScript que dibuja la curva');
+
+  v_res := mcp_llamar(v_hash, 'como_voy',
+    jsonb_build_object('desde', (current_date - 30)::text, 'hasta', current_date::text));
+  perform assert_true(
+    (v_res ->> 'ok')::boolean and v_res -> 'datos' ? 'hechos',
+    '«como_voy» devuelve los hechos de economic_facts, donde está escrito una vez qué cuenta (INV-6)');
+
+  v_res := mcp_llamar(v_hash, 'como_voy',
+    jsonb_build_object('desde', current_date::text, 'hasta', (current_date - 10)::text));
+  perform assert_true(
+    v_res ->> 'error' = 'periodo_invalido',
+    'y un periodo al revés se contesta, no se devuelve vacío');
+
+  v_res := mcp_llamar(v_hash, 'buscar_cliente', jsonb_build_object('texto', 'pruebas'));
+  perform assert_true(
+    (v_res ->> 'ok')::boolean
+    and not ((v_res -> 'datos' -> 'clientes' -> 0) ? 'correo'),
+    'buscar un cliente dice si tiene correo, nunca cuál: el agente no elige destinatarios (freno 9)');
+
+  -- ------------------------------------------------------------- el saludo
+  -- `tools/list` solo anuncia lo que el token puede usar de verdad. Un ámbito
+  -- concedido con el interruptor apagado no se anuncia: anunciarlo haría que
+  -- el agente intente la herramienta y choque.
+  perform guardar_ajustes_mcp(v_org, false, false, 20);
+
+  v_res := mcp_ambitos(v_hash);
+  perform assert_true(
+    (v_res ->> 'ok')::boolean
+    and v_res -> 'ambitos' = '["leer"]'::jsonb
+    and v_res ->> 'organizacion' = 'Org A'
+    and v_res ->> 'prefijo' = (select prefix from api_tokens where id = v_tok.id),
+    'con la escritura apagada, el saludo anuncia «leer» y nada más, aunque la llave tenga «escribir»');
+
+  perform guardar_ajustes_mcp(v_org, true, false, 20);
+  perform assert_true(
+    mcp_ambitos(v_hash) -> 'ambitos' = '["escribir", "leer"]'::jsonb,
+    'y encendida, los dos');
+
+  perform assert_true(
+    not has_function_privilege('authenticated', 'mcp_ambitos(text)', 'execute')
+    and has_function_privilege('service_role', 'mcp_ambitos(text)', 'execute'),
+    'el saludo tampoco lo puede pedir quien tiene sesión: también se hace pasar por el dueño');
+
+  perform revocar_api_token(v_tok.id, 'fin de la prueba');
+
+  perform assert_true(
+    mcp_ambitos(v_hash) ->> 'error' = 'token_revocado',
+    'y una llave revocada no saluda: el cliente se enterará al conectarse, no a la tercera herramienta');
+end $$;
+
+-- ------------------------------------------------- el token de la otra casa
+set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+
+do $$
+declare
+  v_orgb uuid;
+  v_tok  record;
+  v_res  jsonb;
+begin
+  select id into v_orgb from organizations where slug = 'org-b';
+
+  select * into v_tok from crear_api_token(v_orgb, 'Agente de la otra', array['leer']::api_scope[], 30);
+
+  v_res := mcp_llamar(encode(sha256(convert_to(v_tok.token, 'UTF8')), 'hex'),
+                      'cuanto_tengo', '{}'::jsonb);
+
+  perform assert_true(
+    (v_res ->> 'ok')::boolean
+    and jsonb_array_length(v_res -> 'datos' -> 'cuentas') = 0,
+    'el token de la otra organización contesta con sus cosas, que son ninguna: la organización la pone el token y no la petición');
+
+  perform assert_true(
+    v_res ->> 'organizacion' = 'Org B',
+    'y dice en voz alta de qué organización está hablando');
+end $$;
+
+-- -------------------------------------------------------------- el correo
+set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+
+do $$
+declare
+  v_org   uuid;
+  v_ent   uuid;
+  v_cli   uuid;
+  v_mudo  uuid;
+  v_doc   uuid;
+  v_otro  uuid;
+  v_tok   record;
+  v_hash  text;
+  v_res   jsonb;
+  v_envio uuid;
+begin
+  select id into v_org from organizations where slug = 'org-a';
+  select id into v_ent from legal_entities
+   where organization_id = v_org and legal_name = 'Entidad Uno';
+  select id into v_cli from clients
+   where organization_id = v_org and name = 'Cliente de las pruebas';
+
+  update clients set email = 'cliente@ejemplo.test' where id = v_cli;
+
+  insert into clients (organization_id, name) values (v_org, 'Cliente sin correo')
+  returning id into v_mudo;
+
+  -- Dos ventas vencidas y sin cobrar, una de cada cliente.
+  insert into billing_documents (
+    organization_id, legal_entity_id, direction, doc_type, series_number, client_id,
+    issue_date, due_date, currency_code, amount_net, amount_tax, amount_total)
+  values (v_org, v_ent, 'sale', 'invoice', 'F900-1', v_cli,
+          current_date - 40, current_date - 10, 'PEN', 1000, 180, 1180)
+  returning id into v_doc;
+
+  insert into billing_documents (
+    organization_id, legal_entity_id, direction, doc_type, series_number, client_id,
+    issue_date, due_date, currency_code, amount_net, amount_tax, amount_total)
+  values (v_org, v_ent, 'sale', 'invoice', 'F900-2', v_mudo,
+          current_date - 40, current_date - 10, 'PEN', 500, 90, 590)
+  returning id into v_otro;
+
+  select * into v_tok from crear_api_token(
+    v_org, 'Agente de cobranzas', array['leer', 'enviar_correo']::api_scope[], 30);
+  v_hash := encode(sha256(convert_to(v_tok.token, 'UTF8')), 'hex');
+
+  -- Con el correo apagado —que es como nace— no sale nada.
+  v_res := mcp_llamar(v_hash, 'escribirle_al_cliente',
+    jsonb_build_object('documento', v_doc, 'plantilla', 'factura_vencida'));
+  perform assert_true(
+    v_res ->> 'error' = 'correo_apagado',
+    'el envío de correos nace apagado, y el ámbito concedido no lo enciende');
+
+  -- Encender el correo sin remitente dejaría un envío que falla en Resend con
+  -- un mensaje que no explica nada.
+  perform assert_raises(
+    format('select guardar_ajustes_mcp(%L, false, true, 2, null)', v_org),
+    'falta_remitente',
+    'y no se puede encender sin una dirección de un dominio verificado');
+
+  perform guardar_ajustes_mcp(v_org, false, true, 2, 'facturacion@ejemplo.test', 'Nlima');
+
+  -- ------------------------------------------------- la plantilla que no cuadra
+  v_res := mcp_llamar(v_hash, 'escribirle_al_cliente',
+    jsonb_build_object('documento', v_doc, 'plantilla', 'gracias_por_el_pago'));
+  perform assert_true(
+    v_res ->> 'error' = 'la_plantilla_no_cuadra',
+    'no se agradece un pago que no llegó: la plantilla tiene que cuadrar con lo que dice la base');
+
+  v_res := mcp_llamar(v_hash, 'escribirle_al_cliente',
+    jsonb_build_object('documento', v_doc, 'plantilla', 'cuota_proxima'));
+  perform assert_true(
+    v_res ->> 'error' = 'la_plantilla_no_cuadra',
+    'ni se avisa de un vencimiento que ya pasó: eso es un reclamo y se llama de otra manera');
+
+  -- --------------------------------------------------- el cliente sin correo
+  v_res := mcp_llamar(v_hash, 'escribirle_al_cliente',
+    jsonb_build_object('documento', v_otro, 'plantilla', 'factura_vencida'));
+  perform assert_true(
+    v_res ->> 'error' = 'cliente_sin_correo',
+    'a un cliente sin correo en su ficha no se le escribe, y el agente no puede inventarle uno');
+
+  -- -------------------------------------------------------- el envío que sí
+  v_res := mcp_llamar(v_hash, 'escribirle_al_cliente',
+    jsonb_build_object('documento', v_doc, 'plantilla', 'factura_vencida',
+                       'destinatario', 'otro@sitio.ajeno'));
+
+  perform assert_true(
+    (v_res ->> 'ok')::boolean
+    and v_res -> 'datos' ->> 'destinatario' = 'cliente@ejemplo.test',
+    'el destinatario sale de la ficha del cliente y el que mande el agente se ignora: no hay parámetro donde decirlo (freno 9)');
+
+  v_envio := (v_res -> 'datos' ->> 'envio_id')::uuid;
+
+  perform assert_true(
+    (select estado = 'preparado' and resend_id is null and api_token_id = v_tok.id
+       from email_sends where id = v_envio),
+    'la fila se escribe ANTES de llamar a Resend: un envío que se cae por la mitad deja rastro igual');
+
+  perform assert_true(
+    (v_res -> 'datos' -> 'datos' ->> 'pendiente') = '1180.00'
+    and (v_res -> 'datos' -> 'datos' ->> 'dias')::int = 10,
+    'y los huecos de la plantilla los rellena la base: el agente no redacta cifras');
+
+  -- ------------------------------------------------------- el mismo, otra vez
+  v_res := mcp_llamar(v_hash, 'escribirle_al_cliente',
+    jsonb_build_object('documento', v_doc, 'plantilla', 'factura_vencida'));
+  perform assert_true(
+    v_res ->> 'error' = 'ya_se_mando',
+    'el mismo aviso del mismo documento no sale dos veces el mismo día, que es lo que hace un agente que reintenta');
+
+  -- cerrar el envío
+  v_res := mcp_llamar(v_hash, 'correo_resultado',
+    jsonb_build_object('envio', v_envio, 'resend_id', 're_12345', 'asunto', 'Factura F900-1 vencida'));
+
+  perform assert_true(
+    (select estado = 'enviado' and resend_id = 're_12345' and sent_at is not null
+       from email_sends where id = v_envio),
+    'y al cerrarlo queda su id de Resend, su asunto y su hora');
+
+  v_res := mcp_llamar(v_hash, 'correo_resultado',
+    jsonb_build_object('envio', v_envio, 'resend_id', 're_67890'));
+  perform assert_true(
+    v_res ->> 'error' = 'envio_ya_cerrado',
+    'un envío cerrado no se vuelve a cerrar con otro id');
+
+  -- ---------------------------------------------------------------- el tope
+  -- El tope de esta organización son dos y ya salió uno. El segundo entra y
+  -- el tercero no.
+  insert into billing_documents (
+    organization_id, legal_entity_id, direction, doc_type, series_number, client_id,
+    issue_date, due_date, currency_code, amount_net, amount_tax, amount_total)
+  values (v_org, v_ent, 'sale', 'invoice', 'F900-3', v_cli,
+          current_date - 40, current_date - 5, 'PEN', 200, 36, 236)
+  returning id into v_otro;
+
+  v_res := mcp_llamar(v_hash, 'escribirle_al_cliente',
+    jsonb_build_object('documento', v_otro, 'plantilla', 'factura_vencida'));
+  perform assert_true(
+    (v_res ->> 'ok')::boolean,
+    'precondición: el segundo correo del día entra');
+
+  insert into billing_documents (
+    organization_id, legal_entity_id, direction, doc_type, series_number, client_id,
+    issue_date, due_date, currency_code, amount_net, amount_tax, amount_total)
+  values (v_org, v_ent, 'sale', 'invoice', 'F900-4', v_cli,
+          current_date - 40, current_date - 3, 'PEN', 300, 54, 354)
+  returning id into v_otro;
+
+  v_res := mcp_llamar(v_hash, 'escribirle_al_cliente',
+    jsonb_build_object('documento', v_otro, 'plantilla', 'factura_vencida'));
+  perform assert_true(
+    v_res ->> 'error' = 'tope_de_correos',
+    'el tercero choca con el tope de la organización, que es por ventana de 24 horas y no por día de calendario');
+
+  -- ----------------------------------------------------------- la bitácora
+  perform assert_true(
+    (select count(*) from audit_log
+      where entity_table = 'api_tokens' and (after ? 'token_sha256' or before ? 'token_sha256')) = 0,
+    'y el hash de un token nunca llega a audit_log, que la lee cualquier miembro de la organización');
+
+  perform revocar_api_token(v_tok.id, 'fin de la prueba');
+end $$;
+
 reset request.jwt.claim.sub;
 
-select 'TODAS LAS PRUEBAS DE F1 A F6 PASARON · 284 aserciones' as resultado;
+select 'TODAS LAS PRUEBAS DE F1 A F6 PASARON · 354 aserciones' as resultado;
