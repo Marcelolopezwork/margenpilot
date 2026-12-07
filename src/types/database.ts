@@ -4,6 +4,9 @@
 // excepción del 6/11: las tablas de F3 que estaban escritas a mano porque el
 // token del CLI no podía con el endpoint de tipos vuelven a salir de la
 // fuente, y con ellas `revenue_targets` y `guardar_metas`.
+//
+// Regenerado el 7/12/2026 con `quote_share_links`, `email_drafts`, las
+// columnas nuevas de `email_sends` y `propuesta_publica()`.
 export type Json =
   | string
   | number
@@ -18,12 +21,37 @@ export type Database = {
   __InternalSupabase: {
     PostgrestVersion: "14.18";
   };
+  graphql_public: {
+    Tables: {
+      [_ in never]: never;
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json;
+          operationName?: string;
+          query?: string;
+          variables?: Json;
+        };
+        Returns: Json;
+      };
+    };
+    Enums: {
+      [_ in never]: never;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
   public: {
     Tables: {
       api_token_calls: {
         Row: {
           api_token_id: string;
-          argumentos: Json;
+          argumentos: NonNullable<Json>;
           created_at: string;
           error_code: string | null;
           herramienta: string;
@@ -32,8 +60,26 @@ export type Database = {
           resultado: string;
         };
         ComputedFields: never;
-        Insert: never;
-        Update: never;
+        Insert: {
+          api_token_id: string;
+          argumentos?: NonNullable<Json>;
+          created_at?: string;
+          error_code?: string | null;
+          herramienta: string;
+          id?: string;
+          organization_id: string;
+          resultado: string;
+        };
+        Update: {
+          api_token_id?: string;
+          argumentos?: NonNullable<Json>;
+          created_at?: string;
+          error_code?: string | null;
+          herramienta?: string;
+          id?: string;
+          organization_id?: string;
+          resultado?: string;
+        };
         Relationships: [
           {
             foreignKeyName: "api_token_calls_api_token_id_fkey";
@@ -52,16 +98,12 @@ export type Database = {
         ];
       };
       api_tokens: {
-        // `token_sha256` NO está en esta fila, y no es un olvido: el `grant`
-        // de la tabla es por columnas y `authenticated` no la puede leer. Si
-        // estuviera aquí, el tipo invitaría a pedirla y la base contestaría
-        // «permission denied» en ejecución.
         Row: {
           created_at: string;
           created_by: string;
           expires_at: string;
           id: string;
-          is_revoked: boolean;
+          is_revoked: boolean | null;
           last_used_at: string | null;
           name: string;
           organization_id: string;
@@ -70,10 +112,41 @@ export type Database = {
           revoked_at: string | null;
           revoked_by: string | null;
           scopes: Database["public"]["Enums"]["api_scope"][];
+          token_sha256: string;
         };
         ComputedFields: never;
-        Insert: never;
-        Update: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string;
+          expires_at: string;
+          id?: string;
+          is_revoked?: never;
+          last_used_at?: string | null;
+          name: string;
+          organization_id: string;
+          prefix: string;
+          revoke_reason?: string | null;
+          revoked_at?: string | null;
+          revoked_by?: string | null;
+          scopes: Database["public"]["Enums"]["api_scope"][];
+          token_sha256: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          expires_at?: string;
+          id?: string;
+          is_revoked?: never;
+          last_used_at?: string | null;
+          name?: string;
+          organization_id?: string;
+          prefix?: string;
+          revoke_reason?: string | null;
+          revoked_at?: string | null;
+          revoked_by?: string | null;
+          scopes?: Database["public"]["Enums"]["api_scope"][];
+          token_sha256?: string;
+        };
         Relationships: [
           {
             foreignKeyName: "api_tokens_organization_id_fkey";
@@ -1029,25 +1102,151 @@ export type Database = {
         };
         Relationships: [];
       };
+      email_drafts: {
+        Row: {
+          api_token_id: string | null;
+          asunto: string;
+          caduca_at: string;
+          client_id: string;
+          created_at: string;
+          cuerpo: string;
+          descartado_at: string | null;
+          destinatario: string;
+          enviado_como: string | null;
+          id: string;
+          organization_id: string;
+          quote_id: string;
+          share_link_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          api_token_id?: string | null;
+          asunto: string;
+          caduca_at?: string;
+          client_id: string;
+          created_at?: string;
+          cuerpo: string;
+          descartado_at?: string | null;
+          destinatario: string;
+          enviado_como?: string | null;
+          id?: string;
+          organization_id: string;
+          quote_id: string;
+          share_link_id?: string | null;
+        };
+        Update: {
+          api_token_id?: string | null;
+          asunto?: string;
+          caduca_at?: string;
+          client_id?: string;
+          created_at?: string;
+          cuerpo?: string;
+          descartado_at?: string | null;
+          destinatario?: string;
+          enviado_como?: string | null;
+          id?: string;
+          organization_id?: string;
+          quote_id?: string;
+          share_link_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "email_drafts_api_token_id_fkey";
+            columns: ["api_token_id"];
+            isOneToOne: false;
+            referencedRelation: "api_tokens";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "email_drafts_client_id_organization_id_fkey";
+            columns: ["client_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "clients";
+            referencedColumns: ["id", "organization_id"];
+          },
+          {
+            foreignKeyName: "email_drafts_enviado_como_fkey";
+            columns: ["enviado_como"];
+            isOneToOne: false;
+            referencedRelation: "email_sends";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "email_drafts_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "email_drafts_quote_id_organization_id_fkey";
+            columns: ["quote_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "quotes";
+            referencedColumns: ["id", "organization_id"];
+          },
+          {
+            foreignKeyName: "email_drafts_share_link_id_fkey";
+            columns: ["share_link_id"];
+            isOneToOne: false;
+            referencedRelation: "quote_share_links";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       email_sends: {
         Row: {
           api_token_id: string | null;
           asunto: string | null;
-          billing_document_id: string;
+          billing_document_id: string | null;
           client_id: string;
           created_at: string;
+          cuerpo: string | null;
           destinatario: string;
           error: string | null;
           estado: Database["public"]["Enums"]["email_estado"];
           id: string;
           organization_id: string;
-          plantilla: Database["public"]["Enums"]["email_template"];
+          plantilla: Database["public"]["Enums"]["email_template"] | null;
+          quote_id: string | null;
           resend_id: string | null;
           sent_at: string | null;
         };
         ComputedFields: never;
-        Insert: never;
-        Update: never;
+        Insert: {
+          api_token_id?: string | null;
+          asunto?: string | null;
+          billing_document_id?: string | null;
+          client_id: string;
+          created_at?: string;
+          cuerpo?: string | null;
+          destinatario: string;
+          error?: string | null;
+          estado?: Database["public"]["Enums"]["email_estado"];
+          id?: string;
+          organization_id: string;
+          plantilla?: Database["public"]["Enums"]["email_template"] | null;
+          quote_id?: string | null;
+          resend_id?: string | null;
+          sent_at?: string | null;
+        };
+        Update: {
+          api_token_id?: string | null;
+          asunto?: string | null;
+          billing_document_id?: string | null;
+          client_id?: string;
+          created_at?: string;
+          cuerpo?: string | null;
+          destinatario?: string;
+          error?: string | null;
+          estado?: Database["public"]["Enums"]["email_estado"];
+          id?: string;
+          organization_id?: string;
+          plantilla?: Database["public"]["Enums"]["email_template"] | null;
+          quote_id?: string | null;
+          resend_id?: string | null;
+          sent_at?: string | null;
+        };
         Relationships: [
           {
             foreignKeyName: "email_sends_api_token_id_fkey";
@@ -1068,6 +1267,20 @@ export type Database = {
             columns: ["client_id", "organization_id"];
             isOneToOne: false;
             referencedRelation: "clients";
+            referencedColumns: ["id", "organization_id"];
+          },
+          {
+            foreignKeyName: "email_sends_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "email_sends_quote_fk";
+            columns: ["quote_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "quotes";
             referencedColumns: ["id", "organization_id"];
           },
         ];
@@ -1433,10 +1646,31 @@ export type Database = {
           remitente_nombre: string | null;
           updated_at: string;
           updated_by: string;
+          url_publica: string | null;
         };
         ComputedFields: never;
-        Insert: never;
-        Update: never;
+        Insert: {
+          correo_habilitado?: boolean;
+          correos_por_dia?: number;
+          escritura_habilitada?: boolean;
+          organization_id: string;
+          remitente?: string | null;
+          remitente_nombre?: string | null;
+          updated_at?: string;
+          updated_by?: string;
+          url_publica?: string | null;
+        };
+        Update: {
+          correo_habilitado?: boolean;
+          correos_por_dia?: number;
+          escritura_habilitada?: boolean;
+          organization_id?: string;
+          remitente?: string | null;
+          remitente_nombre?: string | null;
+          updated_at?: string;
+          updated_by?: string;
+          url_publica?: string | null;
+        };
         Relationships: [
           {
             foreignKeyName: "mcp_settings_organization_id_fkey";
@@ -2175,6 +2409,78 @@ export type Database = {
             columns: ["service_id", "organization_id"];
             isOneToOne: false;
             referencedRelation: "services";
+            referencedColumns: ["id", "organization_id"];
+          },
+        ];
+      };
+      quote_share_links: {
+        Row: {
+          api_token_id: string | null;
+          created_at: string;
+          expires_at: string;
+          id: string;
+          organization_id: string;
+          quote_id: string;
+          quote_version_id: string;
+          revoked_at: string | null;
+          token_sha256: string;
+          vista_por_ultima_vez: string | null;
+          vistas: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          api_token_id?: string | null;
+          created_at?: string;
+          expires_at: string;
+          id?: string;
+          organization_id: string;
+          quote_id: string;
+          quote_version_id: string;
+          revoked_at?: string | null;
+          token_sha256: string;
+          vista_por_ultima_vez?: string | null;
+          vistas?: number;
+        };
+        Update: {
+          api_token_id?: string | null;
+          created_at?: string;
+          expires_at?: string;
+          id?: string;
+          organization_id?: string;
+          quote_id?: string;
+          quote_version_id?: string;
+          revoked_at?: string | null;
+          token_sha256?: string;
+          vista_por_ultima_vez?: string | null;
+          vistas?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "quote_share_links_api_token_id_fkey";
+            columns: ["api_token_id"];
+            isOneToOne: false;
+            referencedRelation: "api_tokens";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "quote_share_links_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "quote_share_links_quote_id_organization_id_fkey";
+            columns: ["quote_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "quotes";
+            referencedColumns: ["id", "organization_id"];
+          },
+          {
+            foreignKeyName: "quote_share_links_quote_version_id_organization_id_fkey";
+            columns: ["quote_version_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "quote_versions";
             referencedColumns: ["id", "organization_id"];
           },
         ];
@@ -3465,6 +3771,20 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      crear_api_token: {
+        Args: {
+          p_dias?: number;
+          p_nombre: string;
+          p_org: string;
+          p_scopes: Database["public"]["Enums"]["api_scope"][];
+        };
+        Returns: {
+          caduca: string;
+          id: string;
+          prefijo: string;
+          token: string;
+        }[];
+      };
       crear_movimiento_desde_linea: {
         Args: {
           p_category?: string;
@@ -3507,21 +3827,6 @@ export type Database = {
           isOneToOne: false;
           isSetofReturn: true;
         };
-      };
-      crear_api_token: {
-        Args: {
-          p_dias?: number;
-          p_nombre: string;
-          p_org: string;
-          p_scopes: Database["public"]["Enums"]["api_scope"][];
-        };
-        Returns: {
-          caduca: string;
-          id: string;
-          prefijo: string;
-          /** En claro y una sola vez. No se puede volver a pedir. */
-          token: string;
-        }[];
       };
       create_organization: {
         Args: { p_currency?: string; p_name: string };
@@ -3604,6 +3909,7 @@ export type Database = {
           p_org: string;
           p_remitente?: string;
           p_remitente_nombre?: string;
+          p_url_publica?: string;
         };
         Returns: {
           correo_habilitado: boolean;
@@ -3614,6 +3920,7 @@ export type Database = {
           remitente_nombre: string | null;
           updated_at: string;
           updated_by: string;
+          url_publica: string | null;
         }[];
         SetofOptions: {
           from: "*";
@@ -3808,7 +4115,13 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      mcp_ambitos: { Args: { p_hash: string }; Returns: Json };
+      mcp_llamar: {
+        Args: { p_args?: Json; p_hash: string; p_herramienta: string };
+        Returns: Json;
+      };
       next_quote_number: { Args: { p_entity: string }; Returns: string };
+      propuesta_publica: { Args: { p_token: string }; Returns: Json };
       quitar_horas: { Args: { p_entry: string }; Returns: undefined };
       quitar_previsto: { Args: { p_item: string }; Returns: undefined };
       recalc_quote_line_price: { Args: { p_line: string }; Returns: number };
@@ -4048,7 +4361,7 @@ export type Database = {
           created_by: string;
           expires_at: string;
           id: string;
-          is_revoked: boolean;
+          is_revoked: boolean | null;
           last_used_at: string | null;
           name: string;
           organization_id: string;
@@ -4057,7 +4370,14 @@ export type Database = {
           revoked_at: string | null;
           revoked_by: string | null;
           scopes: Database["public"]["Enums"]["api_scope"][];
+          token_sha256: string;
         }[];
+        SetofOptions: {
+          from: "*";
+          to: "api_tokens";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
       };
       saldar_previsto: {
         Args: {
@@ -4131,7 +4451,8 @@ export type Database = {
       document_type:
         "invoice" | "boleta" | "receipt" | "note" | "credit_note" | "other";
       email_estado: "preparado" | "enviado" | "fallo";
-      email_template: "factura_vencida" | "cuota_proxima" | "gracias_por_el_pago";
+      email_template:
+        "factura_vencida" | "cuota_proxima" | "gracias_por_el_pago";
       flow_class:
         "operating" | "non_operating" | "internal_transfer" | "opening";
       fx_rate_kind: "closing" | "official" | "manual";
@@ -4274,6 +4595,9 @@ export type CompositeTypes<
     : never;
 
 export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
   public: {
     Enums: {
       account_kind: ["bank", "cash", "wallet", "card"],

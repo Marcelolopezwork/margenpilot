@@ -133,6 +133,22 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
     },
   },
   {
+    nombre: 'seguimiento',
+    ambito: 'leer',
+    descripcion:
+      'El pipeline visto desde lo que hay que hacer, en cuatro listas: cotizaciones emitidas que llevan días sin respuesta, facturas vencidas con saldo, cuotas que vienen y todavía no se han facturado, y cotizaciones aprobadas que siguen sin cronograma. De cada cotización viene cuántas veces se abrió el enlace de la propuesta: «se la mandamos hace cuatro días y no la ha abierto» y «la abrió tres veces» son dos conversaciones distintas. Cero vistas no prueba que no la hayan visto, solo que no la abrieron por un enlace de aquí.',
+    esquema: {
+      type: 'object',
+      properties: {
+        dias: {
+          type: 'integer',
+          description: 'Desde cuántos días de silencio contar una cotización. Por omisión, 3.',
+        },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
     nombre: 'anotar_movimiento',
     ambito: 'escribir',
     descripcion:
@@ -465,6 +481,24 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
     },
   },
   {
+    nombre: 'enlace_de_propuesta',
+    ambito: 'escribir',
+    descripcion:
+      'Da una dirección con la que el cliente puede abrir la propuesta de una cotización emitida sin tener cuenta en el CRM. Enseña precios; no enseña costos ni margen, porque el retrato congelado no los lleva. **La dirección se devuelve una sola vez**: la base guarda su huella, no la dirección, así que si se pierde hay que acuñar otra. Caduca, y se puede anular. Para mandarla por correo no hace falta esto: «preparar_correo» ya pone el enlace dentro del mensaje.',
+    esquema: {
+      type: 'object',
+      properties: {
+        cotizacion: { type: 'string', description: 'Identificador de la cotización.' },
+        dias: {
+          type: 'integer',
+          description: 'Cuántos días vale el enlace, de 1 a 180. Por omisión, 30.',
+        },
+      },
+      required: ['cotizacion'],
+      additionalProperties: false,
+    },
+  },
+  {
     nombre: 'escribirle_al_cliente',
     ambito: 'enviar_correo',
     descripcion:
@@ -479,6 +513,47 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
         },
       },
       required: ['documento', 'plantilla'],
+      additionalProperties: false,
+    },
+  },
+  {
+    nombre: 'preparar_correo',
+    ambito: 'enviar_correo',
+    descripcion:
+      'Escribe el correo con el que se le manda a un cliente la propuesta de una cotización emitida, y **no lo manda**: devuelve el asunto y el cuerpo exactos que saldrían. Aquí el texto lo escribes tú, con lo que se haya conversado; lo que no eliges es a quién va —la dirección sale de la ficha del cliente—, ni el enlace a la propuesta, ni la firma: eso lo pone el servidor al final. Un mensaje que traiga una dirección «http» o «www» se rechaza. Enséñale el asunto y el cuerpo a quien manda, palabra por palabra y sin resumirlos, y solo si dice que sí llama a «enviar_correo_preparado». El borrador caduca en un día.',
+    esquema: {
+      type: 'object',
+      properties: {
+        cotizacion: { type: 'string', description: 'Identificador de la cotización emitida.' },
+        asunto: { type: 'string', description: 'El asunto del correo. Hasta 150 caracteres.' },
+        mensaje: {
+          type: 'string',
+          description:
+            'El cuerpo que escribes tú, sin enlaces y sin firma. Hasta 4000 caracteres.',
+        },
+        dias: {
+          type: 'integer',
+          description: 'Cuántos días vale el enlace de la propuesta. Por omisión, 30.',
+        },
+      },
+      required: ['cotizacion', 'asunto', 'mensaje'],
+      additionalProperties: false,
+    },
+  },
+  {
+    nombre: 'enviar_correo_preparado',
+    ambito: 'enviar_correo',
+    descripcion:
+      'Manda un borrador que ya se preparó y que ya se aprobó. **No recibe texto, solo el identificador del borrador**, y eso es a propósito: así el «sí» de quien manda es un sí a un texto que leyó, no a un resumen tuyo. Sale tal cual se preparó. Un correo enviado no se recoge. Si el borrador tiene más de un día, o si se preparó otro de la misma cotización después, hay que volver a prepararlo.',
+    esquema: {
+      type: 'object',
+      properties: {
+        borrador: {
+          type: 'string',
+          description: 'El «borrador_id» que devolvió «preparar_correo».',
+        },
+      },
+      required: ['borrador'],
       additionalProperties: false,
     },
   },

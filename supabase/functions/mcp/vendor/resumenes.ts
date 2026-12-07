@@ -555,6 +555,39 @@ export function resumirEscritura(herramienta: string, datos: Record<string, unkn
           `atado a su documento.`,
         datos,
       };
+
+    case 'enlace_de_propuesta':
+      return {
+        texto:
+          `Enlace de la propuesta ${dicho('numero')} (versión ${dicho('version')}):\n` +
+          `${dicho('url')}\n\n` +
+          `Caduca el ${dicho('caduca')}. Esto se enseña UNA vez: la base guarda su huella, ` +
+          `no el enlace, así que si se pierde hay que acuñar otro. Quien lo tenga ve los ` +
+          `precios; no ve costos ni margen.`,
+        datos,
+      };
+
+    // El texto completo va en el resumen y no solo en los datos, y es la pieza
+    // que sostiene todo el permiso: quien aprueba tiene que poder leer lo que
+    // va a salir sin que nadie se lo cuente con sus palabras.
+    case 'preparar_correo':
+      return {
+        texto:
+          `PREPARADO, SIN ENVIAR. Enséñale esto tal cual a quien manda, sin resumirlo, ` +
+          `y solo si dice que sí llama a «enviar_correo_preparado» con el borrador ` +
+          `${dicho('borrador_id')}.\n\n` +
+          `Para: ${dicho('cliente')} <${dicho('destinatario')}>\n` +
+          `Asunto: ${dicho('asunto')}\n` +
+          `--- cuerpo, palabra por palabra ---\n${dicho('cuerpo')}\n` +
+          `--- fin del cuerpo ---\n\n` +
+          `El borrador caduca en un día. Lo que salga será exactamente este texto.`,
+        datos,
+      };
+
+    // `enviar_correo_preparado` no aparece aquí a propósito: no pasa por este
+    // resumen. Su respuesta la escribe `mandarCorreo` en la Edge Function,
+    // que es la única que sabe si Resend aceptó.
+
     default:
       return { texto: 'Hecho.', datos };
   }

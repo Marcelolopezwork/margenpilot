@@ -32,6 +32,9 @@ Antes de lo práctico, lo que hay que tener claro:
 | El correo no tiene parámetro de destinatario | Que un agente invente a quién escribirle |
 | La plantilla tiene que cuadrar con lo que dice el documento | Un reclamo a quien ya pagó |
 | Un tope de correos por 24 horas, y el mismo aviso no sale dos veces al día | Un agente que reintenta porque no entendió la respuesta |
+| Preparar un correo y enviarlo son dos herramientas, y la que envía no recibe texto | Que el «sí» sea a un resumen y no a lo que va a salir |
+| En el cuerpo que escribe el agente no se admiten direcciones web | Un «haz clic aquí» que lleva a otro sitio |
+| El enlace de una propuesta caduca, se anula y se guarda hasheado | Que una propuesta quede abierta en internet para siempre |
 
 ---
 
@@ -104,6 +107,23 @@ no aparecen, para que el agente no lo intente.
 | `buscar_cliente` | El identificador de un cliente por nombre o RUC |
 | `mi_catalogo` | **Todos** los identificadores del negocio, en una llamada |
 | `ver_cotizacion` | Una cotización entera: líneas, totales, margen y cronograma |
+| `seguimiento` | El pipeline visto desde lo que hay que hacer, en cuatro listas |
+
+`seguimiento` es el radar: cotizaciones emitidas que llevan días sin respuesta,
+facturas de venta vencidas con saldo, cuotas que vienen y todavía no se han
+facturado, y cotizaciones aprobadas que siguen sin cronograma. De cada
+cotización viene **cuántas veces se abrió el enlace de su propuesta**, que es
+el dato que convierte «tengo tres cotizaciones enviadas» en «a Nova Café se la
+mandamos hace cuatro días y no la ha abierto». Cero vistas no prueba que no la
+hayan visto: prueba que no la abrieron por un enlace de aquí.
+
+Dos cosas que esta lista hace a propósito y conviene saber. Las facturas
+vencidas son solo las de **venta**: una factura de proveedor vencida es algo
+que debes tú, y no tiene sentido que aparezca en una lista desde la que se le
+reclama a alguien. Y las cuotas salen aunque no tengan cotización detrás: las
+que se anotan a mano en *Lo que viene* tienen `quote_id` nulo, y con un `join`
+interno —como estuvo escrito durante una hora— desaparecían de la lista sin dar
+ningún error. Una lista corta de más es el peor error posible en un radar.
 
 `ver_cotizacion` existe por un motivo concreto. Un agente armó una cotización
 completa por MCP y después, para decir cuánto sumaba, **rehízo la aritmética
@@ -163,6 +183,7 @@ periodo el mismo que el lente «El mes», y los dos márgenes el mismo que
 | `mover_cotizacion` | Enviada, en negociación, aprobada, rechazada, caducada |
 | `poner_cronograma` | En cuántas cuotas se cobra. La suma tiene que dar el total |
 | `emitir_documento` | La factura o boleta de una cuota |
+| `enlace_de_propuesta` | Una dirección con la que el cliente abre la propuesta sin cuenta |
 
 **Emitir no es enviar.** `emitir_cotizacion` congela la versión y deja el
 estado en «enviada» sin que salga ningún correo. Confunde, y se sabe: a un
@@ -218,7 +239,30 @@ ni el PDF: la propuesta la dibuja la pantalla y el PDF sale de imprimirla, así
 que un segundo dibujo por API acabaría enseñando otra cosa. Lo que sí da
 `ver_cotizacion` es la ruta de la propuesta, para pasársela a una persona.
 
+#### La propuesta que abre el cliente
+
+`enlace_de_propuesta` devuelve una dirección del tipo
+`https://tu-dominio/p/<64 hexadecimales>`. La abre cualquiera que la tenga, sin
+cuenta y sin que se le pida nada, y enseña **la misma propuesta** que imprime el
+CRM: es el mismo componente, no un segundo diseño dibujado aparte, porque dos
+dibujos del mismo documento se desincronizan y nadie se entera.
+
+Lo que sale por ahí son los precios que el cliente ya vio. **No salen costos ni
+margen**, y no porque la pantalla los esconda: el retrato congelado no los
+lleva, viven en `quote_version_costs`, que la función pública no mira.
+
+La dirección se enseña **una sola vez**: lo guardado es su `sha256`, igual que
+con los tokens de agente. Caduca —30 días por omisión, hasta 180—, se puede
+anular, y cuenta las veces que se abrió. Acuñar una nueva no mata las
+anteriores: eso rompería el correo que el cliente ya tiene en su bandeja.
+
+El dominio sale de **Ajustes → Agentes → «Dirección de la app»**. Si está
+vacío, la herramienta se niega y lo dice con ese nombre, en vez de inventarse
+un dominio.
+
 ### Ámbito `enviar_correo`
+
+#### Los tres avisos de cobranza
 
 `escribirle_al_cliente` con un documento y una de tres plantillas:
 
@@ -226,10 +270,46 @@ que un segundo dibujo por API acabaría enseñando otra cosa. Lo que sí da
 - `cuota_proxima` · solo si el plazo está por llegar y queda saldo
 - `gracias_por_el_pago` · solo si de ese documento entró algo
 
-El agente no escribe el cuerpo y no elige el destinatario: la dirección sale de
-`clients.email` de tu organización y los huecos los rellena la base. Es texto
-sin HTML, así que no puede llevar un enlace disfrazado ni un píxel de
-seguimiento.
+Aquí el agente no escribe el cuerpo: lo redactan tres plantillas fijas y los
+huecos los rellena la base. Es texto sin HTML, así que no puede llevar un
+enlace disfrazado ni un píxel de seguimiento.
+
+#### El correo de propuesta, que sí lo escribe el agente
+
+Para el seguimiento comercial la regla de arriba no servía, y hay que decirlo
+sin disimulo: **el cuerpo de este correo lo redacta el agente**. Un recordatorio
+de pago y un «lo que conversamos el martes» no son el mismo género, y una
+plantilla fija no puede recoger lo que se habló en una reunión. Es una decisión
+del dueño del negocio, tomada a sabiendas.
+
+Lo que **no** se movió es todo lo demás, y es donde está el diseño:
+
+| Pieza | Quién la decide |
+|---|---|
+| El destinatario | La ficha del cliente. Nunca un argumento, en ninguna herramienta |
+| El enlace a la propuesta | El servidor, al final del cuerpo |
+| La firma | El servidor, con el nombre de Ajustes → Agentes |
+| El texto | El agente — **esto es lo nuevo** |
+
+Y son **dos** herramientas, no una:
+
+1. `preparar_correo` recibe la cotización, un asunto y un mensaje, y devuelve el
+   asunto y el cuerpo **exactos** que saldrían. No manda nada. Un mensaje que
+   traiga `http://`, `https://` o `www.` se rechaza: si la prosa pudiera traer
+   direcciones, el freno del destinatario no serviría de nada, porque bastaría
+   un «haz clic aquí» apuntando a cualquier sitio.
+2. `enviar_correo_preparado` recibe **solo el identificador del borrador**. No
+   recibe texto.
+
+Esa separación es el permiso. Entre las dos llamadas va el «sí» de una persona,
+y como la segunda no puede tocar el texto, ese sí es un sí a algo que esa
+persona leyó, no a un resumen que le contó el agente. El borrador caduca en un
+día, y preparar otro de la misma cotización descarta el anterior: dos
+borradores vivos del mismo documento es la receta para aprobar uno y mandar el
+otro.
+
+Los borradores no gastan cupo del tope diario. Viven en su propia tabla, y la
+razón es sencilla: un borrador que nadie aprueba no es un correo.
 
 ## 5. Lo que tienes que poner tú (Resend)
 

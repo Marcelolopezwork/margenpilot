@@ -27,6 +27,7 @@ import Previstos from './pages/finanzas/Previstos';
 import Conciliacion from './pages/finanzas/Conciliacion';
 import Propuesta from './pages/comercial/Propuesta';
 import PropuestaEmitida from './pages/comercial/PropuestaEmitida';
+import PropuestaCompartida from './pages/comercial/PropuestaCompartida';
 import CategoriasServicio from './pages/catalogo/CategoriasServicio';
 import Costos from './pages/catalogo/Costos';
 import Servicios from './pages/catalogo/Servicios';
@@ -57,9 +58,24 @@ export default function App() {
   if (!isConfigured) return <Setup />;
 
   return (
-    <SessionProvider>
-      <ConSesion />
-    </SessionProvider>
+    <Routes>
+      {/*
+        La propuesta compartida va ANTES de la sesión, y por eso está aquí y no
+        abajo con las demás: quien abre este enlace es el cliente, que no tiene
+        cuenta. Si cayera dentro del árbol con sesión, `ConSesion` lo mandaría a
+        /entrar y vería una pantalla de acceso en vez de la propuesta que le
+        acabamos de mandar.
+      */}
+      <Route path="/p/:token" element={<PropuestaCompartida />} />
+      <Route
+        path="*"
+        element={
+          <SessionProvider>
+            <ConSesion />
+          </SessionProvider>
+        }
+      />
+    </Routes>
   );
 }
 

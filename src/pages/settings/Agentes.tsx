@@ -80,7 +80,9 @@ export default function Agentes() {
     queryFn: async () => {
       const { data, error } = await requireSupabase()
         .from('mcp_settings')
-        .select('escritura_habilitada, correo_habilitado, correos_por_dia, remitente, remitente_nombre')
+        .select(
+          'escritura_habilitada, correo_habilitado, correos_por_dia, remitente, remitente_nombre, url_publica',
+        )
         .eq('organization_id', organizacion.id)
         .maybeSingle();
       if (error) throw error;
@@ -161,6 +163,7 @@ export default function Agentes() {
       porDia?: number;
       remitente?: string;
       remitenteNombre?: string;
+      urlPublica?: string;
     }) => {
       const actual = ajustes.data;
       // Los dos textos solo se mandan si traen algo: la puerta hace
@@ -169,6 +172,7 @@ export default function Agentes() {
       // mandar `undefined` por el hueco.
       const remitente = (cambio.remitente ?? actual?.remitente ?? '').trim();
       const firma = (cambio.remitenteNombre ?? actual?.remitente_nombre ?? '').trim();
+      const direccion = (cambio.urlPublica ?? actual?.url_publica ?? '').trim();
 
       const { error } = await requireSupabase().rpc('guardar_ajustes_mcp', {
         p_org: organizacion.id,
@@ -177,6 +181,7 @@ export default function Agentes() {
         p_correos_por_dia: cambio.porDia ?? actual?.correos_por_dia ?? 20,
         ...(remitente === '' ? {} : { p_remitente: remitente }),
         ...(firma === '' ? {} : { p_remitente_nombre: firma }),
+        ...(direccion === '' ? {} : { p_url_publica: direccion }),
       });
       if (error) throw error;
     },
@@ -298,7 +303,7 @@ export default function Agentes() {
           </div>
 
           <form
-            className="flex flex-col gap-4 border-t border-linea pt-4 sm:flex-row sm:items-end"
+            className="flex flex-col gap-4 border-t border-linea pt-4"
             onSubmit={(e) => {
               e.preventDefault();
               const datos = new FormData(e.currentTarget);
@@ -311,9 +316,11 @@ export default function Agentes() {
                 remitente: String(datos.get('remitente') ?? ''),
                 remitenteNombre: String(datos.get('remitenteNombre') ?? ''),
                 porDia: Number(datos.get('porDia') ?? porDia),
+                urlPublica: String(datos.get('urlPublica') ?? ''),
               });
             }}
           >
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
             <div className="flex-1">
               <Campo
                 etiqueta="Remitente"
@@ -343,9 +350,29 @@ export default function Agentes() {
                 ayuda="Por 24 horas."
               />
             </div>
-            <Boton type="submit" disabled={guardarAjustes.isPending}>
-              Guardar
-            </Boton>
+            </div>
+
+            {/*
+              En su propia fila porque no es cosa del remitente: es la
+              dirección con la que un cliente abre la propuesta que le
+              mandamos. Si está vacía, el agente no puede acuñar enlaces y lo
+              dice con ese nombre, el de este campo.
+            */}
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+              <div className="flex-1">
+                <Campo
+                  etiqueta="Dirección de la app"
+                  name="urlPublica"
+                  type="url"
+                  defaultValue={ajustes.data?.url_publica ?? ''}
+                  placeholder="https://crm.tudominio.com"
+                  ayuda="Desde aquí abre el cliente la propuesta. Solo el dominio, sin barra al final."
+                />
+              </div>
+              <Boton type="submit" disabled={guardarAjustes.isPending}>
+                Guardar
+              </Boton>
+            </div>
           </form>
         </div>
 

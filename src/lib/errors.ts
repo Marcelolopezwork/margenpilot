@@ -104,6 +104,23 @@ function conCifras(bruto: string): string | null {
 
 /** Prefijos con traducción fija. Son exclusivos entre sí, el orden no importa. */
 const FIJOS: readonly (readonly [string, string])[] = [
+  // Estos tres los lee un cliente, no Marcelo: salen en la propuesta que se
+  // abre con un enlace, en una pantalla donde no hay menú ni ayuda ni a quién
+  // preguntarle. Así que dicen qué pasó y qué hacer, sin nombrar el CRM, sin
+  // hablar de tokens y sin pedir disculpas por algo que no es culpa de quien
+  // lo lee.
+  [
+    'enlace_invalido',
+    'Este enlace no es válido. Puede estar cortado por el camino: cópialo completo desde el correo, o pídele uno nuevo a quien te lo mandó.',
+  ],
+  [
+    'enlace_caducado',
+    'Este enlace venció. Pídele uno nuevo a quien te lo mandó y lo vuelves a abrir.',
+  ],
+  [
+    'enlace_anulado',
+    'Este enlace se anuló, normalmente porque hay una versión más reciente de la propuesta. Pídesela a quien te lo mandó.',
+  ],
   [
     'currency_not_enabled',
     'Esa moneda no está habilitada en la organización. Habilítala primero en Configuración → Monedas.',

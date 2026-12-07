@@ -164,25 +164,47 @@ function resumir(herramienta: string, datos: Record<string, unknown>): Resumen {
  */
 async function mandarCorreo(
   hash: string,
+  herramienta: 'escribirle_al_cliente' | 'enviar_correo_preparado',
   argumentos: Record<string, unknown>,
 ): Promise<Record<string, unknown>> {
-  const reserva = await llamar(hash, 'escribirle_al_cliente', argumentos);
+  const reserva = await llamar(hash, herramienta, argumentos);
   if (!reserva.ok) return contenidoConError(`${reserva.error}: ${reserva.mensaje}`);
 
   const datos = reserva.datos as {
     envio_id: string;
-    plantilla: string;
+    tipo?: string;
+    plantilla?: string;
     destinatario: string;
     remitente: string | null;
     remitente_nombre: string | null;
-    datos: DatosDelCorreo;
+    asunto?: string;
+    cuerpo?: string;
+    datos?: DatosDelCorreo;
   };
 
-  if (!esPlantilla(datos.plantilla)) {
-    return contenidoConError(`plantilla_desconocida: «${datos.plantilla}» no es una plantilla.`);
+  // El texto llega de una de dos maneras y aquí no se escribe ninguna.
+  //
+  // Los avisos de cobranza traen plantilla y cifras: el cuerpo lo redacta una
+  // de las tres plantillas fijas, que viven en este lado porque son código y
+  // no datos. Un correo de propuesta llega ya escrito y ya aprobado, y se
+  // manda tal cual: si esta función le tocara una coma, lo que saldría no
+  // sería lo que alguien leyó, y entonces la aprobación no valdría nada.
+  let correo: { asunto: string; texto: string };
+
+  if (datos.tipo === 'libre') {
+    if (!datos.asunto || !datos.cuerpo) {
+      return contenidoConError(
+        'borrador_vacio: la base devolvió un borrador sin asunto o sin cuerpo y no se mandó nada.',
+      );
+    }
+    correo = { asunto: datos.asunto, texto: datos.cuerpo };
+  } else {
+    if (!esPlantilla(datos.plantilla) || !datos.datos) {
+      return contenidoConError(`plantilla_desconocida: «${datos.plantilla}» no es una plantilla.`);
+    }
+    correo = redactar(datos.plantilla, datos.datos, datos.remitente_nombre);
   }
 
-  const correo = redactar(datos.plantilla, datos.datos, datos.remitente_nombre);
   const remitente = datos.remitente ?? REMITENTE;
 
   const cerrar = async (campos: Record<string, unknown>) =>
@@ -230,7 +252,9 @@ async function mandarCorreo(
   return contenido(
     `Enviado a ${datos.destinatario}.\n` +
       `Asunto: ${correo.asunto}\n` +
-      `Plantilla: ${datos.plantilla}\n` +
+      (datos.tipo === 'libre'
+        ? `Texto aprobado antes de salir.\n`
+        : `Plantilla: ${datos.plantilla}\n`) +
       `Id de Resend: ${idDeResend}\n\n` +
       `Un correo enviado no se recoge. Queda registrado en Ajustes → Agentes.\n\n` +
       `--- lo que salió ---\n${correo.texto}`,
@@ -334,8 +358,14 @@ Deno.serve(async (peticion: Request): Promise<Response> => {
     );
   }
 
-  if (herramienta.nombre === 'escribirle_al_cliente') {
-    return json(resultado(que.id, await mandarCorreo(hash, que.argumentos)));
+  // Las dos únicas herramientas que acaban en una llamada a Resend. El resto
+  // —`preparar_correo` incluida, que devuelve el texto y no manda nada— va por
+  // el camino normal.
+  if (
+    herramienta.nombre === 'escribirle_al_cliente' ||
+    herramienta.nombre === 'enviar_correo_preparado'
+  ) {
+    return json(resultado(que.id, await mandarCorreo(hash, herramienta.nombre, que.argumentos)));
   }
 
   const r = await llamar(hash, herramienta.nombre, que.argumentos);

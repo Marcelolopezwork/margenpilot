@@ -128,6 +128,7 @@ describe('el catálogo de herramientas', () => {
       'buscar_cliente',
       'mi_catalogo',
       'ver_cotizacion',
+      'seguimiento',
     ]);
     expect(porAmbito('escribir')).toEqual([
       'anotar_movimiento',
@@ -146,8 +147,39 @@ describe('el catálogo de herramientas', () => {
       'emitir_documento',
       'anotar_horas',
       'actualizar_trabajo',
+      'enlace_de_propuesta',
     ]);
-    expect(porAmbito('enviar_correo')).toEqual(['escribirle_al_cliente']);
+    // Tres, y solo una de las tres manda algo al mundo por su cuenta:
+    // `preparar_correo` devuelve el texto y no sale nada, y
+    // `enviar_correo_preparado` no recibe texto, solo el identificador de lo
+    // que ya se leyó. Esa separación es el permiso, y si un día alguien la
+    // junta en una herramienta sola, falla aquí.
+    expect(porAmbito('enviar_correo')).toEqual([
+      'escribirle_al_cliente',
+      'preparar_correo',
+      'enviar_correo_preparado',
+    ]);
+  });
+
+  it('solo «preparar_correo» recibe el texto de un correo', () => {
+    // El freno original era que ninguna herramienta recibiera texto: el cuerpo
+    // lo escribían tres plantillas fijas. El seguimiento comercial pidió lo
+    // contrario, y con razón —un recordatorio de pago y un «lo que conversamos
+    // el martes» no son el mismo género—, así que hay exactamente una
+    // herramienta que redacta, y está emparejada con otra que envía sin poder
+    // tocar el texto. Si un día aparece una segunda que reciba un cuerpo,
+    // falla aquí, porque entonces ya no habría un texto que alguien leyó.
+    const conTexto = HERRAMIENTAS.filter((h) =>
+      Object.keys(h.esquema.properties).some((a) =>
+        /^(asunto|cuerpo|mensaje|texto_del_correo)$/.test(a),
+      ),
+    ).map((h) => h.nombre);
+    expect(conTexto).toEqual(['preparar_correo']);
+
+    // Y la que envía no recibe nada más que el identificador del borrador.
+    expect(Object.keys(POR_NOMBRE.get('enviar_correo_preparado')!.esquema.properties)).toEqual([
+      'borrador',
+    ]);
   });
 
   it('no deja que una herramienta de escritura se cuele como de lectura', () => {
@@ -161,18 +193,24 @@ describe('el catálogo de herramientas', () => {
     }
   });
 
-  it('ninguna herramienta de escritura recibe el destinatario de un correo', () => {
-    // El freno que sostiene todo el diseño del correo: la dirección sale de la
-    // ficha del cliente. Una herramienta con un argumento que huela a
-    // destinatario sería la puerta por la que un agente le escribe a quien
-    // quiera.
+  it('ninguna herramienta recibe el destinatario de un correo', () => {
+    // El freno que sostiene todo el diseño del correo, y el único que no se ha
+    // movido ni se mueve: la dirección sale de la ficha del cliente. El texto
+    // lo puede escribir el agente —lo pidió el dueño del negocio y es su
+    // decisión—, pero a quién se le manda, no. Una herramienta con un
+    // argumento que huela a destinatario sería la puerta por la que un agente
+    // le escribe a quien quiera, y ningún «sí» de nadie la vigila: quien
+    // aprueba un texto no comprueba la dirección que lo acompaña.
     for (const h of HERRAMIENTAS) {
       for (const arg of Object.keys(h.esquema.properties)) {
         expect(
-          /^(destinatario|para|to|email|correo_destino|asunto|cuerpo|mensaje|texto_del_correo)$/.test(
-            arg,
-          ),
-          `«${h.nombre}» recibe «${arg}», que deja al agente eligiendo a quién escribir o qué decir`,
+          // `correo` a secas no está en la lista, y es una distinción que
+          // importa: `crear_cliente` lo recibe porque es un dato de la ficha
+          // del cliente, no el destino de un mensaje. Poner una dirección en
+          // una ficha es describir a quién se le factura; elegir a dónde sale
+          // un correo ya escrito es otra cosa.
+          /^(destinatario|para|to|correo_destino|cc|bcc|remitente)$/.test(arg),
+          `«${h.nombre}» recibe «${arg}», que deja al agente eligiendo a quién escribir`,
         ).toBe(false);
       }
     }
