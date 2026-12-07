@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "vendorizar": "node scripts/vendorizar-mcp.mjs",
     "db:types": "supabase gen types typescript --project-id veocqvmywodeizuvnssn > src/types/database.ts"
   },
   "dependencies": {

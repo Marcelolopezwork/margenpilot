@@ -37,7 +37,7 @@ export default function Cotizaciones() {
   const [filtroCliente, setFiltroCliente] = useState('');
 
   const clientes = useQuery({
-    queryKey: ['clientes', organizacion.id],
+    queryKey: ['clientes', 'filtro', organizacion.id],
     queryFn: async () => {
       const { data, error } = await requireSupabase()
         .from('clients')
@@ -122,7 +122,7 @@ export default function Cotizaciones() {
   });
 
   /**
-   * Crear una cotización toca cuatro cosas de la configuración: la entidad da
+   * Crear una cotización toca cuatro cosas de la configuración: la empresa da
    * la moneda y el impuesto por defecto, y el número lo asigna la base con un
    * lock para que dos a la vez no salgan con el mismo.
    */
@@ -130,7 +130,7 @@ export default function Cotizaciones() {
     mutationFn: async (): Promise<string> => {
       const supabase = requireSupabase();
       const ent = entidades.find((e) => e.id === entidadId);
-      if (!ent) throw new Error('Elige una entidad.');
+      if (!ent) throw new Error('Elige una empresa.');
 
       const numero = await supabase.rpc('next_quote_number', { p_entity: entidadId });
       if (numero.error) throw numero.error;
@@ -161,7 +161,7 @@ export default function Cotizaciones() {
     },
     onSuccess: (id) => {
       recargar();
-      navegar(`/comercial/cotizaciones/${id}`);
+      navegar(`/ventas/cotizaciones/${id}`);
     },
   });
 
@@ -178,8 +178,9 @@ export default function Cotizaciones() {
 
   return (
     <Seccion
+      alta={{ texto: 'Nueva cotización', id: 'alta-cotizacion' }}
       titulo="Cotizaciones"
-      regla="La entidad que cotiza decide la moneda, el impuesto y el número: son dos libros separados y cada uno lleva su propia numeración. El número se lo asigna la base de datos, no el navegador, para que dos cotizaciones creadas a la vez no salgan con el mismo."
+      regla="La empresa que cotiza decide la moneda, el impuesto y el número: son dos libros separados y cada uno lleva su propia numeración. El número se lo asigna la base de datos, no el navegador, para que dos cotizaciones creadas a la vez no salgan con el mismo."
     >
       {consulta.isPending && <Cargando que="las cotizaciones" />}
       {consulta.error && <Aviso tipo="error">{mensajeDeError(consulta.error)}</Aviso>}
@@ -190,7 +191,7 @@ export default function Cotizaciones() {
           explicacion="Una cotización va dirigida a alguien. Es el único dato que no admite blanco."
           siguiente="Crea el primer cliente en la pestaña Clientes."
           accion={
-            <Link to="/comercial/clientes">
+            <Link to="/ventas/clientes">
               <Boton variante="primario">Ir a Clientes</Boton>
             </Link>
           }
@@ -239,8 +240,8 @@ export default function Cotizaciones() {
 
       {conCostos && margenes.length > 0 && (
         <Tarjeta className="p-5">
-          <h2 className="text-sm font-semibold">Margen de lo que estás viendo</h2>
-          <p className="mt-1 max-w-xl text-xs text-subtle">
+          <h2 className="font-semibold">Margen de lo que estás viendo</h2>
+          <p className="mt-1 max-w-xl text-sm text-muted">
             Ponderado: la utilidad de todas dividida entre el precio de todas, no el
             promedio de los porcentajes. Sale de la última versión emitida de cada
             cotización. Filtra por «Aprobada» para ver el de lo que ganaste.
@@ -248,20 +249,20 @@ export default function Cotizaciones() {
           <div className="mt-4 flex flex-wrap gap-x-10 gap-y-4">
             {margenes.map((m) => (
               <div key={m.moneda}>
-                <p className="text-xs text-subtle">
+                <p className="text-sm text-muted">
                   {m.moneda} · {m.cuantas} {m.cuantas === 1 ? 'cotización' : 'cotizaciones'}
                 </p>
                 <p className="num mt-0.5 text-2xl font-semibold">
                   {m.margen === null ? '—' : `${m.margen.toFixed(1)} %`}
                 </p>
-                <p className="num mt-0.5 text-xs text-muted">
+                <p className="num mt-0.5 text-sm text-muted">
                   {format(m.utilidad)} de utilidad sobre {format(m.neto)}
                 </p>
               </div>
             ))}
           </div>
           {margenes.length > 1 && (
-            <p className="mt-3 text-xs text-subtle">
+            <p className="mt-3 text-sm text-muted">
               Son dos cifras y no una porque las monedas no se suman. Para verlas juntas
               hará falta el consolidado referencial, con su tasa a la vista.
             </p>
@@ -307,7 +308,7 @@ export default function Cotizaciones() {
                 </>
               }
               extremo={
-                <Link to={`/comercial/cotizaciones/${q.id}`}>
+                <Link to={`/ventas/cotizaciones/${q.id}`}>
                   <Boton variante="secundario">Abrir</Boton>
                 </Link>
               }
@@ -317,15 +318,15 @@ export default function Cotizaciones() {
       )}
 
       {activos.length > 0 && entidadesActivas.length > 0 && (
-        <Alta titulo="Nueva cotización" onSubmit={() => crear.mutate()}>
+        <Alta id="alta-cotizacion" titulo="Nueva cotización" onSubmit={() => crear.mutate()}>
           <Selector
-            etiqueta="Entidad que cotiza"
+            etiqueta="Empresa que cotiza"
             value={entidadId}
             onChange={(e) => setEntidadId(e.target.value)}
             required
             ayuda="Decide la moneda, el impuesto y la numeración."
           >
-            <option value="">Elige una entidad</option>
+            <option value="">Elige una empresa</option>
             {entidadesActivas.map((e) => (
               <option key={e.id} value={e.id}>
                 {e.legal_name} · {e.default_currency_code}

@@ -91,10 +91,10 @@ async function montar() {
   const cliente = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   render(
     <QueryClientProvider client={cliente}>
-      <MemoryRouter initialEntries={['/comercial/cotizaciones/c-1/propuesta/v/1']}>
+      <MemoryRouter initialEntries={['/ventas/cotizaciones/c-1/propuesta/v/1']}>
         <Routes>
           <Route
-            path="comercial/cotizaciones/:id/propuesta/v/:version"
+            path="ventas/cotizaciones/:id/propuesta/v/:version"
             element={<PropuestaEmitida />}
           />
         </Routes>

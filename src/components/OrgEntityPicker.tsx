@@ -1,10 +1,14 @@
 import { useOrg } from '../app/org-context';
 
 /**
- * Organización → entidad, en dos niveles, porque la entidad filtra casi todo
+ * Organización → empresa, en dos niveles, porque la empresa filtra casi todo
  * el producto: son dos contabilidades distintas (ADR-16).
  *
- * «Todas las entidades» es un estado legítimo para configurar y para mirar,
+ * Dice «empresa» y no «empresa», que es como se llamaba. Nadie habla de
+ * sus empresas: habla de sus empresas, o de «la peruana» y «la de fuera». La
+ * palabra de antes venía del modelo de datos, que es donde se queda.
+ *
+ * «Todas las empresas» es un estado legítimo para configurar y para mirar,
  * pero las pantallas que registren dinero tendrán que exigir una concreta. El
  * texto de la opción lo dice en vez de dejarlo implícito.
  */
@@ -15,7 +19,7 @@ export default function OrgEntityPicker() {
   if (!organizacion) return null;
 
   const base =
-    'min-h-9 max-w-[10rem] truncate rounded-control border border-border bg-surface px-2 text-sm text-text';
+    'min-h-11 max-w-[8.5rem] truncate rounded-control border border-linea bg-surface px-2 text-sm text-text sm:max-w-[10rem]';
 
   return (
     <div className="flex items-center gap-2">
@@ -39,7 +43,7 @@ export default function OrgEntityPicker() {
         </>
       ) : (
         // Con una sola organización, un desplegable de un elemento es ruido.
-        <span className="max-w-[10rem] truncate text-sm font-medium" title={organizacion.name}>
+        <span className="max-w-[7rem] truncate text-sm font-medium sm:max-w-[10rem]" title={organizacion.name}>
           {organizacion.name}
         </span>
       )}
@@ -49,7 +53,7 @@ export default function OrgEntityPicker() {
       </span>
 
       <label htmlFor="sel-entidad" className="sr-only">
-        Entidad legal
+        Empresa
       </label>
       <select
         id="sel-entidad"
@@ -57,7 +61,7 @@ export default function OrgEntityPicker() {
         onChange={(e) => elegirEntidad(e.target.value || null)}
         className={base}
       >
-        <option value="">Todas las entidades</option>
+        <option value="">Todas las empresas</option>
         {entidades.map((e) => (
           <option key={e.id} value={e.id}>
             {e.legal_name}

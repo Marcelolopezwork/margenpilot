@@ -11,7 +11,7 @@ import type { Entidad, Organizacion } from './org-context';
 /**
  * Qué organización y qué entidad se están mirando.
  *
- * La entidad es el filtro que atraviesa casi todo el producto, porque son dos
+ * La empresa es el filtro que atraviesa casi todo el producto, porque son dos
  * contabilidades distintas (ADR-16). «Todas» es un estado legítimo para
  * configurar, pero no para operar: las pantallas de F3 tendrán que exigir una.
  *
@@ -57,8 +57,8 @@ export default function OrgProvider({ children }: { children: ReactNode }) {
     }
   }, [orgId, orgElegida]);
 
-  // La entidad elegida se recuerda por organización: cambiar de organización
-  // no debe arrastrar la entidad de la anterior.
+  // La empresa elegida se recuerda por organización: cambiar de organización
+  // no debe arrastrar la empresa de la anterior.
   useEffect(() => {
     setEntidadElegida(orgId ? leer(`entidad.${orgId}`) : null);
   }, [orgId]);

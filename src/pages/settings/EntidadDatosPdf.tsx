@@ -49,7 +49,7 @@ export default function EntidadDatosPdf({
   };
 
   return (
-    <details className="mt-3 border-t border-border pt-3">
+    <details className="mt-3 border-t border-linea pt-3">
       <summary className="cursor-pointer text-sm text-muted">
         Datos que salen impresos en la cotización
       </summary>
@@ -80,7 +80,7 @@ export default function EntidadDatosPdf({
           defaultValue={condiciones ?? ''}
           onBlur={alSalir('quote_terms')}
           maxLength={600}
-          ayuda="Se imprimen al pie de toda cotización de esta entidad."
+          ayuda="Se imprimen al pie de toda cotización de esta empresa."
         />
       </div>
 

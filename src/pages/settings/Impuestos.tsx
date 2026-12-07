@@ -82,17 +82,18 @@ export default function Impuestos() {
 
   return (
     <Seccion
+      alta={{ texto: 'Nueva tasa', id: 'alta-impuesto' }}
       titulo="Impuestos"
-      regla="Cada entidad tiene sus propias tasas, porque el régimen es de la empresa y no del grupo: IGV 18 % en Perú, 0 % en Estados Unidos. Una entidad puede tener varias tasas, pero solo una por defecto, y es la que propone el cotizador. Una entidad al 0 % no muestra bloque de impuesto en la cotización."
+      regla="Cada empresa tiene sus propias tasas, porque el régimen es de la empresa y no del grupo: IGV 18 % en Perú, 0 % en Estados Unidos. Una empresa puede tener varias tasas, pero solo una por defecto, y es la que propone el cotizador. Una empresa al 0 % no muestra bloque de impuesto en la cotización."
     >
       {consulta.isPending && <Cargando que="los impuestos" />}
       {consulta.error && <Aviso tipo="error">{mensajeDeError(consulta.error)}</Aviso>}
 
       {entidades.length === 0 && (
         <Vacio
-          titulo="Antes hace falta una entidad"
-          explicacion="Una tasa pertenece a una entidad legal, no a la organización."
-          siguiente="Crea primero una entidad en la pestaña Entidades."
+          titulo="Antes hace falta una empresa"
+          explicacion="Una tasa pertenece a una empresa, no a la organización."
+          siguiente="Crea primero una empresa en la pestaña «Tus empresas»."
         />
       )}
 
@@ -100,7 +101,7 @@ export default function Impuestos() {
         <Vacio
           titulo="Todavía no hay tasas configuradas"
           explicacion="Sin una tasa por defecto, cada cotización obliga a elegir el impuesto a mano, que es por donde se cuelan los errores."
-          siguiente="Crea la tasa de cada entidad con el formulario de abajo: 18 % para la peruana, 0 % para la americana."
+          siguiente="Crea la tasa de cada empresa con el formulario de abajo: 18 % para la peruana, 0 % para la americana."
         />
       )}
 
@@ -139,14 +140,14 @@ export default function Impuestos() {
       {porDefecto.error && <Aviso tipo="error">{mensajeDeError(porDefecto.error)}</Aviso>}
 
       {entidades.length > 0 && (
-        <Alta titulo="Nueva tasa" exito={exito} onSubmit={() => crear.mutate()}>
+        <Alta id="alta-impuesto" titulo="Nueva tasa" exito={exito} onSubmit={() => crear.mutate()}>
           <Selector
-            etiqueta="Entidad"
+            etiqueta="Empresa"
             value={entidadId}
             onChange={(e) => setEntidadId(e.target.value)}
             required
           >
-            <option value="">Elige una entidad</option>
+            <option value="">Elige una empresa</option>
             {entidades
               .filter((e) => e.is_active)
               .map((e) => (

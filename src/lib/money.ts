@@ -109,6 +109,14 @@ export function fromRow(value: number | string, currency: CurrencyCode): Money {
   return fromDb(typeof value === 'string' ? value : String(value), currency);
 }
 
+/**
+ * Cuántos decimales tiene la moneda. Lo necesita quien dibuja un eje para
+ * saber si sus marcas caen en unidades enteras; nadie más debería mirarlo.
+ */
+export function unidadesMinimas(currency: CurrencyCode): number {
+  return CURRENCY[currency].minorUnits;
+}
+
 export function zero(currency: CurrencyCode): Money {
   return { minor: 0n, currency };
 }
@@ -193,14 +201,28 @@ export function convert(money: Money, to: CurrencyCode, rate: string): Money {
   return { minor: divHalfUp(money.minor * numerator, denominator), currency: to };
 }
 
-/** Formato es-PE: símbolo delante, coma de miles, punto decimal. */
-export function format(money: Money, options?: { showCode?: boolean }): string {
+/**
+ * Formato es-PE: símbolo delante, coma de miles, punto decimal.
+ *
+ * `sinDecimales` es **solo para rótulos de eje**, y quien lo usa tiene que
+ * haber comprobado antes que todas las marcas son unidades enteras. Un
+ * importe que se lee como cifra lleva siempre sus dos decimales: «S/ 1,250»
+ * y «S/ 1,250.40» son cantidades distintas y la segunda no se redondea a la
+ * primera sin decir que se ha redondeado. En un eje no hay nada que
+ * redondear —las marcas las elige `escalaDeEje` y son redondas por
+ * construcción—, y «S/ 12,000.00» repetido cinco veces son quince caracteres
+ * de ceros que no dicen nada.
+ */
+export function format(
+  money: Money,
+  options?: { showCode?: boolean; sinDecimales?: boolean },
+): string {
   const { minorUnits, symbol } = CURRENCY[money.currency];
   const negative = money.minor < 0n;
   const abs = (negative ? -money.minor : money.minor).toString().padStart(minorUnits + 1, '0');
   const whole = abs.slice(0, abs.length - minorUnits).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   const fraction = abs.slice(abs.length - minorUnits);
-  const body = minorUnits > 0 ? `${whole}.${fraction}` : whole;
+  const body = minorUnits > 0 && !options?.sinDecimales ? `${whole}.${fraction}` : whole;
   const code = options?.showCode ? ` ${money.currency}` : '';
   return `${negative ? '-' : ''}${symbol} ${body}${code}`;
 }

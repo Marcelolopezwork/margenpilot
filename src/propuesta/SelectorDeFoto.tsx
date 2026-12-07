@@ -82,7 +82,7 @@ export default function SelectorDeFoto({
   const actual = url(ruta);
 
   return (
-    <details className="mt-3 border-t border-border pt-3">
+    <details className="mt-3 border-t border-linea pt-3">
       <summary className="flex cursor-pointer items-center gap-2 text-sm text-muted">
         {actual ? (
           <img src={actual} alt="" className="h-7 w-10 rounded-sm object-cover" />
@@ -109,7 +109,7 @@ export default function SelectorDeFoto({
         </div>
 
         {(fotos.data ?? []).length === 0 && !fotos.isPending && (
-          <p className="text-xs text-subtle">
+          <p className="text-sm text-muted">
             Todavía no hay fotos. Sube una y quedará disponible para todas las propuestas.
           </p>
         )}
@@ -124,7 +124,7 @@ export default function SelectorDeFoto({
         <div className="flex gap-2">
           <Boton
             variante="secundario"
-            className="min-h-0 px-3 py-1.5 text-xs"
+            className="px-3 py-1.5"
             disabled={subir.isPending}
             onClick={() => entrada.current?.click()}
           >
@@ -133,7 +133,7 @@ export default function SelectorDeFoto({
           {ruta && (
             <Boton
               variante="sutil"
-              className="min-h-0 px-3 py-1.5 text-xs"
+              className="px-3 py-1.5"
               onClick={() => alElegir(null)}
             >
               Quitar

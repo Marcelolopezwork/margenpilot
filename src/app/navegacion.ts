@@ -1,79 +1,36 @@
 import {
   IconoAnalisis,
-  IconoCatalogos,
   IconoComercial,
   IconoConfiguracion,
   IconoFinanzas,
   IconoInicio,
-  IconoPipeline,
 } from '../components/icons';
 
 export type Destino = {
   ruta: string;
   nombre: string;
   icono: (props: { className?: string }) => React.ReactElement;
-  /** Una frase: qué se hace aquí. Se usa en el estado vacío de cada sección. */
-  para: string;
 };
 
 /**
- * Los siete destinos de UI_UX_PLAN.md §3, con Pipeline en el lugar que tenía
- * Bancos (ADR-18, ADR-19).
+ * Cinco destinos, no siete, y con los nombres que usa quien tiene el negocio.
+ *
+ * Los siete de antes eran «Inicio, Comercial, Catálogos, Finanzas, Pipeline,
+ * Análisis, Configuración». De esas siete palabras la única que diría un
+ * dueño de negocio hablando de su empresa es «Inicio»; «Pipeline» está
+ * literalmente en inglés. Un menú así obliga a aprender un vocabulario antes
+ * de poder usar el producto, y aprenderlo es trabajo que no pidió nadie.
+ *
+ * Catálogos se fue dentro de Ventas, que es donde se mira lo que vendes y a
+ * cuánto. Pipeline también: es una pestaña de Ventas —las cotizaciones en
+ * juego—, no una sección hermana. Con cinco caben los cinco en la barra de
+ * abajo de un móvil, así que desapareció el botón «Más» y la hoja que abría:
+ * ya no hay un cajón donde se escondían cuatro secciones.
  */
 export const DESTINOS: readonly Destino[] = [
-  {
-    ruta: '/',
-    nombre: 'Inicio',
-    icono: IconoInicio,
-    para: 'La caja de hoy por moneda, lo que está por cobrar y las tres cosas que conviene hacer.',
-  },
-  {
-    ruta: '/comercial',
-    nombre: 'Comercial',
-    icono: IconoComercial,
-    para: 'Cotizaciones, clientes y el estado de cada propuesta enviada.',
-  },
-  {
-    ruta: '/catalogos',
-    nombre: 'Catálogos',
-    icono: IconoCatalogos,
-    para: 'Los servicios que vendes con sus costos, que es de donde sale el margen.',
-  },
-  {
-    ruta: '/finanzas',
-    nombre: 'Finanzas',
-    icono: IconoFinanzas,
-    para: 'Caja, cartera, compras y gastos fijos, separados por entidad.',
-  },
-  {
-    ruta: '/pipeline',
-    nombre: 'Pipeline',
-    icono: IconoPipeline,
-    para: 'Las cotizaciones en juego por estado, y las que llevan días sin moverse.',
-  },
-  {
-    ruta: '/analisis',
-    nombre: 'Análisis',
-    icono: IconoAnalisis,
-    para: 'Ingresos, gastos y resultado del periodo, sin contar nada dos veces.',
-  },
-  {
-    ruta: '/configuracion',
-    nombre: 'Configuración',
-    icono: IconoConfiguracion,
-    para: 'Entidades, marcas, monedas, impuestos, cuentas y categorías.',
-  },
+  { ruta: '/', nombre: 'Hoy', icono: IconoInicio },
+  { ruta: '/ventas', nombre: 'Ventas', icono: IconoComercial },
+  { ruta: '/dinero', nombre: 'Dinero', icono: IconoFinanzas },
+  { ruta: '/como-voy', nombre: 'Cómo voy', icono: IconoAnalisis },
+  { ruta: '/ajustes', nombre: 'Ajustes', icono: IconoConfiguracion },
 ];
-
-/**
- * En móvil caben cuatro destinos más «Más». El `+` central de acciones
- * rápidas que describe el plan sigue pendiente, pero ya no por falta de
- * acciones: desde F3-1 hay tres cosas que se hacen de pie —anotar un
- * movimiento, emitir el documento de una cuota, registrar un cobro—. Falta la
- * hoja que las ofrezca.
- */
-export const RUTAS_MOVIL: readonly string[] = ['/', '/finanzas', '/comercial'];
-
-export function destinoDe(ruta: string): Destino | undefined {
-  return DESTINOS.find((d) => d.ruta === ruta);
-}

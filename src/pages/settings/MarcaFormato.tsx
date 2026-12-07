@@ -107,13 +107,13 @@ export default function MarcaFormato({
     const publica = url(ruta);
     return (
       <div className="flex items-center gap-3">
-        <span className="w-16 text-xs text-subtle">{etiqueta}</span>
+        <span className="w-16 text-sm text-muted">{etiqueta}</span>
         {publica ? (
           <>
             <img src={publica} alt={`${etiqueta} de ${nombre}`} className={`${alto} object-contain`} />
             <Boton
               variante="sutil"
-              className="min-h-0 px-2 py-1 text-xs"
+              className="px-2 py-1"
               disabled={quitar.isPending}
               onClick={() => quitar.mutate(columna)}
             >
@@ -132,7 +132,7 @@ export default function MarcaFormato({
         />
         <Boton
           variante="secundario"
-          className="min-h-0 px-3 py-1.5 text-xs"
+          className="px-3 py-1.5"
           disabled={subir.isPending}
           onClick={() => entrada.current?.click()}
         >
@@ -143,35 +143,35 @@ export default function MarcaFormato({
   };
 
   return (
-    <div className="mt-3 flex flex-col gap-3 border-t border-border pt-3">
+    <div className="mt-3 flex flex-col gap-3 border-t border-linea pt-3">
       <label className="flex items-center gap-3 text-sm text-muted">
-        <span className="w-16 text-xs text-subtle">Principal</span>
+        <span className="w-16 text-sm text-muted">Principal</span>
         <input
           type="color"
           defaultValue={color ?? '#012dff'}
           onBlur={(e) => guardarColor.mutate({ cual: 'accent_color', valor: e.target.value })}
           aria-label={`Color principal de ${nombre}`}
-          className="h-9 w-14 cursor-pointer rounded-control border border-border bg-surface"
+          className="h-9 w-14 cursor-pointer rounded-control border border-linea bg-surface"
         />
-        <span className="text-xs text-subtle">Los títulos y el precio.</span>
+        <span className="text-sm text-muted">Los títulos y el precio.</span>
       </label>
 
       <label className="flex items-center gap-3 text-sm text-muted">
-        <span className="w-16 text-xs text-subtle">Acento</span>
+        <span className="w-16 text-sm text-muted">Acento</span>
         <input
           type="color"
           defaultValue={colorSecundario ?? '#fd3659'}
           onBlur={(e) => guardarColor.mutate({ cual: 'accent_secondary', valor: e.target.value })}
           aria-label={`Color de acento de ${nombre}`}
-          className="h-9 w-14 cursor-pointer rounded-control border border-border bg-surface"
+          className="h-9 w-14 cursor-pointer rounded-control border border-linea bg-surface"
         />
-        <span className="text-xs text-subtle">La numeración y los filetes.</span>
+        <span className="text-sm text-muted">La numeración y los filetes.</span>
       </label>
 
       {imagen('logo_path', 'Logo', logoPath, entradaLogo, 'h-9 max-w-[120px]')}
       {imagen('cover_path', 'Portada', portadaPath, entradaPortada, 'h-12 max-w-[160px]')}
 
-      <p className="text-xs text-subtle">
+      <p className="text-sm text-muted">
         La portada es la banda que abre la cotización. Apaisada funciona mejor: se recorta al ancho
         de la página.
       </p>

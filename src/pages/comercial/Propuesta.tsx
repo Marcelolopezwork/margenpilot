@@ -62,7 +62,7 @@ export default function Propuesta() {
   });
 
   const lineas = useQuery({
-    queryKey: ['cotizacion', id, 'lineas'],
+    queryKey: ['cotizacion', id, 'lineas', 'propuesta'],
     queryFn: async () => {
       const { data, error } = await requireSupabase()
         .from('quote_lines')
@@ -78,7 +78,7 @@ export default function Propuesta() {
   });
 
   const entregables = useQuery({
-    queryKey: ['cotizacion', id, 'entregables'],
+    queryKey: ['cotizacion', id, 'entregables', 'propuesta'],
     queryFn: async () => {
       const { data, error } = await requireSupabase()
         .from('quote_line_terms')
@@ -92,7 +92,7 @@ export default function Propuesta() {
   });
 
   const cliente = useQuery({
-    queryKey: ['cliente', cabecera.data?.client_id],
+    queryKey: ['cliente', cabecera.data?.client_id, 'propuesta'],
     enabled: Boolean(cabecera.data?.client_id),
     queryFn: async () => {
       const { data, error } = await requireSupabase()
@@ -106,7 +106,7 @@ export default function Propuesta() {
   });
 
   const marcas = useQuery({
-    queryKey: ['marcas', organizacion.id, null],
+    queryKey: ['marcas', 'propuesta', organizacion.id, null],
     queryFn: async () => {
       const { data, error } = await requireSupabase()
         .from('brands')
@@ -122,7 +122,7 @@ export default function Propuesta() {
   // Cada ficha de servicio puede traer su propia foto: una propuesta de
   // branding sale con el banner de branding sin elegirlo cada vez.
   const servicios = useQuery({
-    queryKey: ['servicios', organizacion.id],
+    queryKey: ['servicios', 'portadas', organizacion.id],
     queryFn: async () => {
       const { data, error } = await requireSupabase()
         .from('services')
@@ -283,7 +283,7 @@ export default function Propuesta() {
   const deLaLinea = (lineaId: string, tipo: string) =>
     terminos.filter((t) => t.quote_line_id === lineaId && t.kind === tipo).map((t) => t.content);
 
-  // Las condiciones de la entidad más las de cada servicio, sin repetir la
+  // Las condiciones de la empresa más las de cada servicio, sin repetir la
   // que esté escrita en los dos sitios.
   const condiciones: string[] = [];
   const vistas = new Set<string>();
@@ -367,17 +367,17 @@ export default function Propuesta() {
 
   return (
     <div className="min-h-screen bg-[#e9e7e2]">
-      <aside className="no-imprime fixed inset-y-0 left-0 z-10 w-[310px] overflow-y-auto border-r border-border bg-surface p-4 text-sm">
-        <Link to={`/comercial/cotizaciones/${id}`} className="text-xs text-muted hover:underline">
+      <aside className="no-imprime fixed inset-y-0 left-0 z-10 w-[310px] overflow-y-auto border-r border-linea bg-surface p-4 text-sm">
+        <Link to={`/ventas/cotizaciones/${id}`} className="text-sm text-muted hover:underline">
           ← Volver a la cotización
         </Link>
         <h1 className="mt-2 text-base font-medium">{q.number}</h1>
-        <p className="text-xs text-muted">{datos.cliente.nombre}</p>
+        <p className="text-sm text-muted">{datos.cliente.nombre}</p>
 
         {/* Arriba del todo: un aviso al final de un panel con scroll es un
             aviso que nadie lee. */}
         {guardar.error && <Aviso tipo="error">{mensajeDeError(guardar.error)}</Aviso>}
-        <p className="mt-1 text-xs text-subtle" role="status">
+        <p className="mt-1 text-sm text-muted" role="status">
           {guardar.isPending ? 'Guardando…' : 'Los cambios se guardan solos.'}
         </p>
 
@@ -389,7 +389,7 @@ export default function Propuesta() {
         >
           Descargar PDF
         </Boton>
-        <p className="mt-2 text-xs text-subtle">
+        <p className="mt-2 text-sm text-muted">
           Se abre la ventana de impresión del navegador. Elige <strong>Guardar como PDF</strong>,
           márgenes <strong>Ninguno</strong> y desactiva encabezados y pies.
         </p>
@@ -445,14 +445,14 @@ export default function Propuesta() {
               onChange={(v) => cambiar({ colorSecundario: v })}
             />
           </div>
-          <p className="mt-2 text-xs text-subtle">
+          <p className="mt-2 text-sm text-muted">
             El principal pinta los bloques de color, los títulos y el precio. El de acento, la
             numeración, los filetes y las viñetas.
           </p>
           {(diseño.colorPrimario ?? diseño.colorSecundario) !== null && (
             <button
               type="button"
-              className="mt-2 text-xs text-muted underline"
+              className="mt-2 text-sm text-muted underline"
               onClick={() => cambiar({ colorPrimario: null, colorSecundario: null })}
             >
               Volver a los de la marca
@@ -461,7 +461,7 @@ export default function Propuesta() {
         </Grupo>
 
         <Grupo titulo="Fotos">
-          <p className="mb-2 text-xs text-subtle">
+          <p className="mb-2 text-sm text-muted">
             Elige el hueco y después la foto. Cada servicio puede llevar la suya.
           </p>
           <div className="flex flex-col gap-1.5">
@@ -470,8 +470,8 @@ export default function Propuesta() {
                 key={h.clave}
                 type="button"
                 onClick={() => setHueco(h.clave)}
-                className={`flex items-center gap-2 rounded-control border px-2 py-1.5 text-left text-xs ${
-                  hueco === h.clave ? 'border-accent bg-accent/10' : 'border-border'
+                className={`flex items-center gap-2 rounded-control border px-2 py-1.5 text-left text-sm ${
+                  hueco === h.clave ? 'border-accent bg-accent/10' : 'border-linea'
                 }`}
               >
                 <span
@@ -509,7 +509,7 @@ export default function Propuesta() {
           <div className="mt-2 flex gap-2">
             <Boton
               variante="secundario"
-              className="min-h-0 px-3 py-1.5 text-xs"
+              className="px-3 py-1.5"
               disabled={subiendo}
               onClick={() => entrada.current?.click()}
             >
@@ -517,7 +517,7 @@ export default function Propuesta() {
             </Boton>
             <Boton
               variante="sutil"
-              className="min-h-0 px-3 py-1.5 text-xs"
+              className="px-3 py-1.5"
               onClick={() => asignar(null)}
             >
               Quitar
@@ -530,7 +530,7 @@ export default function Propuesta() {
         <Grupo titulo="Láminas">
           <div className="flex flex-col gap-1.5">
             {laminas.map((l) => (
-              <label key={l.clave} className="flex items-center gap-2 text-xs">
+              <label key={l.clave} className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
                   className="h-4 w-4"
@@ -566,8 +566,8 @@ export default function Propuesta() {
 
 function Grupo({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
-    <section className="mt-5 border-t border-border pt-4">
-      <h2 className="mb-2 text-xs uppercase tracking-widest text-subtle">{titulo}</h2>
+    <section className="mt-5 border-t border-linea pt-4">
+      <h2 className="mb-2 text-sm uppercase tracking-widest text-muted">{titulo}</h2>
       {children}
     </section>
   );
@@ -586,8 +586,8 @@ function Opcion({
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-control border px-2.5 py-1.5 text-left text-xs ${
-        activa ? 'border-accent bg-accent/10 font-medium' : 'border-border'
+      className={`rounded-control border px-2.5 py-1.5 text-left text-sm ${
+        activa ? 'border-accent bg-accent/10 font-medium' : 'border-linea'
       }`}
     >
       {children}
@@ -605,13 +605,13 @@ function Color({
   onChange: (v: string) => void;
 }) {
   return (
-    <label className="flex items-center gap-2 text-xs text-muted">
+    <label className="flex items-center gap-2 text-sm text-muted">
       <input
         type="color"
         defaultValue={valor}
         onBlur={(e) => onChange(e.target.value)}
         aria-label={etiqueta}
-        className="h-8 w-12 cursor-pointer rounded-control border border-border bg-surface"
+        className="h-8 w-12 cursor-pointer rounded-control border border-linea bg-surface"
       />
       {etiqueta}
     </label>

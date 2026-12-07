@@ -88,8 +88,9 @@ export default function Cuentas() {
 
   return (
     <Seccion
+      alta={{ texto: 'Nueva cuenta', id: 'alta-cuenta' }}
       titulo="Cuentas de caja"
-      regla="Una cuenta, una moneda y una entidad. Si tu banco te da una cuenta multimoneda, aquí son dos cuentas: registrar un movimiento en una moneda distinta a la de su cuenta es imposible, y eso está en un disparador, no en un aviso. Del número de cuenta se guardan solo los últimos dígitos; el número completo no se almacena en ninguna tabla ni en ningún registro."
+      regla="Una cuenta, una moneda y una empresa. Si tu banco te da una cuenta multimoneda, aquí son dos cuentas: registrar un movimiento en una moneda distinta a la de su cuenta es imposible, y eso está en un disparador, no en un aviso. Del número de cuenta se guardan solo los últimos dígitos; el número completo no se almacena en ninguna tabla ni en ningún registro."
     >
       {consulta.isPending && <Cargando que="las cuentas" />}
       {consulta.error && <Aviso tipo="error">{mensajeDeError(consulta.error)}</Aviso>}
@@ -97,10 +98,10 @@ export default function Cuentas() {
       {!puedeCrear && !monedas.isPending && (
         <Vacio
           titulo="Faltan dos cosas antes de abrir una cuenta"
-          explicacion="Una cuenta necesita una entidad legal a la que pertenecer y una moneda habilitada en la organización. Sin las dos, no hay cuenta posible."
+          explicacion="Una cuenta necesita una empresa a la que pertenecer y una moneda habilitada en la organización. Sin las dos, no hay cuenta posible."
           siguiente={
             activas.length === 0
-              ? 'Empieza creando una entidad en la pestaña Entidades.'
+              ? 'Empieza creando una empresa en la pestaña «Tus empresas».'
               : 'Habilita al menos una moneda en la pestaña Monedas.'
           }
         />
@@ -151,7 +152,7 @@ export default function Cuentas() {
       {alternar.error && <Aviso tipo="error">{mensajeDeError(alternar.error)}</Aviso>}
 
       {puedeCrear && (
-        <Alta titulo="Nueva cuenta" exito={exito} onSubmit={() => crear.mutate()}>
+        <Alta id="alta-cuenta" titulo="Nueva cuenta" exito={exito} onSubmit={() => crear.mutate()}>
           <Campo
             etiqueta="Nombre de la cuenta"
             value={nombre}
@@ -162,13 +163,13 @@ export default function Cuentas() {
           />
 
           <Selector
-            etiqueta="Entidad propietaria"
+            etiqueta="Empresa dueña"
             value={entidadId}
             onChange={(e) => setEntidadId(e.target.value)}
             required
-            ayuda="El saldo de esta cuenta entra solo en el libro de esta entidad."
+            ayuda="El saldo de esta cuenta entra solo en el libro de esta empresa."
           >
-            <option value="">Elige una entidad</option>
+            <option value="">Elige una empresa</option>
             {activas.map((e) => (
               <option key={e.id} value={e.id}>
                 {e.legal_name}

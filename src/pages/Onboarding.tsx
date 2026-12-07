@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMonedasCatalogo } from '../app/consultas';
 import { useSesion } from '../app/session-context';
 import { mensajeDeError } from '../lib/errors';
 import { requireSupabase } from '../lib/supabase';
@@ -19,17 +20,7 @@ export default function Onboarding() {
   const [nombre, setNombre] = useState('');
   const [moneda, setMoneda] = useState('PEN');
 
-  const monedas = useQuery({
-    queryKey: ['monedas'],
-    queryFn: async () => {
-      const { data, error } = await requireSupabase()
-        .from('currencies')
-        .select('code, name, symbol')
-        .order('code');
-      if (error) throw error;
-      return data ?? [];
-    },
-  });
+  const monedas = useMonedasCatalogo();
 
   const crear = useMutation({
     mutationFn: async () => {
@@ -48,7 +39,7 @@ export default function Onboarding() {
         <p className="text-xs uppercase tracking-widest text-subtle">Primer paso</p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight">Crea tu organización</h1>
         <p className="mt-2 text-sm text-muted">
-          Es el contenedor de todo: dentro viven las entidades legales, cada una con su moneda y su
+          Es el contenedor de todo: dentro viven las empresas, cada una con su moneda y su
           impuesto. El nombre se puede cambiar después.
         </p>
       </header>
@@ -97,7 +88,7 @@ export default function Onboarding() {
         </form>
       </Tarjeta>
 
-      <p className="text-xs text-subtle">
+      <p className="text-sm text-muted">
         Entraste como {usuario?.email}.{' '}
         <button type="button" onClick={() => void salir()} className="underline">
           Salir

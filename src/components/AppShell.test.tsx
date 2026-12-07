@@ -2,7 +2,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
 import type { User } from '@supabase/supabase-js';
 import { SesionContext } from '../app/session-context';
 import { OrgContext } from '../app/org-context';
@@ -36,7 +37,7 @@ const entidad = (id: string, legal_name: string): Entidad => ({
   updated_at: '2026-01-01T00:00:00Z',
 });
 
-function montar(sobre: Partial<ContextoOrg> = {}) {
+function montar(sobre: Partial<ContextoOrg> = {}, rutas?: ReactNode) {
   const org: ContextoOrg = {
     cargando: false,
     error: null,
@@ -75,7 +76,7 @@ function montar(sobre: Partial<ContextoOrg> = {}) {
         <OrgContext.Provider value={org}>
           <Routes>
             <Route element={<AppShell />}>
-              <Route index element={<p>contenido</p>} />
+              {rutas ?? <Route index element={<p>contenido</p>} />}
             </Route>
           </Routes>
         </OrgContext.Provider>
@@ -89,76 +90,56 @@ function montar(sobre: Partial<ContextoOrg> = {}) {
 afterEach(cleanup);
 
 describe('armazón de la app', () => {
-  it('ofrece los siete destinos en la barra lateral', () => {
+  const CINCO = ['Hoy', 'Ventas', 'Dinero', 'Cómo voy', 'Ajustes'];
+
+  it('ofrece los cinco destinos en la barra lateral', () => {
     montar();
     const lateral = within(screen.getByRole('navigation', { name: 'Secciones' }));
-    for (const nombre of [
-      'Inicio',
-      'Comercial',
-      'Catálogos',
-      'Finanzas',
-      'Pipeline',
-      'Análisis',
-      'Configuración',
-    ]) {
+    for (const nombre of CINCO) {
       expect(lateral.getByRole('link', { name: nombre })).toBeDefined();
     }
+    expect(lateral.getAllByRole('link')).toHaveLength(CINCO.length);
   });
 
   it('marca el destino actual con aria-current, no solo con color', () => {
     montar();
     const lateral = within(screen.getByRole('navigation', { name: 'Secciones' }));
-    expect(lateral.getByRole('link', { name: 'Inicio' }).getAttribute('aria-current')).toBe('page');
-    expect(lateral.getByRole('link', { name: 'Finanzas' }).getAttribute('aria-current')).toBeNull();
+    expect(lateral.getByRole('link', { name: 'Hoy' }).getAttribute('aria-current')).toBe('page');
+    expect(lateral.getByRole('link', { name: 'Dinero' }).getAttribute('aria-current')).toBeNull();
   });
 
-  it('deja en la barra inferior los tres destinos de móvil, no los siete', () => {
+  /**
+   * Los cinco, los cinco visibles, y ningún cajón.
+   *
+   * Antes eran tres abajo más un botón «Más» que abría una hoja con los otros
+   * cuatro. Una sección dentro de un cajón no la encuentra quien no sabe que
+   * existe, y eso valía para cuatro de las siete. Esta prueba afirma que no
+   * vuelve a haber un sitio donde esconder una.
+   */
+  it('deja los cinco destinos en la barra inferior, sin cajón de «Más»', () => {
     montar();
     const inferior = within(screen.getByRole('navigation', { name: 'Secciones principales' }));
-    expect(inferior.getAllByRole('link')).toHaveLength(3);
-    expect(inferior.getByRole('button', { name: 'Más' })).toBeDefined();
-  });
-
-  it('abre la hoja de «Más» con el teclado y cierra con Escape', async () => {
-    const usuario = userEvent.setup();
-    montar();
-
-    expect(screen.queryByRole('dialog')).toBeNull();
-
-    const mas = screen.getByRole('button', { name: 'Más' });
-    mas.focus();
-    await usuario.keyboard('{Enter}');
-
-    const hoja = screen.getByRole('dialog', { name: 'Más secciones' });
-    expect(hoja.getAttribute('aria-modal')).toBe('true');
-    // El foco va a la hoja: si no, el teclado se queda detrás del fondo.
-    expect(document.activeElement).toBe(hoja);
-
-    const dentro = within(hoja);
-    for (const nombre of ['Catálogos', 'Pipeline', 'Análisis', 'Configuración']) {
-      expect(dentro.getByRole('link', { name: nombre })).toBeDefined();
-    }
-
-    await usuario.keyboard('{Escape}');
+    expect(inferior.getAllByRole('link').map((a) => a.textContent)).toEqual(CINCO);
+    expect(screen.queryByRole('button', { name: 'Más' })).toBeNull();
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('ofrece las entidades y la opción de verlas todas', () => {
+  it('ofrece las empresas y la opción de verlas todas', () => {
     montar();
-    const selector = screen.getByLabelText('Entidad legal') as HTMLSelectElement;
+    const selector = screen.getByLabelText('Empresa') as HTMLSelectElement;
     const opciones = Array.from(selector.options).map((o) => o.textContent);
     expect(opciones).toEqual([
-      'Todas las entidades',
+      'Todas las empresas',
       '3 Brothers MKT SAC',
       'The Publisher Ventures LLC',
     ]);
     expect(selector.value).toBe('');
   });
 
-  it('avisa del cambio de entidad en vez de recargar la página', async () => {
+  it('avisa del cambio de empresa en vez de recargar la página', async () => {
     const usuario = userEvent.setup();
     const { org } = montar();
-    await usuario.selectOptions(screen.getByLabelText('Entidad legal'), 'e-1');
+    await usuario.selectOptions(screen.getByLabelText('Empresa'), 'e-1');
     expect(org.elegirEntidad).toHaveBeenCalledWith('e-1');
   });
 
@@ -183,5 +164,97 @@ describe('armazón de la app', () => {
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
     await usuario.click(screen.getByRole('radio', { name: 'Sistema' }));
     expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
+  });
+});
+
+/**
+ * Lo que esta tanda vigila es lo que se veía como «se queda pegado en una
+ * pantalla en blanco y hay que recargar». Son dos cosas distintas con el mismo
+ * síntoma, y las dos tienen que estar cerradas:
+ *
+ *  · un fallo al dibujar una pantalla desmontaba el árbol entero, menú
+ *    incluido, y dejaba la página en blanco sin un mensaje que nadie pudiera
+ *    leer ni contar;
+ *  · y cambiar de pantalla conservaba la posición del desplazamiento, así que
+ *    quien venía de la mitad de una pantalla larga aterrizaba en una zona sin
+ *    nada de la siguiente.
+ */
+
+function Rompe(): never {
+  throw new Error('una fila que no me esperaba');
+}
+
+function Atras() {
+  const navegar = useNavigate();
+  return (
+    <button type="button" onClick={() => navegar(-1)}>
+      atrás
+    </button>
+  );
+}
+
+describe('cuando una pantalla se rompe', () => {
+  it('enseña el fallo y deja el menú en pie, en vez de una página en blanco', () => {
+    const consola = vi.spyOn(console, 'error').mockImplementation(() => {});
+    montar({}, <Route index element={<Rompe />} />);
+
+    expect(screen.getByText('Esta pantalla se rompió')).toBeDefined();
+    // El menú sigue ahí: el fallo es de una sección, no de la aplicación.
+    expect(screen.getByRole('navigation', { name: 'Secciones' })).toBeDefined();
+    consola.mockRestore();
+  });
+
+  it('deja el texto técnico a la vista para poder mandarlo', async () => {
+    const consola = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const usuario = userEvent.setup();
+    montar({}, <Route index element={<Rompe />} />);
+
+    await usuario.click(screen.getByText('Qué dice el fallo'));
+    expect(screen.getByText(/una fila que no me esperaba/)).toBeDefined();
+    consola.mockRestore();
+  });
+});
+
+/* Dos pantallas de verdad: el desplazamiento solo se mide navegando. */
+const DOS_PANTALLAS = (
+  <>
+    <Route index element={<p>inicio</p>} />
+    <Route path="dinero" element={<Atras />} />
+  </>
+);
+
+describe('al cambiar de pantalla', () => {
+  it('te deja arriba de la nueva', async () => {
+    const mover = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const usuario = userEvent.setup();
+    montar({}, DOS_PANTALLAS);
+    mover.mockClear();
+
+    await usuario.click(
+      within(screen.getByRole('navigation', { name: 'Secciones' })).getByRole('link', {
+        name: 'Dinero',
+      }),
+    );
+
+    expect(mover).toHaveBeenCalledWith(0, 0);
+    mover.mockRestore();
+  });
+
+  it('no te mueve cuando vuelves atrás, porque ahí la posición es la que esperas', async () => {
+    const mover = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const usuario = userEvent.setup();
+    montar({}, DOS_PANTALLAS);
+
+    await usuario.click(
+      within(screen.getByRole('navigation', { name: 'Secciones' })).getByRole('link', {
+        name: 'Dinero',
+      }),
+    );
+    mover.mockClear();
+
+    // El botón está en Dinero, que es donde acabamos de llegar.
+    await usuario.click(screen.getByRole('button', { name: 'atrás' }));
+    expect(mover).not.toHaveBeenCalled();
+    mover.mockRestore();
   });
 });

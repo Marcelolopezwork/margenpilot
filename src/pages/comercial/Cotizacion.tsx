@@ -74,7 +74,7 @@ export default function Cotizacion() {
   });
 
   const servicios = useQuery({
-    queryKey: ['servicios', organizacion.id],
+    queryKey: ['servicios', 'catalogo', organizacion.id],
     queryFn: async () => {
       const { data, error } = await requireSupabase()
         .from('services')
@@ -88,7 +88,7 @@ export default function Cotizacion() {
   });
 
   const lineas = useQuery({
-    queryKey: ['cotizacion', id, 'lineas'],
+    queryKey: ['cotizacion', id, 'lineas', 'editor'],
     queryFn: async (): Promise<Linea[]> => {
       const { data, error } = await requireSupabase()
         .from('quote_lines')
@@ -117,7 +117,7 @@ export default function Cotizacion() {
   });
 
   const entregables = useQuery({
-    queryKey: ['cotizacion', id, 'entregables'],
+    queryKey: ['cotizacion', id, 'entregables', 'editor'],
     queryFn: async () => {
       const { data, error } = await requireSupabase()
         .from('quote_line_terms')
@@ -130,7 +130,7 @@ export default function Cotizacion() {
   });
 
   const cliente = useQuery({
-    queryKey: ['cliente', cabecera.data?.client_id],
+    queryKey: ['cliente', cabecera.data?.client_id, 'editor'],
     enabled: Boolean(cabecera.data?.client_id),
     queryFn: async () => {
       const { data, error } = await requireSupabase()
@@ -144,7 +144,7 @@ export default function Cotizacion() {
   });
 
   const marcas = useQuery({
-    queryKey: ['marcas', organizacion.id, null],
+    queryKey: ['marcas', 'editor', organizacion.id, null],
     queryFn: async () => {
       const { data, error } = await requireSupabase()
         .from('brands')
@@ -312,11 +312,11 @@ export default function Cotizacion() {
   const markup = markupPercent(neto, costo);
 
   const entidad = entidades.find((e) => e.id === q.legal_entity_id);
-  // Solo las de la entidad que cotiza: son dos libros y la base lo rechaza
+  // Solo las de la empresa que cotiza: son dos libros y la base lo rechaza
   // igualmente, así que ofrecerlas sería ofrecer un error.
   const fichas = (servicios.data ?? []).filter((s) => s.legal_entity_id === q.legal_entity_id);
   const marca = (marcas.data ?? []).find((m) => m.id === q.brand_id) ?? null;
-  // Solo las marcas de la entidad que cotiza: una marca pertenece a su
+  // Solo las marcas de la empresa que cotiza: una marca pertenece a su
   // entidad y mezclarlas sería firmar con el nombre equivocado.
   const marcasDeLaEntidad = (marcas.data ?? []).filter(
     (m) => m.legal_entity_id === q.legal_entity_id,
@@ -377,7 +377,7 @@ export default function Cotizacion() {
       // La etiqueta guardada suele traer ya el porcentaje («IGV 18%»).
       // Añadírselo otra vez producía «IGV 18% 18 %» en el documento.
       impuesto: conImpuesto ? { etiqueta: etiquetaImpuesto, importe: format(impuesto) } : null,
-      // Una entidad sin impuesto no tiene nada que excluir: decirle a un
+      // Una empresa sin impuesto no tiene nada que excluir: decirle a un
       // cliente de Estados Unidos que el precio «no incluye IGV» sería
       // mentirle con buenos modales.
       notaImpuesto: notaDeImpuesto(q.tax_included, q.tax_rate_pct, etiquetaImpuesto),
@@ -397,7 +397,7 @@ export default function Cotizacion() {
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link to="/comercial/cotizaciones" className="text-sm text-muted underline">
+          <Link to="/ventas/cotizaciones" className="text-sm text-muted underline">
             ← Cotizaciones
           </Link>
           <h1 className="num mt-1 text-xl font-semibold tracking-tight">{q.number}</h1>
@@ -424,7 +424,7 @@ export default function Cotizacion() {
             ))}
           </Selector>
 
-          <label className="flex min-h-11 items-center gap-2 text-sm">
+          <label className="flex min-h-11 items-center gap-2">
             <input
               type="checkbox"
               checked={q.tax_included}
@@ -434,7 +434,7 @@ export default function Cotizacion() {
             />
             Aplicar {q.tax_label ?? 'impuesto'}
             {Number(q.tax_rate_pct) === 0 && (
-              <span className="text-subtle">· esta entidad no tiene impuesto</span>
+              <span className="text-subtle">· esta empresa no tiene impuesto</span>
             )}
           </label>
         </div>
@@ -451,7 +451,7 @@ export default function Cotizacion() {
               Armar propuesta
             </Boton>
           ) : (
-            <Link to={`/comercial/cotizaciones/${id}/propuesta`}>
+            <Link to={`/ventas/cotizaciones/${id}/propuesta`}>
               <Boton variante="primario">Armar propuesta</Boton>
             </Link>
           )}
@@ -498,7 +498,7 @@ export default function Cotizacion() {
         )}
 
         {filas.length > 0 && (
-          <ul className="flex flex-col divide-y divide-border">
+          <ul className="flex flex-col divide-y divide-linea">
             {filas.map((l) => {
               const net = netoDe(l);
               const cost = costoDe(l);
@@ -549,14 +549,14 @@ export default function Cotizacion() {
                       </span>
                       <Boton
                         variante="sutil"
-                        className="min-h-0 px-2 py-1 text-xs"
+                        className="px-2 py-1"
                         onClick={() => empezarEdicion(l)}
                       >
                         Editar
                       </Boton>
                       <Boton
                         variante="sutil"
-                        className="min-h-0 px-2 py-1 text-xs"
+                        className="px-2 py-1"
                         disabled={quitarLinea.isPending}
                         onClick={() => quitarLinea.mutate(l.id)}
                       >
@@ -605,7 +605,7 @@ export default function Cotizacion() {
                                 })
                               }
                               aria-label={`Fee de ${l.description}`}
-                              className="w-16 rounded-control border border-border bg-surface px-2 py-0.5 text-text"
+                              className="w-16 rounded-control border border-linea bg-surface px-2 py-0.5 text-text"
                             />
                             %
                           </label>
@@ -623,7 +623,7 @@ export default function Cotizacion() {
                         {!derivada && (
                           <Boton
                             variante="sutil"
-                            className="min-h-0 px-2 py-1 text-xs"
+                            className="px-2 py-1"
                             disabled={cambiarFee.isPending}
                             onClick={() => cambiarFee.mutate({ lineaId: l.id, fee: 80 })}
                           >
@@ -636,7 +636,7 @@ export default function Cotizacion() {
                         variante="sutil"
                         onClick={() => setAbierta(abierta === l.id ? null : l.id)}
                         aria-expanded={abierta === l.id}
-                        className="min-h-0 px-0 py-1 text-xs"
+                        className="px-0 py-1"
                       >
                         {abierta === l.id ? '▾' : '▸'} {costosDe(l.id).length} conceptos de costo
                       </Boton>
@@ -660,18 +660,18 @@ export default function Cotizacion() {
 
         {/* ---------- Alta desde una ficha: el camino principal ---------- */}
         <form
-          className="mt-4 flex flex-col gap-3 border-t border-border pt-4"
+          className="mt-4 flex flex-col gap-3 border-t border-linea pt-4"
           onSubmit={(e) => {
             e.preventDefault();
             lineaDesdeServicio.mutate();
           }}
         >
-          <h3 className="text-sm font-medium">Añadir desde el catálogo</h3>
+          <h3 className="font-medium">Añadir desde el catálogo</h3>
 
           {fichas.length === 0 ? (
             <Aviso tipo="atencion">
               {entidad?.legal_name ?? 'Esta entidad'} no tiene fichas de servicio. Créalas en
-              Catálogo → Servicios eligiéndola como empresa que las vende, con su composición de
+              Ventas → Tus precios eligiéndola como empresa que las vende, con su composición de
               costos: entonces una cotización se arma en dos clics. Las fichas de la otra empresa
               no sirven aquí, porque son dos contabilidades con monedas distintas.
             </Aviso>
@@ -718,7 +718,7 @@ export default function Cotizacion() {
         </form>
 
         {/* ---------- Alta a mano, para lo que no está en catálogo ---------- */}
-        <details className="mt-4 border-t border-border pt-4">
+        <details className="mt-4 border-t border-linea pt-4">
           <summary className="cursor-pointer text-sm text-muted">
             O escribir una línea a mano
           </summary>
@@ -790,14 +790,14 @@ export default function Cotizacion() {
               <dd className="text-muted">—</dd>
             </div>
           )}
-          <div className="flex justify-between border-t border-border pt-2 font-medium">
+          <div className="flex justify-between border-t border-linea pt-2 font-medium">
             <dt>Total</dt>
             <dd>{format(total, { showCode: true })}</dd>
           </div>
         </dl>
 
         {conCostos && (
-          <div className="mt-5 border-t border-border pt-4">
+          <div className="mt-5 border-t border-linea pt-4">
             <p className="mb-2 text-xs uppercase tracking-widest text-subtle">Solo finanzas</p>
             <dl className="num flex flex-col gap-2 text-sm">
               <div className="flex justify-between">
@@ -817,7 +817,7 @@ export default function Cotizacion() {
                 <dd>{markup === null ? '—' : `${markup.toFixed(1)} %`}</dd>
               </div>
             </dl>
-            <p className="mt-3 max-w-prose text-xs text-subtle">
+            <p className="mt-3 max-w-prose text-muted">
               El fee que pones es el markup: lo que le sumas al costo. El margen es otra cifra, la
               que de verdad te queda sobre lo que cobras. Con costo 100 y fee 80 %, el precio es
               180, el markup 80 % y el margen 44,4 %.

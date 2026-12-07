@@ -151,7 +151,7 @@ export default function LineaCostos({
                   {c.fx_rate !== null && c.source_currency && (
                     <>
                       <br />
-                      <span className="text-xs text-subtle">
+                      <span className="text-sm text-muted">
                         facturado {String(c.source_unit_cost)} {c.source_currency} ×{' '}
                         {String(c.fx_rate)}
                       </span>
@@ -161,7 +161,7 @@ export default function LineaCostos({
                 <span className="num">{format(importe(c))}</span>
                 <Boton
                   variante="sutil"
-                  className="min-h-0 px-2 py-1 text-xs"
+                  className="px-2 py-1"
                   disabled={quitar.isPending}
                   onClick={() => quitar.mutate(c.id)}
                 >
@@ -176,7 +176,7 @@ export default function LineaCostos({
       {quitar.error && <Aviso tipo="error">{mensajeDeError(quitar.error)}</Aviso>}
 
       <form
-        className="flex flex-col gap-3 border-t border-border pt-3"
+        className="flex flex-col gap-3 border-t border-linea pt-3"
         onSubmit={(e) => {
           e.preventDefault();
           agregar.mutate();
@@ -240,7 +240,7 @@ export default function LineaCostos({
         {agregar.error && <Aviso tipo="error">{mensajeDeError(agregar.error)}</Aviso>}
 
         {monedaOrigen !== moneda && (
-          <p className="text-xs text-subtle">
+          <p className="text-sm text-muted">
             Se factura en {monedaOrigen} y la cotización va en {moneda}: se convertirá con el tipo
             de cambio registrado, y la tasa quedará escrita en la línea.
           </p>
