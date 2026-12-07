@@ -102,6 +102,15 @@ no aparecen, para que el agente no lo intente.
 | `como_voy` | El resultado de un periodo por moneda, con el impuesto aparte |
 | `cuanto_deja_cada_trabajo` | Margen cotizado contra real, y lo que deja la hora |
 | `buscar_cliente` | El identificador de un cliente por nombre o RUC |
+| `mi_catalogo` | **Todos** los identificadores del negocio, en una llamada |
+
+`mi_catalogo` es la que hace usables a las demás. Toda herramienta de escritura
+pide identificadores, y antes de que existiera esta no había de dónde sacarlos:
+un agente que quería anotar un gasto tenía que adivinar un uuid. Devuelve
+empresas, cuentas, clientes, proveedores, servicios, las dos clases de
+categoría, insumos, marcas, impuestos, las cotizaciones y los trabajos
+abiertos, y las cuotas pendientes de documentar. Los costos de los insumos solo
+salen si el dueño del token puede verlos: un token no amplía lo que su dueño ve.
 
 Las cifras son las de tus pantallas, no una segunda versión: las trece semanas
 las reparte el mismo código que dibuja la curva de Inicio, el resultado del
@@ -110,11 +119,57 @@ periodo el mismo que el lente «El mes», y los dos márgenes el mismo que
 
 ### Ámbito `escribir`
 
+**Dinero**
+
 | Herramienta | Qué hace |
 |---|---|
 | `anotar_movimiento` | Un movimiento en el libro de caja |
 | `anotar_compra` | Una factura de proveedor |
 | `registrar_cobro` | Un cobro, entero o parcial, atado a su documento |
+
+**Fichas** — no mueven caja y se desactivan sin dejar agujero
+
+| Herramienta | Qué hace |
+|---|---|
+| `crear_cliente` | Un cliente. Sin RUC no se le factura; sin correo no recibe avisos |
+| `crear_proveedor` | Un proveedor, con su RUC, antes de la primera factura |
+| `crear_insumo` | Un insumo de costo: lo que se consume al hacer un trabajo |
+| `crear_servicio` | Un servicio del catálogo, que es lo que después se cotiza |
+| `agregar_costo_a_servicio` | Una línea de la receta de un servicio |
+
+**El ciclo comercial** — en este orden, y cada paso por su puerta
+
+| Herramienta | Qué hace |
+|---|---|
+| `crear_cotizacion` | Abre una cotización en borrador. El número lo pone la base |
+| `agregar_linea` | Una línea a partir de un servicio |
+| `emitir_cotizacion` | La congela en una versión con su sha256 |
+| `mover_cotizacion` | Enviada, en negociación, aprobada, rechazada, caducada |
+| `poner_cronograma` | En cuántas cuotas se cobra. La suma tiene que dar el total |
+| `emitir_documento` | La factura o boleta de una cuota |
+
+**Trabajos**
+
+| Herramienta | Qué hace |
+|---|---|
+| `anotar_horas` | Tiempo dedicado a un trabajo, en minutos |
+| `actualizar_trabajo` | Su nombre, su estado o sus notas |
+
+Nada de esto abre un camino nuevo a la base. Lo que ya tenía puerta se llama
+por su puerta —`emitir_cotizacion`, `guardar_cronograma`, `emitir_documento`,
+`add_quote_line_from_service`, `anotar_horas`— así que las validaciones de
+negocio corren igual que cuando las dispara una persona: un cronograma que no
+suma el total se le rechaza al agente por la misma razón y con el mismo
+mensaje. Y lo que va por `insert` directo lo filtra la política de la tabla,
+que exige rol dueño, administrador, finanzas o comercial; `mcp_llamar` ya se
+hace pasar por el dueño del token antes de llegar ahí, así que **un token de
+quien solo puede mirar no inserta, y el no lo dice la base.**
+
+Lo que sigue cerrado a propósito: anular nada, borrar nada, pagarle a un
+proveedor, mover dinero entre cuentas propias, tocar los interruptores del MCP
+y crear o revocar llaves. Cambiar el precio o el costo esperado de un trabajo
+tampoco: esos salen de la cotización que lo creó, y moverlos a mano rompería la
+comparación entre lo cotizado y lo real.
 
 Anotar **no mueve dinero de verdad**: registra que se movió. Y solo admite
 movimientos operativos y comisiones bancarias; una apertura de saldo, un retiro

@@ -16,8 +16,20 @@ const RAIZ = fileURLToPath(new URL('../..', import.meta.url));
  */
 function ambitosDeLaMigracion(): Map<string, string> {
   const dir = join(RAIZ, 'supabase/migrations');
-  const archivo = readdirSync(dir).find((f) => f.includes('los_agentes_entran_por_una_puerta'));
-  expect(archivo, 'la migración del punto MCP tiene que estar en supabase/migrations').toBeTruthy();
+
+  // La **última** migración que redefine `app.mcp_ambito()`, no la primera:
+  // las migraciones se aplican por orden de nombre y cada `create or replace`
+  // pisa a la anterior, así que la que manda en la base es la de más atrás.
+  // Buscar por el nombre de un archivo concreto haría que esta prueba siguiera
+  // comparando contra una versión vieja en cuanto se añadiera una herramienta.
+  const archivo = readdirSync(dir)
+    .filter((f) => f.endsWith('.sql'))
+    .sort()
+    .reverse()
+    .find((f) =>
+      readFileSync(join(dir, f), 'utf8').includes('create or replace function app.mcp_ambito('),
+    );
+  expect(archivo, 'alguna migración tiene que definir app.mcp_ambito()').toBeTruthy();
 
   const sql = readFileSync(join(dir, archivo as string), 'utf8');
   // Desde el `create` y no desde el `revoke`: el `revoke` va después del
@@ -95,13 +107,57 @@ describe('el catálogo de herramientas', () => {
     }
   });
 
-  it('solo tres herramientas escriben y una sola manda correos', () => {
+  it('escribe lo que cubre el ciclo, y una sola herramienta manda correos', () => {
+    // Esta lista es la frontera del ámbito «escribir», escrita a mano a
+    // propósito: añadir una herramienta que escribe tiene que obligar a tocar
+    // este archivo, para que ninguna entre sin que alguien la haya mirado.
     const porAmbito = (a: string) => HERRAMIENTAS.filter((h) => h.ambito === a).map((h) => h.nombre);
     expect(porAmbito('escribir')).toEqual([
       'anotar_movimiento',
       'anotar_compra',
       'registrar_cobro',
+      'crear_cliente',
+      'crear_proveedor',
+      'crear_insumo',
+      'crear_servicio',
+      'agregar_costo_a_servicio',
+      'crear_cotizacion',
+      'agregar_linea',
+      'emitir_cotizacion',
+      'mover_cotizacion',
+      'poner_cronograma',
+      'emitir_documento',
+      'anotar_horas',
+      'actualizar_trabajo',
     ]);
     expect(porAmbito('enviar_correo')).toEqual(['escribirle_al_cliente']);
+  });
+
+  it('no deja que una herramienta de escritura se cuele como de lectura', () => {
+    // Un verbo que crea o cambia algo con ámbito «leer» sería una escritura
+    // que el interruptor de la organización no frena. Es el error más fácil de
+    // cometer al añadir una herramienta: copiar la de al lado y no mirar.
+    const VERBOS = /^(crear|agregar|anotar|registrar|emitir|mover|poner|actualizar|quitar|anular)_/;
+    for (const h of HERRAMIENTAS) {
+      if (!VERBOS.test(h.nombre)) continue;
+      expect(h.ambito, `«${h.nombre}» cambia algo y no puede tener ámbito «leer»`).not.toBe('leer');
+    }
+  });
+
+  it('ninguna herramienta de escritura recibe el destinatario de un correo', () => {
+    // El freno que sostiene todo el diseño del correo: la dirección sale de la
+    // ficha del cliente. Una herramienta con un argumento que huela a
+    // destinatario sería la puerta por la que un agente le escribe a quien
+    // quiera.
+    for (const h of HERRAMIENTAS) {
+      for (const arg of Object.keys(h.esquema.properties)) {
+        expect(
+          /^(destinatario|para|to|email|correo_destino|asunto|cuerpo|mensaje|texto_del_correo)$/.test(
+            arg,
+          ),
+          `«${h.nombre}» recibe «${arg}», que deja al agente eligiendo a quién escribir o qué decir`,
+        ).toBe(false);
+      }
+    }
   });
 });

@@ -108,6 +108,17 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
     },
   },
   {
+    nombre: 'mi_catalogo',
+    ambito: 'leer',
+    descripcion:
+      'El catálogo de identificadores del negocio: empresas, cuentas de caja, clientes, proveedores, servicios, categorías, insumos, marcas, impuestos, cotizaciones abiertas, trabajos abiertos y cuotas pendientes de documentar. Pide esto **antes** de cualquier herramienta de escritura: todas piden identificadores y este es el único sitio de donde salen. Los costos de los insumos solo vienen si quien creó esta llave puede ver costos; si llegan en nulo no es un error, es que ese rol no los ve.',
+    esquema: {
+      type: 'object',
+      properties: { empresa: EMPRESA },
+      additionalProperties: false,
+    },
+  },
+  {
     nombre: 'anotar_movimiento',
     ambito: 'escribir',
     descripcion:
@@ -174,6 +185,268 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
         concepto: { type: 'string' },
       },
       required: ['documento', 'cuenta', 'importe'],
+      additionalProperties: false,
+    },
+  },
+  {
+    nombre: 'crear_cliente',
+    ambito: 'escribir',
+    descripcion:
+      'Da de alta un cliente. El nombre es lo único obligatorio, pero sin RUC no se le puede facturar y sin correo no puede recibir ningún aviso de cobro, así que pídelos antes de crearlo a medias. No crea duplicados por ti: busca primero con «buscar_cliente».',
+    esquema: {
+      type: 'object',
+      properties: {
+        nombre: { type: 'string', description: 'Razón social o nombre comercial.' },
+        ruc: { type: 'string', description: 'RUC o documento de identidad.' },
+        correo: { type: 'string', description: 'A donde llegarían los avisos de cobro.' },
+        notas: { type: 'string' },
+      },
+      required: ['nombre'],
+      additionalProperties: false,
+    },
+  },
+  {
+    nombre: 'crear_proveedor',
+    ambito: 'escribir',
+    descripcion:
+      'Da de alta un proveedor, para poder anotarle compras. «anotar_compra» también lo crea sola si le pasas un nombre que no existe; esto sirve para darlo de alta con su RUC antes de la primera factura.',
+    esquema: {
+      type: 'object',
+      properties: {
+        nombre: { type: 'string' },
+        ruc: { type: 'string' },
+        correo: { type: 'string' },
+        notas: { type: 'string' },
+      },
+      required: ['nombre'],
+      additionalProperties: false,
+    },
+  },
+  {
+    nombre: 'crear_insumo',
+    ambito: 'escribir',
+    descripcion:
+      'Da de alta un insumo de costo: lo que se consume al hacer un trabajo. El costo unitario es lo que te cuesta a ti una unidad, nunca lo que cobras: es el número con el que se calcula el margen, y si le pones el precio de venta el margen saldrá cero.',
+    esquema: {
+      type: 'object',
+      properties: {
+        nombre: { type: 'string' },
+        tipo: {
+          type: 'string',
+          enum: ['role', 'tool', 'external', 'other'],
+          description:
+            '«role» una persona de tu equipo, «tool» una herramienta o licencia, «external» un tercero al que subcontratas, «other» lo demás.',
+        },
+        unidad: { type: 'string', description: 'Hora, día, millar, unidad, mes…' },
+        costo_unitario: IMPORTE,
+        moneda: { type: 'string', description: 'PEN o USD. Por omisión, PEN.' },
+        empresa: { type: 'string', description: 'Identificador de la empresa, si el insumo es solo de una.' },
+        notas: { type: 'string' },
+      },
+      required: ['nombre', 'unidad', 'costo_unitario'],
+      additionalProperties: false,
+    },
+  },
+  {
+    nombre: 'crear_servicio',
+    ambito: 'escribir',
+    descripcion:
+      'Da de alta un servicio del catálogo, que es lo que después se cotiza. El código no se repite dentro de la misma empresa. El honorario por defecto es el porcentaje que se le suma al costo para llegar al precio; un servicio sin receta de costos se puede cotizar, pero no dirá nada sobre si dejó margen, así que después añádele costos con «agregar_costo_a_servicio».',
+    esquema: {
+      type: 'object',
+      properties: {
+        empresa: { type: 'string', description: 'Identificador de la empresa a la que pertenece.' },
+        codigo: { type: 'string', description: 'Código corto y único, por ejemplo «DIS-01».' },
+        nombre: { type: 'string' },
+        categoria: { type: 'string', description: 'Identificador de una categoría de servicio.' },
+        tipo: {
+          type: 'string',
+          enum: ['one_off', 'recurring', 'retainer'],
+          description:
+            '«one_off» un trabajo y se acaba, «recurring» se repite cada cierto tiempo, «retainer» un fee mensual fijo.',
+        },
+        periodicidad: { type: 'string', description: 'Solo si se repite: mensual, trimestral…' },
+        moneda: { type: 'string', description: 'PEN o USD. Por omisión, PEN.' },
+        honorario_pct: {
+          type: 'string',
+          description: 'Porcentaje sobre el costo, como número: «35» es 35 %.',
+        },
+        descripcion: { type: 'string' },
+      },
+      required: ['empresa', 'codigo', 'nombre'],
+      additionalProperties: false,
+    },
+  },
+  {
+    nombre: 'agregar_costo_a_servicio',
+    ambito: 'escribir',
+    descripcion:
+      'Añade una línea de costo a la receta de un servicio. O le pasas un insumo del catálogo y hereda su unidad, costo y moneda, o describes la línea entera con etiqueta, unidad, costo unitario y moneda. A medias no: una línea sin insumo y sin etiqueta es una cifra que nadie sabe qué es.',
+    esquema: {
+      type: 'object',
+      properties: {
+        servicio: { type: 'string', description: 'Identificador del servicio.' },
+        insumo: { type: 'string', description: 'Identificador de un insumo del catálogo.' },
+        etiqueta: { type: 'string', description: 'Para una línea que no sale del catálogo.' },
+        cantidad: { type: 'string', description: 'Cuántas unidades, como número: «8».' },
+        unidad: { type: 'string' },
+        costo_unitario: IMPORTE,
+        moneda: { type: 'string' },
+      },
+      required: ['servicio', 'cantidad'],
+      additionalProperties: false,
+    },
+  },
+  {
+    nombre: 'crear_cotizacion',
+    ambito: 'escribir',
+    descripcion:
+      'Abre una cotización en borrador. El número lo pone la base con un candado, no tú: dos cotizaciones a la vez con el mismo número es un problema que no se ve hasta que las dos están firmadas. La moneda y el impuesto salen de la empresa. Nace vacía y sin valor: hay que ponerle líneas con «agregar_linea» y emitirla con «emitir_cotizacion».',
+    esquema: {
+      type: 'object',
+      properties: {
+        empresa: { type: 'string', description: 'Identificador de la empresa que cotiza.' },
+        cliente: { type: 'string', description: 'Identificador del cliente.' },
+        marca: { type: 'string', description: 'Identificador de la marca con la que sale, si hay varias.' },
+        validez: { type: 'string', description: 'Hasta cuándo vale la oferta, AAAA-MM-DD.' },
+        notas: { type: 'string' },
+      },
+      required: ['empresa', 'cliente'],
+      additionalProperties: false,
+    },
+  },
+  {
+    nombre: 'agregar_linea',
+    ambito: 'escribir',
+    descripcion:
+      'Añade una línea a una cotización en borrador, a partir de un servicio del catálogo. El precio y los costos se copian del servicio en ese momento, así que una línea puesta hoy no cambia si mañana cambias el precio del servicio.',
+    esquema: {
+      type: 'object',
+      properties: {
+        cotizacion: { type: 'string', description: 'Identificador de la cotización.' },
+        servicio: { type: 'string', description: 'Identificador del servicio.' },
+        cantidad: { type: 'string', description: 'Cuántas unidades. Por omisión, 1.' },
+      },
+      required: ['cotizacion', 'servicio'],
+      additionalProperties: false,
+    },
+  },
+  {
+    nombre: 'emitir_cotizacion',
+    ambito: 'escribir',
+    descripcion:
+      'Congela la cotización en una versión con su huella sha256 y la deja lista para enviar. Lo que se cotizó ya no cambia aunque después cambien los precios del catálogo: es lo que permite comparar, meses más tarde, lo que se prometió contra lo que costó. No manda ningún correo.',
+    esquema: {
+      type: 'object',
+      properties: {
+        cotizacion: { type: 'string' },
+        nota: { type: 'string', description: 'Qué cambió en esta versión, si es una revisión.' },
+      },
+      required: ['cotizacion'],
+      additionalProperties: false,
+    },
+  },
+  {
+    nombre: 'mover_cotizacion',
+    ambito: 'escribir',
+    descripcion:
+      'Cambia el estado de una cotización: enviada, en negociación, aprobada, rechazada o caducada. Aprobarla es lo que crea el trabajo y habilita el cronograma de cobro. Anular no está aquí: eso lo hace una persona desde la pantalla.',
+    esquema: {
+      type: 'object',
+      properties: {
+        cotizacion: { type: 'string' },
+        estado: {
+          type: 'string',
+          enum: ['draft', 'sent', 'negotiation', 'approved', 'rejected', 'expired'],
+        },
+        nota: { type: 'string', description: 'Por qué. Queda en la bitácora de la cotización.' },
+      },
+      required: ['cotizacion', 'estado'],
+      additionalProperties: false,
+    },
+  },
+  {
+    nombre: 'poner_cronograma',
+    ambito: 'escribir',
+    descripcion:
+      'Define en cuántas cuotas y en qué fechas se cobra una cotización ya aprobada. La suma de las cuotas tiene que dar exactamente el total de la versión emitida, o la base lo rechaza. Una cuota ya documentada no se toca. De cada cuota sale después un documento con «emitir_documento».',
+    esquema: {
+      type: 'object',
+      properties: {
+        cotizacion: { type: 'string' },
+        cuotas: {
+          type: 'array',
+          description: 'Las cuotas, en orden.',
+          items: {
+            type: 'object',
+            properties: {
+              concepto: { type: 'string', description: '«Anticipo 50 %», «Contra entrega»…' },
+              importe: IMPORTE,
+              vence: { type: 'string', description: 'AAAA-MM-DD.' },
+              cuenta: { type: 'string', description: 'Identificador de la cuenta donde se espera el dinero.' },
+            },
+            required: ['concepto', 'importe'],
+          },
+        },
+      },
+      required: ['cotizacion', 'cuotas'],
+      additionalProperties: false,
+    },
+  },
+  {
+    nombre: 'emitir_documento',
+    ambito: 'escribir',
+    descripcion:
+      'Emite la factura o boleta de una cuota del cronograma. A partir de aquí la cuota deja de ser una previsión y pasa a ser algo que te deben de verdad, así que aparece en «cuanto_me_deben». No manda ningún correo y no cobra nada: cobrar es «registrar_cobro».',
+    esquema: {
+      type: 'object',
+      properties: {
+        cuota: { type: 'string', description: 'Identificador de la cuota del cronograma.' },
+        tipo: {
+          type: 'string',
+          enum: ['invoice', 'boleta', 'receipt', 'note', 'other'],
+          description: 'Por omisión, «invoice».',
+        },
+        serie: { type: 'string', description: 'Serie y número, si lo llevas tú.' },
+        fecha: { type: 'string', description: 'Fecha de emisión, AAAA-MM-DD.' },
+        vence: { type: 'string', description: 'Fecha de vencimiento, AAAA-MM-DD.' },
+      },
+      required: ['cuota', 'fecha'],
+      additionalProperties: false,
+    },
+  },
+  {
+    nombre: 'anotar_horas',
+    ambito: 'escribir',
+    descripcion:
+      'Anota tiempo dedicado a un trabajo, en minutos. Las horas son la mitad del margen real: un trabajo que cotizó bien y se comió el triple de horas dejó menos de lo que dice su precio, y eso solo se sabe si alguien las anota. Para quitar un apunte hay que usar la pantalla.',
+    esquema: {
+      type: 'object',
+      properties: {
+        trabajo: { type: 'string', description: 'Identificador del trabajo.' },
+        quien: { type: 'string', description: 'Nombre de quien dedicó el tiempo.' },
+        minutos: { type: 'string', description: 'Minutos, entero y en positivo: «90».' },
+        fecha: { type: 'string', description: 'Qué día, AAAA-MM-DD. Por omisión, hoy.' },
+        nota: { type: 'string', description: 'En qué se fue el tiempo.' },
+      },
+      required: ['trabajo', 'quien', 'minutos'],
+      additionalProperties: false,
+    },
+  },
+  {
+    nombre: 'actualizar_trabajo',
+    ambito: 'escribir',
+    descripcion:
+      'Cambia el nombre, el estado o las notas de un trabajo. Lo que no cambia por aquí es su precio ni su costo esperado: esos salen de la cotización que lo creó, y moverlos a mano rompería la comparación entre lo cotizado y lo real.',
+    esquema: {
+      type: 'object',
+      properties: {
+        trabajo: { type: 'string' },
+        nombre: { type: 'string' },
+        estado: { type: 'string' },
+        notas: { type: 'string' },
+      },
+      required: ['trabajo'],
       additionalProperties: false,
     },
   },
